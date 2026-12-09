@@ -29,6 +29,18 @@
    Lo usan js/movimiento/tres-d.js (la escena viva) y el guion que
    renderiza la imagen fija del hero (assets/img/pista-*), para que las
    dos salgan de la misma escena y el relevo no se note.
+
+   Propuesta C («Club luminoso»): dos temas con la misma geometría.
+   · «noche» (el de rediseno): suelo negro, LED que lo levantan.
+   · «dia»: pleno día, como un plano de arquitectura. Suelo en beige de
+     las insignias (hacia el anillo en el centro: el sol), líneas en papel,
+     cristal casi transparente con cantos en tinta, malla en tinta. Ningún
+     color fuera de la paleta muestreada o sus derivados (PROPUESTA.md). La
+     LED se expresa como brillo del canto (uLed), más suave de día.
+   La cámara del tema «dia» parte de una vista casi cenital (el plano) y se
+   inclina hasta la altura del jugador con el progreso del hero.
+   pintarLibre pinta con una cámara cualquiera (recorrido guiado por el
+   scroll, js/movimiento/recorrido.js).
    ================================================================ */
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, LineSegments,
@@ -39,6 +51,27 @@ import {
 /* Paleta de las insignias (sRGB, 0-1). Se escribe tal cual: sin gestión de color. */
 function rgb(hex) { return [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255]; }
 const CREMA = rgb(0xEDE4DC), CLARO = rgb(0xDBD2CC), ANILLO = rgb(0xA18572);
+const BEIGE = rgb(0x947E6B), TINTA = rgb(0x181411), PAPEL = rgb(0xF2EFED);   /* papel: claro al 65 % hacia blanco */
+
+/* Temas: colores (sRGB 0-1) y alfas de cada pieza */
+const TEMAS = {
+  noche: {
+    fondo: 0x000000,
+    suelo: { pen: [0.012, 0.011, 0.010], borde: [0.030, 0.027, 0.024], centro: [0.105, 0.092, 0.082] },
+    lineas: CREMA, lineasMin: 0.32,
+    cristal: CLARO, cristalAlfa: [0.035, 0.035, 0.13],
+    malla: ANILLO, mallaAlfa: 0.75, red: CLARO, redAlfa: 0.4,
+    bordes: ANILLO, bordesAlfa: [0.45, 0.4], cinta: CREMA, led: CREMA, ledFuerza: 1
+  },
+  dia: {
+    fondo: 0xEDE4DC,
+    suelo: { pen: BEIGE, borde: BEIGE, centro: ANILLO },
+    lineas: PAPEL, lineasMin: 1,
+    cristal: [1, 1, 1], cristalAlfa: [0.10, 0.0, 0.12],
+    malla: TINTA, mallaAlfa: 0.55, red: TINTA, redAlfa: 0.5,
+    bordes: TINTA, bordesAlfa: [0.7, 0.0], cinta: TINTA, led: CREMA, ledFuerza: 0.55
+  }
+};
 
 /* Medidas (m) */
 const ANCHO = 10, LARGO = 20, MEDIO_A = ANCHO / 2, MEDIO_L = LARGO / 2;
@@ -55,7 +88,8 @@ export const REFERENCIA = {
 
 /* Cámara: vista alta (progreso 0) → altura de jugador (progreso 1).
    El jugador está en su campo, a 1,4 m del fondo, con los ojos a 1,7 m. */
-const CAMARA = {
+const CAMARAS = {
+  noche: {
   horizontal: {
     fov: 34,
     alta: { pos: [11.5, 26, 20], mira: [-4.8, 0, 0.4] },
@@ -65,6 +99,22 @@ const CAMARA = {
     fov: 46,
     alta: { pos: [3.2, 38, 17.5], mira: [0, 0, 4.8] },
     baja: { pos: [1.1, 1.7, 8.6], mira: [-0.3, 1.0, -6] }
+  }
+  },
+  /* Día: el plano casi cenital con la pista bajo el hueco del logo (a la
+     derecha en horizontal, arriba en vertical) que se inclina hasta la
+     altura del jugador */
+  dia: {
+    horizontal: {
+      fov: 34,
+      alta: { pos: [-11.2, 40, 4.2], mira: [-11.2, 0, 0] },
+      baja: { pos: [1.4, 1.7, 8.6], mira: [-0.4, 1.1, -6] }
+    },
+    vertical: {
+      fov: 46,
+      alta: { pos: [0, 56, 18.5], mira: [0, 0, 12.6] },
+      baja: { pos: [1.1, 1.7, 8.6], mira: [-0.3, 1.0, -6] }
+    }
   }
 };
 
@@ -116,6 +166,8 @@ function panelFondo(q, z, x0, x1, y0, y1) { q.add([x0, y0, z], [x1, y0, z], [x1,
    bloquea el scroll ni la entrada del usuario. */
 export async function crearPista(canvas, opciones) {
   const op = opciones || {};
+  const T = TEMAS[op.tema] || TEMAS.noche;
+  const CAMARA = CAMARAS[op.tema] || CAMARAS.noche;
   const ceder = op.ceder || (() => Promise.resolve());
   ColorManagement.enabled = false;
 
@@ -124,7 +176,7 @@ export async function crearPista(canvas, opciones) {
     preserveDrawingBuffer: !!op.conservarImagen
   });
   renderer.outputColorSpace = LinearSRGBColorSpace;
-  renderer.setClearColor(0x000000, 1);
+  renderer.setClearColor(T.fondo, 1);
   await ceder();
 
   const escena = new Scene();
@@ -133,21 +185,21 @@ export async function crearPista(canvas, opciones) {
   const camara = new PerspectiveCamera(34, 16 / 9, 0.1, 200);
 
   const enc = { value: 0 };               /* encendido de las LED: 0 penumbra, 1 iluminada */
+  const led = { value: T.ledFuerza };     /* fuerza del brillo del canto (el recorrido la sube) */
 
   /* ── Suelo: negro; la luz LED lo levanta hacia el centro ─────── */
   {
     const q = Quads();
     q.add([-MEDIO_A, 0, MEDIO_L], [MEDIO_A, 0, MEDIO_L], [MEDIO_A, 0, -MEDIO_L], [-MEDIO_A, 0, -MEDIO_L], ANCHO, LARGO);
     pista.add(new Mesh(q.geo(), material(/* glsl */`
-      uniform float uEnc;
+      uniform float uEnc; uniform vec3 uPen; uniform vec3 uBorde; uniform vec3 uCentro;
       varying vec3 vLocal;
       void main() {
         vec2 p = (vLocal.xy - vec2(5.0, 10.0)) / vec2(8.0, 13.0);
         float charco = 1.0 - smoothstep(0.0, 1.0, length(p));
-        vec3 penumbra = vec3(0.012, 0.011, 0.010);
-        vec3 luz = mix(vec3(0.030, 0.027, 0.024), vec3(0.105, 0.092, 0.082), charco);
-        gl_FragColor = vec4(mix(penumbra, luz, uEnc), 1.0);
-      }`, { uEnc: enc }, { transparent: false, depthWrite: true })));
+        vec3 luz = mix(uBorde, uCentro, charco);
+        gl_FragColor = vec4(mix(uPen, luz, uEnc), 1.0);
+      }`, { uEnc: enc, uPen: { value: T.suelo.pen }, uBorde: { value: T.suelo.borde }, uCentro: { value: T.suelo.centro } }, { transparent: false, depthWrite: true })));
   }
 
   /* ── Líneas de 5 cm ───────────────────────────────────────── */
@@ -157,9 +209,9 @@ export async function crearPista(canvas, opciones) {
     for (const s of [-1, 1]) tira(-MEDIO_A, s * SAQUE - m, MEDIO_A, s * SAQUE + m);
     tira(-m, -(SAQUE + PROLONGA), m, SAQUE + PROLONGA);
     pista.add(new Mesh(q.geo(), material(/* glsl */`
-      uniform float uEnc; uniform vec3 uColor;
-      void main() { gl_FragColor = vec4(uColor * (0.32 + 0.68 * uEnc), 1.0); }`,
-      { uEnc: enc, uColor: { value: CREMA } }, { transparent: false })));
+      uniform float uEnc; uniform vec3 uColor; uniform float uMin;
+      void main() { gl_FragColor = vec4(uColor * (uMin + (1.0 - uMin) * uEnc), 1.0); }`,
+      { uEnc: enc, uColor: { value: T.lineas }, uMin: { value: T.lineasMin } }, { transparent: false })));
   }
 
   await ceder();
@@ -176,13 +228,13 @@ export async function crearPista(canvas, opciones) {
     }
   }
   pista.add(new Mesh(cristal.geo(), material(/* glsl */`
-    uniform float uEnc; uniform vec3 uColor;
+    uniform float uEnc; uniform vec3 uColor; uniform vec3 uAlfa;
     varying vec2 vUv;
     void main() {
       float arriba = pow(vUv.y, 4.0);
-      float a = 0.035 + uEnc * (0.035 + 0.13 * arriba);
+      float a = uAlfa.x + uEnc * (uAlfa.y + uAlfa.z * arriba);
       gl_FragColor = vec4(uColor, a);
-    }`, { uEnc: enc, uColor: { value: CLARO } })));
+    }`, { uEnc: enc, uColor: { value: T.cristal }, uAlfa: { value: T.cristalAlfa } })));
 
   /* ── Malla metálica: retícula fina ────────────────────────── */
   const malla = Quads();
@@ -208,7 +260,7 @@ export async function crearPista(canvas, opciones) {
       gl_FragColor = vec4(uColor, a * uAlfa * (0.35 + 0.65 * uEnc));
     }`;
   pista.add(new Mesh(malla.geo(), material(RETICULA,
-    { uEnc: enc, uColor: { value: ANILLO }, uCelda: { value: 0.1 }, uAlfa: { value: 0.75 } })));
+    { uEnc: enc, uColor: { value: T.malla }, uCelda: { value: 0.1 }, uAlfa: { value: T.mallaAlfa } })));
 
   await ceder();
 
@@ -225,7 +277,7 @@ export async function crearPista(canvas, opciones) {
     const p = g.getAttribute('position'), l = g.getAttribute('local');
     for (let i = 0; i < p.count; i++) l.setXYZ(i, p.getX(i) + MEDIO_A, p.getY(i), 0);
     pista.add(new Mesh(g, material(RETICULA,
-      { uEnc: enc, uColor: { value: CLARO }, uCelda: { value: 0.045 }, uAlfa: { value: 0.4 } })));
+      { uEnc: enc, uColor: { value: T.red }, uCelda: { value: 0.045 }, uAlfa: { value: T.redAlfa } })));
   }
 
   /* ── Bordes finos: cristal y malla en color anillo ────────── */
@@ -248,9 +300,9 @@ export async function crearPista(canvas, opciones) {
     g.setAttribute('uv', new Float32BufferAttribute(new Array((bordes.length / 3) * 2).fill(0), 2));
     g.setAttribute('local', new Float32BufferAttribute(new Array(bordes.length).fill(0), 3));
     pista.add(new LineSegments(g, material(/* glsl */`
-      uniform float uEnc; uniform vec3 uColor;
-      void main() { gl_FragColor = vec4(uColor, 0.45 + 0.4 * uEnc); }`,
-      { uEnc: enc, uColor: { value: ANILLO } })));
+      uniform float uEnc; uniform vec3 uColor; uniform vec2 uAlfa;
+      void main() { gl_FragColor = vec4(uColor, uAlfa.x + uAlfa.y * uEnc); }`,
+      { uEnc: enc, uColor: { value: T.bordes }, uAlfa: { value: T.bordesAlfa } })));
   }
 
   /* ── Cinta superior de la red y verticales de sus extremos ── */
@@ -268,7 +320,7 @@ export async function crearPista(canvas, opciones) {
     pista.add(new LineSegments(g, material(/* glsl */`
       uniform float uEnc; uniform vec3 uColor;
       void main() { gl_FragColor = vec4(uColor, 0.5 + 0.5 * uEnc); }`,
-      { uEnc: enc, uColor: { value: CREMA } })));
+      { uEnc: enc, uColor: { value: T.cinta } })));
   }
 
   /* ── Brillo LED en el canto superior del cristal ──────────── */
@@ -279,14 +331,14 @@ export async function crearPista(canvas, opciones) {
       q.add([a[0], a[1] - H, a[2]], [b[0], b[1] - H, b[2]], [b[0], b[1] + H, b[2]], [a[0], a[1] + H, a[2]], 1, 2 * H);
     }
     pista.add(new Mesh(q.geo(), material(/* glsl */`
-      uniform float uEnc; uniform vec3 uColor;
+      uniform float uEnc; uniform vec3 uColor; uniform float uLed;
       varying vec2 vUv;
       void main() {
         float d = abs(vUv.y - 0.5) * 2.0;
         float nucleo = 1.0 - smoothstep(0.0, 0.07, d);
         float halo = exp(-d * 5.0) * 0.35;
-        gl_FragColor = vec4(uColor * (nucleo + halo) * uEnc, 1.0);
-      }`, { uEnc: enc, uColor: { value: CREMA } }, { blending: AdditiveBlending })));
+        gl_FragColor = vec4(uColor * (nucleo + halo) * uEnc * uLed, 1.0);
+      }`, { uEnc: enc, uColor: { value: T.led }, uLed: led }, { blending: AdditiveBlending })));
   }
 
   await ceder();
@@ -328,6 +380,18 @@ export async function crearPista(canvas, opciones) {
     renderer.render(escena, camara);
   }
 
+  /* Cámara libre: { pos:[x,y,z], mira:[x,y,z], fov, encendido 0-1, led } */
+  function pintarLibre(e) {
+    camara.fov = e.fov || CAMARA[modo].fov;
+    camara.position.fromArray(e.pos);
+    camara.lookAt(mira.fromArray(e.mira));
+    camara.updateProjectionMatrix();
+    pista.rotation.y = e.giro || 0;
+    enc.value = e.encendido == null ? 1 : e.encendido;
+    led.value = e.led == null ? T.ledFuerza : e.led;
+    renderer.render(escena, camara);
+  }
+
   function destruir() {
     escena.traverse(o => {
       if (o.geometry) o.geometry.dispose();
@@ -337,7 +401,7 @@ export async function crearPista(canvas, opciones) {
   }
 
   return {
-    renderer, redimensionar, pintar, destruir,
+    renderer, redimensionar, pintar, pintarLibre, destruir,
     /* Compila los shaders pieza a pieza, cediendo entre una y otra
        (KHR_parallel_shader_compile si existe) */
     async preparar() {
