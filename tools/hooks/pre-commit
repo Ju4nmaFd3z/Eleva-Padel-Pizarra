@@ -1,20 +1,61 @@
 #!/bin/sh
-# Hook pre-commit: genera el HTML (clubes, textos de cada página y
-# mantenimiento) y valida el sitio.
-# Activar: git config core.hooksPath tools/hooks
-cd "$(git rev-parse --show-toplevel)" || exit 1
+# Hook pre-commit: comprueba exactamente lo que va en el commit (el índice),
+# no la copia de trabajo. Activar: git config core.hooksPath tools/hooks
+#
+# 1. Exporta el índice a un directorio temporal (git checkout-index): solo
+#    los archivos versionados tal como están preparados. Los cambios sin
+#    preparar y los archivos ignorados (CONFIRMAR.md, borradores…) no
+#    cuentan: generar.js y validar.js no leen nada que no esté versionado.
+# 2. Allí ejecuta node tools/generar.js --check (lo generado que va en el
+#    commit tiene que coincidir con lo que genera el propio commit) y
+#    node tools/validar.js --estricto.
+# Nunca escribe en la copia de trabajo ni en el índice; el temporal se
+# borra siempre al salir.
+raiz=$(git rev-parse --show-toplevel) || exit 1
+gitdir=$(git rev-parse --absolute-git-dir) || exit 1
+cd "$raiz" || exit 1
 
-node tools/generar.js > /dev/null || { echo "pre-commit: tools/generar.js ha fallado"; exit 1; }
+# El índice de este commit: «git commit -a» o «git commit <rutas>» usan uno
+# temporal y Git lo indica en GIT_INDEX_FILE (a veces con ruta relativa)
+indice=${GIT_INDEX_FILE:-$(git rev-parse --git-path index)}
+case $indice in
+  /*|[A-Za-z]:*) ;;
+  *) indice=$raiz/$indice ;;
+esac
 
-# Si el generador ha cambiado algo, el commit se para para que lo revises
-# y lo añadas (git add) antes de volver a intentarlo.
-if ! git diff --quiet -- '*.html' middleware.js; then
-  echo "pre-commit: tools/generar.js ha actualizado archivos sin añadir al commit:"
-  git diff --name-only -- '*.html' middleware.js | sed 's/^/  /'
-  echo "Revísalo, haz git add y vuelve a hacer el commit."
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/eleva-pre-commit.XXXXXX") || { echo "pre-commit: no se puede crear el directorio temporal"; exit 1; }
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+# Ruta del temporal en forma C:/… para git y node en Windows (Git Bash)
+if command -v cygpath > /dev/null 2>&1; then tmpw=$(cygpath -m "$tmp"); else tmpw=$tmp; fi
+arbol=$tmpw/arbol
+
+GIT_INDEX_FILE=$indice git checkout-index -a -f --prefix="$arbol/" ||
+  { echo "pre-commit: no se puede exportar el índice a un directorio temporal"; exit 1; }
+
+# validar.js lista lo versionado con git ls-files: que vea este índice
+GIT_DIR=$gitdir GIT_WORK_TREE=$arbol GIT_INDEX_FILE=$indice
+export GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+cd "$arbol" || exit 1
+
+if ! node tools/generar.js --check > "$tmp/generar.txt" 2>&1; then
+  if grep -q "no está generado" "$tmp/generar.txt"; then
+    echo "pre-commit: en lo preparado para el commit (el índice) hay archivos generados sin actualizar:"
+    grep "no está generado" "$tmp/generar.txt" | sed 's/^✗ \(.*\) no está generado.*/  \1/'
+    echo "Ejecuta node tools/generar.js y añade (git add) lo generado que corresponde a"
+    echo "este commit. El hook comprueba solo lo preparado (el índice): los cambios sin"
+    echo "preparar no cuentan; si tocan los mismos archivos, prepara solo tu parte (git add -p)."
+  else
+    echo "pre-commit: tools/generar.js ha fallado con lo que va en el commit (el índice):"
+    cat "$tmp/generar.txt"
+  fi
   exit 1
 fi
 
-node tools/validar.js > /tmp/eleva-validar.txt 2>&1 || { cat /tmp/eleva-validar.txt; exit 1; }
-grep -q "AVISOS:" /tmp/eleva-validar.txt && sed -n '/AVISOS:/,/^$/p' /tmp/eleva-validar.txt
+if ! node tools/validar.js --estricto > "$tmp/validar.txt" 2>&1; then
+  echo "pre-commit: tools/validar.js falla con lo que va en el commit (el índice):"
+  cat "$tmp/validar.txt"
+  exit 1
+fi
+grep -q "AVISOS:" "$tmp/validar.txt" && sed -n '/AVISOS:/,/^$/p' "$tmp/validar.txt"
 exit 0

@@ -265,7 +265,11 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
   esperada está fijada en `tools/qa/modulos/servidor.js`: cambiarla obliga a tocarla también ahí. Módulos en
   `tools/qa/modulos/` (responsive, interaccion, servidor, accesibilidad, hero, idiomas), registrados en la
   lista `MODULOS` de `bateria.js`; cómo añadir uno en `tools/qa/README.md`.
-- Hooks (`tools/hooks/`): `pre-commit` (generar + validar) y `commit-msg` (convención).
+- Hooks (`tools/hooks/`): `pre-commit` y `commit-msg` (convención). El `pre-commit` comprueba
+  solo lo preparado (el índice), no la copia de trabajo: lo exporta a un temporal
+  (`git checkout-index`) y allí ejecuta `generar.js --check` y `validar.js --estricto`. Nunca
+  escribe en el árbol ni en el índice: si lo generado preparado no está al día, el commit se para
+  y hay que generar y añadir solo lo de ese commit (`git add -p` si comparte archivo con otro cambio).
 - Plano del pie: SVG propio generado con `clubs/_plantilla/generar-mapa.js` desde las
   coordenadas confirmadas; atribución «© OpenStreetMap contributors» bajo el plano.
 - El idioma solo se guarda en `localStorage` (`eleva-lang`) cuando el usuario lo elige.

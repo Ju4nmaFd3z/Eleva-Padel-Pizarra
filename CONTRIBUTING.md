@@ -8,8 +8,12 @@ git config core.hooksPath tools/hooks
 
 Activa dos hooks (Node, sin dependencias):
 
-- `pre-commit`: ejecuta `node tools/generar.js` y `node tools/validar.js`. Si el
-  HTML generado cambia, el commit se para para que revises y añadas los archivos.
+- `pre-commit`: comprueba exactamente lo que va en el commit (lo preparado con
+  `git add`, el índice), no la copia de trabajo. Lo exporta a un directorio
+  temporal y allí ejecuta `node tools/generar.js --check` y
+  `node tools/validar.js --estricto`. No escribe nada: si lo generado que preparas
+  no está al día, el commit se para; ejecuta `node tools/generar.js` y añade solo
+  lo de ese commit. Los cambios sin preparar no cuentan ni se cuelan.
 - `commit-msg`: rechaza los mensajes que no siguen la convención de abajo y
   explica el motivo.
 
