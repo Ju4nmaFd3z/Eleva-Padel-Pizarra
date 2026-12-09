@@ -29,6 +29,17 @@
    Lo usan js/movimiento/tres-d.js (la escena viva) y el guion que
    renderiza la imagen fija del hero (assets/img/pista-*), para que las
    dos salgan de la misma escena y el relevo no se note.
+
+   Dos luces (opciones.luz):
+   · «noche» (por defecto): la del hero, LED en penumbra que se encienden.
+   · «dia»: luz de día cálida para las imágenes de sección y el recorrido
+     (js/movimiento/recorrido.js, tools/render-pista.js). Fondo
+     transparente (opciones.alfa) o crema; suelo y líneas en tonos de la
+     paleta (el color real del suelo no está confirmado: es un modelo, no
+     una foto); vidrio con reflejo, malla y perfiles en tinta y una sombra
+     suave bajo la pista. Sin LED (de día no se ven).
+   Cámara: pintar() acepta estado.camara = { pos, mira, fov } y entonces
+   ignora el progreso del hero (encuadres de VISTAS).
    ================================================================ */
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, LineSegments,
@@ -39,6 +50,19 @@ import {
 /* Paleta de las insignias (sRGB, 0-1). Se escribe tal cual: sin gestión de color. */
 function rgb(hex) { return [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255]; }
 const CREMA = rgb(0xEDE4DC), CLARO = rgb(0xDBD2CC), ANILLO = rgb(0xA18572);
+const BEIGE = rgb(0x947E6B), TINTA = rgb(0x181411);
+/* Suelo de día: claro con un 45 % de beige (derivado; ver PROPUESTA) */
+const ARENA = CLARO.map((v, i) => v * 0.55 + BEIGE[i] * 0.45);
+
+/* Encuadres del recorrido de día y de las imágenes de sección (metros).
+   Solo la pista: sin puertas ni colocación de las 4 pistas (pregunta 50). */
+export const VISTAS = {
+  general: { pos: [14, 13, 19], mira: [-1.2, 0, 0.6], fov: 34 },
+  jugador: { pos: [1.4, 1.7, 8.6], mira: [-0.4, 1.1, -6], fov: 40 },
+  red:     { pos: [4.3, 1.5, 2.4], mira: [-3.4, 0.6, -4.2], fov: 42 },
+  fondo:   { pos: [2.2, 2.4, -14.5], mira: [-0.4, 0.9, 2], fov: 38 },
+  alta:    { pos: [0, 30, 17], mira: [0, 0, 1], fov: 36 }
+};
 
 /* Medidas (m) */
 const ANCHO = 10, LARGO = 20, MEDIO_A = ANCHO / 2, MEDIO_L = LARGO / 2;
@@ -117,14 +141,16 @@ function panelFondo(q, z, x0, x1, y0, y1) { q.add([x0, y0, z], [x1, y0, z], [x1,
 export async function crearPista(canvas, opciones) {
   const op = opciones || {};
   const ceder = op.ceder || (() => Promise.resolve());
+  const DIA = op.luz === 'dia';
   ColorManagement.enabled = false;
 
   const renderer = new WebGLRenderer({
-    canvas, antialias: op.suavizado !== false, alpha: false, powerPreference: 'high-performance',
-    preserveDrawingBuffer: !!op.conservarImagen
+    canvas, antialias: op.suavizado !== false, alpha: !!op.alfa, premultipliedAlpha: !op.alfa,
+    powerPreference: 'high-performance', preserveDrawingBuffer: !!op.conservarImagen
   });
   renderer.outputColorSpace = LinearSRGBColorSpace;
-  renderer.setClearColor(0x000000, 1);
+  if (op.alfa) renderer.setClearColor(0x000000, 0);
+  else renderer.setClearColor(DIA ? 0xEDE4DC : 0x000000, 1);
   await ceder();
 
   const escena = new Scene();
@@ -134,8 +160,41 @@ export async function crearPista(canvas, opciones) {
 
   const enc = { value: 0 };               /* encendido de las LED: 0 penumbra, 1 iluminada */
 
+  /* ── Sombra suave bajo la pista (solo de día) ────────────────── */
+  if (DIA) {
+    const q = Quads(), M = 4;
+    q.add([-MEDIO_A - M, -0.02, MEDIO_L + M], [MEDIO_A + M, -0.02, MEDIO_L + M], [MEDIO_A + M, -0.02, -MEDIO_L - M], [-MEDIO_A - M, -0.02, -MEDIO_L - M], ANCHO + 2 * M, LARGO + 2 * M);
+    pista.add(new Mesh(q.geo(), material(/* glsl */`
+      uniform vec3 uColor;
+      varying vec3 vLocal;
+      void main() {
+        vec2 p = (vLocal.xy - vec2(9.0, 14.0)) / vec2(9.0, 14.0);
+        float d = max(abs(p.x), abs(p.y));
+        float a = (1.0 - smoothstep(0.5, 1.0, d)) * 0.28;
+        gl_FragColor = vec4(uColor, a);
+      }`, { uColor: { value: TINTA } })));
+  }
+
+  /* ── Suelo de día: tono de la paleta, el sol entra en diagonal y
+     junto a las paredes el suelo se oscurece un poco ─────────────── */
+  if (DIA) {
+    const q = Quads();
+    q.add([-MEDIO_A, 0, MEDIO_L], [MEDIO_A, 0, MEDIO_L], [MEDIO_A, 0, -MEDIO_L], [-MEDIO_A, 0, -MEDIO_L], ANCHO, LARGO);
+    pista.add(new Mesh(q.geo(), material(/* glsl */`
+      uniform vec3 uA; uniform vec3 uB;
+      varying vec3 vLocal;
+      void main() {
+        vec2 n = (vLocal.xy - vec2(5.0, 10.0)) / vec2(5.0, 10.0);
+        float sol = clamp(0.5 + 0.45 * dot(normalize(vec2(1.0, 0.6)), n), 0.0, 1.0);
+        vec3 c = mix(uB, uA, 0.25 + 0.75 * sol);
+        float borde = min(min(vLocal.x, 10.0 - vLocal.x), min(vLocal.y, 20.0 - vLocal.y));
+        c = mix(c * 0.84, c, smoothstep(0.0, 1.6, borde));
+        gl_FragColor = vec4(c, 1.0);
+      }`, { uA: { value: CLARO }, uB: { value: ARENA } }, { transparent: false, depthWrite: true })));
+  }
+
   /* ── Suelo: negro; la luz LED lo levanta hacia el centro ─────── */
-  {
+  if (!DIA) {
     const q = Quads();
     q.add([-MEDIO_A, 0, MEDIO_L], [MEDIO_A, 0, MEDIO_L], [MEDIO_A, 0, -MEDIO_L], [-MEDIO_A, 0, -MEDIO_L], ANCHO, LARGO);
     pista.add(new Mesh(q.geo(), material(/* glsl */`
@@ -159,7 +218,7 @@ export async function crearPista(canvas, opciones) {
     pista.add(new Mesh(q.geo(), material(/* glsl */`
       uniform float uEnc; uniform vec3 uColor;
       void main() { gl_FragColor = vec4(uColor * (0.32 + 0.68 * uEnc), 1.0); }`,
-      { uEnc: enc, uColor: { value: CREMA } }, { transparent: false })));
+      { uEnc: DIA ? { value: 1 } : enc, uColor: { value: CREMA } }, { transparent: false })));
   }
 
   await ceder();
@@ -175,14 +234,28 @@ export async function crearPista(canvas, opciones) {
       cantos.push([[x, 3, s * 10], [x, 3, s * 8]], [[x, 2, s * 8], [x, 2, s * 6]]);
     }
   }
-  pista.add(new Mesh(cristal.geo(), material(/* glsl */`
-    uniform float uEnc; uniform vec3 uColor;
-    varying vec2 vUv;
-    void main() {
-      float arriba = pow(vUv.y, 4.0);
-      float a = 0.035 + uEnc * (0.035 + 0.13 * arriba);
-      gl_FragColor = vec4(uColor, a);
-    }`, { uEnc: enc, uColor: { value: CLARO } })));
+  if (DIA) {
+    /* Vidrio a pleno sol: velo claro, más denso abajo, y reflejos en
+       diagonal que lo delatan como cristal; perfil superior en tinta */
+    pista.add(new Mesh(cristal.geo(), material(/* glsl */`
+      uniform vec3 uColor; uniform vec3 uBrillo;
+      varying vec2 vUv; varying vec3 vLocal;
+      void main() {
+        float s = fract((vLocal.x * 0.55 + vLocal.y * 0.9) * 0.3);
+        float r = smoothstep(0.0, 0.12, s) * (1.0 - smoothstep(0.12, 0.3, s));
+        float a = 0.16 + 0.12 * (1.0 - vUv.y) + 0.3 * r;
+        gl_FragColor = vec4(mix(uColor, uBrillo, r), a);
+      }`, { uColor: { value: CLARO }, uBrillo: { value: CREMA } })));
+  } else {
+    pista.add(new Mesh(cristal.geo(), material(/* glsl */`
+      uniform float uEnc; uniform vec3 uColor;
+      varying vec2 vUv;
+      void main() {
+        float arriba = pow(vUv.y, 4.0);
+        float a = 0.035 + uEnc * (0.035 + 0.13 * arriba);
+        gl_FragColor = vec4(uColor, a);
+      }`, { uEnc: enc, uColor: { value: CLARO } })));
+  }
 
   /* ── Malla metálica: retícula fina ────────────────────────── */
   const malla = Quads();
@@ -208,7 +281,7 @@ export async function crearPista(canvas, opciones) {
       gl_FragColor = vec4(uColor, a * uAlfa * (0.35 + 0.65 * uEnc));
     }`;
   pista.add(new Mesh(malla.geo(), material(RETICULA,
-    { uEnc: enc, uColor: { value: ANILLO }, uCelda: { value: 0.1 }, uAlfa: { value: 0.75 } })));
+    { uEnc: DIA ? { value: 1 } : enc, uColor: { value: DIA ? TINTA : ANILLO }, uCelda: { value: 0.1 }, uAlfa: { value: DIA ? 0.55 : 0.75 } })));
 
   await ceder();
 
@@ -225,7 +298,7 @@ export async function crearPista(canvas, opciones) {
     const p = g.getAttribute('position'), l = g.getAttribute('local');
     for (let i = 0; i < p.count; i++) l.setXYZ(i, p.getX(i) + MEDIO_A, p.getY(i), 0);
     pista.add(new Mesh(g, material(RETICULA,
-      { uEnc: enc, uColor: { value: CLARO }, uCelda: { value: 0.045 }, uAlfa: { value: 0.4 } })));
+      { uEnc: DIA ? { value: 1 } : enc, uColor: { value: DIA ? TINTA : CLARO }, uCelda: { value: 0.045 }, uAlfa: { value: DIA ? 0.5 : 0.4 } })));
   }
 
   /* ── Bordes finos: cristal y malla en color anillo ────────── */
@@ -250,7 +323,7 @@ export async function crearPista(canvas, opciones) {
     pista.add(new LineSegments(g, material(/* glsl */`
       uniform float uEnc; uniform vec3 uColor;
       void main() { gl_FragColor = vec4(uColor, 0.45 + 0.4 * uEnc); }`,
-      { uEnc: enc, uColor: { value: ANILLO } })));
+      { uEnc: DIA ? { value: 0.6 } : enc, uColor: { value: DIA ? TINTA : ANILLO } })));
   }
 
   /* ── Cinta superior de la red y verticales de sus extremos ── */
@@ -268,11 +341,11 @@ export async function crearPista(canvas, opciones) {
     pista.add(new LineSegments(g, material(/* glsl */`
       uniform float uEnc; uniform vec3 uColor;
       void main() { gl_FragColor = vec4(uColor, 0.5 + 0.5 * uEnc); }`,
-      { uEnc: enc, uColor: { value: CREMA } })));
+      { uEnc: DIA ? { value: 0.6 } : enc, uColor: { value: DIA ? TINTA : CREMA } })));
   }
 
-  /* ── Brillo LED en el canto superior del cristal ──────────── */
-  {
+  /* ── Brillo LED en el canto superior del cristal (de noche) ── */
+  if (!DIA) {
     const q = Quads(), H = 0.35;
     for (const [a, b] of cantos) {
       /* banda vertical centrada en el canto, en el plano del cristal */
@@ -314,8 +387,14 @@ export async function crearPista(canvas, opciones) {
   function pintar(e) {
     const c = CAMARA[modo];
     const t = suave(Math.min(1, Math.max(0, e.progreso || 0)));
-    pos.fromArray(c.alta.pos).lerp(b.fromArray(c.baja.pos), t);
-    mira.fromArray(c.alta.mira).lerp(a.fromArray(c.baja.mira), t);
+    if (e.camara) {
+      pos.fromArray(e.camara.pos); mira.fromArray(e.camara.mira);
+      if (e.camara.fov && camara.fov !== e.camara.fov) camara.fov = e.camara.fov;
+    } else {
+      pos.fromArray(c.alta.pos).lerp(b.fromArray(c.baja.pos), t);
+      mira.fromArray(c.alta.mira).lerp(a.fromArray(c.baja.mira), t);
+      if (camara.fov !== c.fov) camara.fov = c.fov;
+    }
     /* Paralaje del ratón: más amplio arriba, contenido a la altura del jugador */
     const amp = 1.6 - 1.2 * t;
     pos.x += (e.px || 0) * amp;
