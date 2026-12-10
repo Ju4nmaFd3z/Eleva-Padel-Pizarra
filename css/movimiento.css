@@ -112,7 +112,7 @@ html.mov .seccion[data-superficie="tinta"]::after {
 }
 html.mov .seccion[data-superficie="tinta"]::before {
   inset: 0 0 auto 0; height: min(100%, 100vh);
-  background: var(--negro);
+  background: var(--papel);   /* propuesta C: el telón es el papel de la sección anterior */
   animation: sd-corte-telon 1s linear both;
 }
 html.mov .seccion[data-superficie="tinta"]::after {
@@ -132,7 +132,7 @@ html.mov .seccion[data-superficie="tinta"]::after {
 html.mov .tarjeta::before { opacity: 0; }
 html.mov .tarjeta::after {
   content: ""; position: absolute; left: 0; top: 0; width: 40%; height: 3px; pointer-events: none;
-  background: linear-gradient(to right, rgba(255,255,255,0), #fff 70%, rgba(255,255,255,0));
+  background: linear-gradient(to right, rgba(148,126,107,0), var(--beige) 70%, rgba(148,126,107,0));   /* en claro, la luz es beige */
   opacity: 0; transform: translateX(-100%);
 }
 html.mov .encendida::before { opacity: 1; animation: canto var(--dur-larga) var(--curva-salida) var(--retardo-led, 0ms) both; }
@@ -167,7 +167,7 @@ html.mov .cin > span > span { animation: sd-tracking 1s linear both; }
 html.mov .politica .bloque::before { animation: sd-canto 1s linear both; }
 html.mov .politica .bloque::after {
   content: ""; position: absolute; z-index: -1; top: -20%; bottom: -20%; left: 0; width: 45%; pointer-events: none;
-  background: linear-gradient(105deg, rgba(237, 228, 220, 0) 20%, rgba(237, 228, 220, .07) 46%, rgba(237, 228, 220, .11) 50%, rgba(237, 228, 220, .07) 54%, rgba(237, 228, 220, 0) 80%);
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0) 20%, rgba(255, 255, 255, .55) 46%, rgba(255, 255, 255, .85) 50%, rgba(255, 255, 255, .55) 54%, rgba(255, 255, 255, 0) 80%);   /* propuesta C: reflejo blanco sobre el cristal claro */
   animation: sd-paso-reflejo 1s linear both;
 }
 

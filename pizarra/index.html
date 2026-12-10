@@ -8,8 +8,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title data-i18n="meta.pizarra.title">Eleva Pádel Pizarra, club de pádel en Pizarra</title>
   <meta name="description" content="Club de pádel en Pizarra, Málaga, con 4 pistas exteriores de cristal, iluminación LED y zona chill-out. Reserva por Vola, por WhatsApp o en recepción." data-i18n-attr="content:meta.pizarra.description">
-  <meta name="theme-color" content="#000000">
-  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#F2EFED">
+  <meta name="color-scheme" content="light">
 
   <!-- Una sola URL: el idioma (ES/EN/NL) se cambia en el navegador -->
   <link rel="canonical" href="https://elevapadel.com/pizarra" data-sitio="/pizarra">
@@ -63,11 +63,11 @@
 </script><!--/gen:jsonld-->
 
   <!-- Idioma inicial antes de pintar (sin defer, ver js/idioma.js) -->
-  <script src="../js/idioma.js?v=20261126d"></script>
+  <script src="../js/idioma.js?v=20261210c"></script>
   <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/barlow-condensed-600-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="../css/fonts.css?v=20261126d">
-  <link rel="stylesheet" href="../css/main.css?v=20261126d">
-  <link rel="stylesheet" href="../css/movimiento.css?v=20261126d">
+  <link rel="stylesheet" href="../css/fonts.css?v=20261210c">
+  <link rel="stylesheet" href="../css/main.css?v=20261210c">
+  <link rel="stylesheet" href="../css/movimiento.css?v=20261210c">
   <link rel="icon" href="../favicon.ico" sizes="48x48">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -105,6 +105,7 @@
         <li data-seccion="clases"><a href="#clases" data-i18n="nav.classes">Clases</a></li>
         <li data-seccion="pools"><a href="#pools" data-i18n="nav.pools">Pools</a></li>
         <li data-seccion="cancelaciones"><a href="#cancelaciones" data-i18n="nav.cancellations">Cancelaciones</a></li>
+        <li data-seccion="colaborar"><a href="#colaborar" data-i18n="nav.collab">Colaborar</a></li>
         <li data-seccion="contacto"><a href="#contacto" data-i18n="nav.contact">Contacto</a></li>
         <li><a href="../index.html" data-i18n="nav.network">Eleva Pádel</a></li>
       </ul>
@@ -127,7 +128,7 @@
 
 <main id="contenido">
 
-<section id="inicio" class="hero" aria-labelledby="titulo">
+<section id="inicio" class="hero" data-pista="dia" aria-labelledby="titulo">
   <!-- La pista del club (medidas FIP, js/movimiento/pista.js) vista a través
        del logo oficial sin fondo; con el scroll el logo se abre y la pista
        queda a sangre. Decorativo: el texto no depende de ello. Sin JS, sin
@@ -136,10 +137,10 @@
   <div class="hero-fondo" aria-hidden="true">
     <div class="hero-escena">
       <picture class="hero-imagen">
-        <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset="../assets/img/pista-v-600.avif 600w, ../assets/img/pista-v-1000.avif 1000w" sizes="100vw" width="1000" height="2000">
-        <source media="(max-aspect-ratio: 1/1)" srcset="../assets/img/pista-v-1000.jpg 1000w" sizes="100vw" width="1000" height="2000">
-        <source type="image/avif" srcset="../assets/img/pista-h-1280.avif 1280w, ../assets/img/pista-h-1920.avif 1920w" sizes="100vw" width="1920" height="1080">
-        <img src="../assets/img/pista-h-1920.jpg" width="1920" height="1080" alt="" fetchpriority="high" decoding="async">
+        <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset="../assets/img/pista-dia-v-600.webp 600w, ../assets/img/pista-dia-v-1000.webp 1000w" sizes="100vw" width="1000" height="2000">
+        <source media="(max-aspect-ratio: 1/1)" srcset="../assets/img/pista-dia-v-600.jpg 600w, ../assets/img/pista-dia-v-1000.jpg 1000w" sizes="100vw" width="1000" height="2000">
+        <source type="image/webp" srcset="../assets/img/pista-dia-h-1280.webp 1280w, ../assets/img/pista-dia-h-1920.webp 1920w" sizes="100vw" width="1920" height="1080">
+        <img src="../assets/img/pista-dia-h-1920.jpg" width="1920" height="1080" alt="" fetchpriority="high" decoding="async">
       </picture>
       <span class="hero-penumbra"></span>
       <span class="hero-tinte"></span>
@@ -162,7 +163,11 @@
 
 <section id="club" class="seccion" data-superficie="tinta" data-seccion="club" aria-labelledby="club-titulo">
   <h2 id="club-titulo" data-i18n="club.heading">El club</h2>
+  <div class="club-cuerpo">
   <dl class="datos" data-gen="club"><!--gen--><div class="dato"><dt>Instalaciones</dt><dd><ul><li>4 pistas exteriores de cristal</li><li>Iluminación LED</li><li>Zona chill-out</li></ul></dd></div><div class="dato"><dt>Reservas</dt><dd><p>Por Vola, por WhatsApp o en recepción.</p><a class="enlace" href="https://vola.plus/app-link/club/1498" target="_blank" rel="noopener noreferrer"><span>Reservar en Vola</span><svg class="icono" aria-hidden="true" focusable="false"><use href="../assets/icons/lucide.svg#external-link"></use></svg></a></dd></div><div class="dato"><dt>Comunidad</dt><dd><a class="enlace" href="https://chat.whatsapp.com/EpKyuxIv74E2NWW1aBmPKE" target="_blank" rel="noopener noreferrer"><img class="glifo" src="../assets/marcas/whatsapp-glifo-blanco.svg" width="20" height="20" alt=""><span>Únete al grupo de WhatsApp</span></a></dd></div><!--/gen--></dl>
+  <!-- Hueco de foto (16:10). Sin foto del club: render de la pista de día -->
+  <figure class="hueco hueco-16x10" aria-hidden="true"><picture><source type="image/webp" srcset="../assets/img/vista-esquina-800.webp 800w, ../assets/img/vista-esquina-1600.webp 1600w" sizes="(min-width: 64rem) 40rem, 100vw"><img src="../assets/img/vista-esquina-800.jpg" srcset="../assets/img/vista-esquina-800.jpg 800w, ../assets/img/vista-esquina-1600.jpg 1600w" sizes="(min-width: 64rem) 40rem, 100vw" width="1600" height="1000" alt="" loading="lazy" decoding="async"></picture></figure>
+  </div>
   <div class="tarifas" data-seccion="tarifas">
     <h3 data-i18n="club.rates">Tarifas de pista</h3>
     <div data-gen="tarifas"><!--gen--><p class="aviso-iva">Precios por pista, con IVA incluido.</p><div class="tramos"><div class="tramo"><h4>De lunes a viernes hasta las <span class="sin-corte">17:00 h</span></h4><dl class="tarifa"><div><dt>60 min</dt><dd>10 €</dd></div><div><dt>90 min</dt><dd>16 €</dd></div></dl></div><div class="tramo"><h4>De lunes a viernes desde las <span class="sin-corte">17:00 h</span></h4><dl class="tarifa"><div><dt>60 min</dt><dd>15 €</dd></div><div><dt>90 min</dt><dd>22 €</dd></div></dl></div><div class="tramo"><h4>Fines de semana y festivos, todo el día</h4><dl class="tarifa"><div><dt>60 min</dt><dd>15 €</dd></div><div><dt>90 min</dt><dd>22 €</dd></div></dl></div></div><!--/gen--></div>
@@ -170,13 +175,18 @@
 </section>
 
 <section id="clases" class="seccion seccion-clases" data-seccion="clases" aria-labelledby="clases-titulo">
+  <div class="clases-cabeza">
+  <div>
   <h2 id="clases-titulo" data-i18n="classes.heading">Clases</h2>
   <p class="aviso-iva" data-i18n="classes.vat">Precios con IVA incluido.</p>
+  </div>
+  <figure class="hueco hueco-16x10" aria-hidden="true"><picture><source type="image/webp" srcset="../assets/img/vista-jugador-800.webp 800w, ../assets/img/vista-jugador-1600.webp 1600w" sizes="(min-width: 64rem) 40rem, 100vw"><img src="../assets/img/vista-jugador-800.jpg" srcset="../assets/img/vista-jugador-800.jpg 800w, ../assets/img/vista-jugador-1600.jpg 1600w" sizes="(min-width: 64rem) 40rem, 100vw" width="1600" height="1000" alt="" loading="lazy" decoding="async"></picture></figure>
+  </div>
   <div class="tarjetas" data-gen="clases"><!--gen--><article class="tarjeta tarjeta-precio"><h3 class="tarjeta-titulo">Clases en grupo</h3><p class="precio"><span class="precio-cifra">60</span> € <span class="precio-unidad">por persona al mes</span></p><ul class="lista"><li>Grupos de 4 personas.</li><li>Se organizan por nivel, según haya hueco y se pueda formar el grupo.</li><li>Plazas limitadas.</li><li>También hay clases sueltas: pregúntanos.</li></ul></article><article class="tarjeta"><h3 class="tarjeta-titulo">Otras opciones</h3><ul class="lista"><li>Clases individuales o para 2 o 3 personas.</li><li>Con cuota mensual o en clases sueltas.</li><li>Pregúntanos el precio y si hay hueco.</li></ul></article><article class="tarjeta tarjeta-precio"><h3 class="tarjeta-titulo">Escuela infantil</h3><p class="precio"><span class="precio-cifra">40</span> € <span class="precio-unidad">por niño al mes</span></p><ul class="lista"><li>Hasta los 12 años, incluidos.</li><li>Una clase a la semana.</li><li>Máximo 6 niños por grupo.</li></ul></article><!--/gen--></div>
   <p><a class="boton" href="https://wa.me/34659143103" data-href="whatsapp" data-wa="wa.classes" target="_blank" rel="noopener noreferrer"><img class="glifo" src="../assets/marcas/whatsapp-glifo-negro.svg" width="20" height="20" alt=""><span data-i18n="classes.cta">Pregunta por WhatsApp</span></a></p>
 </section>
 
-<section id="pools" class="seccion seccion-pools" data-superficie="tinta" data-seccion="pools" aria-labelledby="pools-titulo">
+<section id="pools" class="seccion seccion-pools seccion-oscura" data-superficie="tinta" data-seccion="pools" aria-labelledby="pools-titulo">
   <div class="pools-intro">
   <h2 id="pools-titulo" data-i18n="pools.heading">Pools</h2>
   <p data-gen="pools-texto"><!--gen-->Para apuntarte o preguntar, escríbenos por WhatsApp.<!--/gen--></p>
@@ -187,7 +197,7 @@
   <p class="pools-cta"><a class="boton" href="https://wa.me/34659143103" data-href="whatsapp" data-wa="wa.pools" target="_blank" rel="noopener noreferrer"><img class="glifo" src="../assets/marcas/whatsapp-glifo-negro.svg" width="20" height="20" alt=""><span data-i18n="pools.cta">Pregunta por WhatsApp</span></a></p>
 </section>
 
-<section id="servicios" class="seccion" data-seccion="servicios" aria-labelledby="servicios-titulo">
+<section id="servicios" class="seccion seccion-servicios" data-seccion="servicios" aria-labelledby="servicios-titulo">
   <h2 id="servicios-titulo" data-i18n="other.heading">Otros servicios</h2>
   <p data-gen="servicios"><!--gen-->Organizamos americanos, pools y eventos. El precio depende de cada evento.<!--/gen--></p>
 </section>
@@ -277,17 +287,17 @@
   </div>
 </footer>
 
-<script src="../pizarra/manifest.js?v=20261126d" defer></script>
-<script src="../js/translations.js?v=20261126d" defer></script>
-<script src="../js/render.js?v=20261126d" defer></script>
-<script src="../js/main.js?v=20261126d" defer></script>
+<script src="../pizarra/manifest.js?v=20261210c" defer></script>
+<script src="../js/translations.js?v=20261210c" defer></script>
+<script src="../js/render.js?v=20261210c" defer></script>
+<script src="../js/main.js?v=20261210c" defer></script>
 <!-- Sistema de movimiento: núcleo (tokens y API común) y un módulo por
      efecto. tres-d.js importa la escena (js/movimiento/pista.js + lib/three)
      solo cuando el hero se ve y el dispositivo la aguanta. -->
-<script src="../js/movimiento/nucleo.js?v=20261126d" defer></script>
-<script src="../js/movimiento/scroll.js?v=20261126d" defer></script>
-<script src="../js/movimiento/puntero.js?v=20261126d" defer></script>
-<script src="../js/movimiento/tacto.js?v=20261126d" defer></script>
-<script src="../js/movimiento/tres-d.js?v=20261126d" defer></script>
+<script src="../js/movimiento/nucleo.js?v=20261210c" defer></script>
+<script src="../js/movimiento/scroll.js?v=20261210c" defer></script>
+<script src="../js/movimiento/puntero.js?v=20261210c" defer></script>
+<script src="../js/movimiento/tacto.js?v=20261210c" defer></script>
+<script src="../js/movimiento/tres-d.js?v=20261210c" defer></script>
 </body>
 </html>

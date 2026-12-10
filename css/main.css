@@ -1,10 +1,18 @@
 /* ================================================================
-   Eleva Pádel — main.css
+   Eleva Pádel — main.css · PROPUESTA C «Club luminoso»
    Mobile-first. Puntos de corte (min-width), definidos una sola vez:
      40rem (640 px) · 64rem (1024 px) · 90rem (1440 px)
-   Colores muestreados de las insignias de los pools. Contrastes (WCAG):
-     crema/negro 16,7 · claro/negro 14,1 · beige/negro 5,5 · negro/beige 5,5
-     anillo/negro 6,1. Crema sobre beige (3,1) no se usa.
+   Base muy clara («papel»), rejilla visible con las líneas de la pista
+   como motivo, el negro como acento tipográfico y UN solo bloque oscuro
+   (Pools, donde las insignias lucen). Colores: los muestreados de las
+   insignias y tres derivados documentados (PROPUESTA.md, tabla de
+   contraste completa):
+     papel       #F2EFED  claro #DBD2CC al 65 % hacia blanco (fondo general)
+     beige-texto #605246  beige #947E6B al 35 % hacia negro (texto pequeño
+                          secundario: 6,5:1 sobre papel, 6,0 sobre crema)
+     trazo       tinta al 16 % y al 55 % (líneas, nunca texto)
+   El beige muestreado sobre claro (2,6:1) o sobre papel NO se usa para
+   texto: el beige solo es superficie, línea o texto sobre negro (5,5:1).
    El color de cada insignia (manifest, campo `color`) es el único que
    marca la categoría de un pool.
    Aquí va el estado estático, completo y legible (sin JS, con movimiento
@@ -17,10 +25,31 @@
   --claro:  #DBD2CC;   /* «ELEVA» */
   --beige:  #947E6B;   /* categoría */
   --anillo: #A18572;   /* anillo de la insignia */
-  --linea:  rgba(161, 133, 114, .35);
-  /* Superficie alterna de las secciones: beige al 16 % sobre negro.
-     crema/tinta 14,9 · claro/tinta 12,6 · beige/tinta 4,9 · anillo/tinta 5,4 */
-  --tinta:  #181411;
+  --tinta:  #181411;   /* beige al 16 % sobre negro */
+  /* Derivados (ver cabecera) */
+  --papel:  #F2EFED;
+  --beige-texto: #605246;
+  --trazo:  rgba(24, 20, 17, .16);
+  --trazo-fuerte: rgba(24, 20, 17, .55);
+  --linea:  var(--trazo);
+
+  /* Superficie y texto de cada zona (las secciones las redefinen) */
+  --fondo: var(--papel);
+  --texto: var(--tinta);
+  --titulo: var(--negro);
+  --suave: var(--beige-texto);
+  --foco: var(--negro);
+
+  /* INTERRUPTOR DEL LOGO SOBRE CLARO (pregunta 46 de CONFIRMAR.md).
+     El logo oficial (#C4A882) sobre papel da 2,0:1, por debajo del 3:1
+     de un objeto gráfico. brightness(0) lo pinta en negro sin tocar su
+     geometría (el mismo SVG, solo el color). Para volver al original:
+     --logo-filtro: none. Favicon y apple-touch-icon no cambian. */
+  --logo-filtro: brightness(0);
+  /* Glifos oficiales de WhatsApp e Instagram: en negro sobre claro (las
+     dos marcas admiten su glifo en blanco o en negro); en el bloque
+     oscuro, tal cual (blanco). */
+  --glifo-filtro: brightness(0);
 
   --fuente-titulos: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --fuente-texto:   'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -28,54 +57,48 @@
   --margen: clamp(1rem, 4vw, 3rem);
   --ancho:  72rem;
   --alto-cabecera: 4.5rem;
+  /* Borde izquierdo del contenido (la rejilla visible se alinea con él) */
+  --borde: max(var(--margen), calc((100vw - var(--ancho)) / 2));
 
-  /* Tamaños de iconos y logos de marca: relativos al texto que acompañan
-     (entre 1em y 1,25em) y el mismo en todas sus apariciones. */
   --tam-icono: 1.125em;      /* Lucide y glifos de WhatsApp / Instagram */
   --tam-logo:  2.5rem;       /* logo de la cabecera */
   --tam-logo-pie: 3rem;
 
-  /* ── Sistema de movimiento: única fuente de verdad ──────────────
-     js/movimiento/nucleo.js lee estos mismos valores (espejo en JS) y
-     css/movimiento.css los usa. Jerarquía: el encendido de la pista y la
-     apertura del logo son los gestos largos; lo demás es corto y
-     responde a la persona. */
-  --dur-instante: 120ms;     /* seguir el puntero, pulsar */
-  --dur-corta:    240ms;     /* fundidos y cambios de estado */
-  --dur-media:    400ms;     /* inclinación, imán */
-  --dur-larga:    720ms;     /* barrido de luz, pulso del logo */
-  --dur-giro:     700ms;     /* giro de 180° de una insignia */
-  --dur-encendido: 1000ms;   /* las LED de la pista pasan de penumbra a luz */
-  --dur-vt:       900ms;     /* transición entre / y /pizarra */
+  /* ── Sistema de movimiento: única fuente de verdad (sin cambios) ── */
+  --dur-instante: 120ms;
+  --dur-corta:    240ms;
+  --dur-media:    400ms;
+  --dur-larga:    720ms;
+  --dur-giro:     700ms;
+  --dur-encendido: 1000ms;
+  --dur-vt:       900ms;
   --curva-salida:  cubic-bezier(.16, 1, .3, 1);
   --curva-entrada: cubic-bezier(.7, 0, .84, 0);
   --curva-tension: cubic-bezier(.65, 0, .35, 1);
   --curva-muelle:  cubic-bezier(.34, 1.56, .64, 1);
-  --retardo-escalon:   50ms; /* entre piezas de un mismo grupo */
+  --retardo-escalon:   50ms;
   --retardo-encendido: 150ms;
-  --dist-iman:       8px;    /* desplazamiento máximo de un botón magnético */
-  --dist-radio-iman: 56px;   /* alcance del imán alrededor del botón */
-  --dist-paralaje:   18px;   /* el logo del hero con el ratón */
-  --dist-titulo:     10px;   /* el titular del hero, en sentido opuesto */
-  --dist-linea:      5vw;    /* líneas del titular con el scroll */
-  --dist-tracking:   .1em;   /* interletraje inicial de cifras y títulos */
-  --dist-pulso:      .06;    /* pulso del logo al tocar el hero */
-  --dist-escena:     .45;    /* la pista sube al 55 % de la velocidad del scroll */
+  --dist-iman:       8px;
+  --dist-radio-iman: 56px;
+  --dist-paralaje:   18px;
+  --dist-titulo:     10px;
+  --dist-linea:      5vw;
+  --dist-tracking:   .1em;
+  --dist-pulso:      .06;
+  --dist-escena:     .45;
   --prof-perspectiva: 900px;
-  --prof-inclinacion: 9deg;  /* inclinación máxima de las insignias */
-  --prof-abanico:     8deg;  /* giro entre insignias del abanico */
-  --prof-escala-hero:  24;   /* zoom final del logo del hero */
-  --prof-escala-corte: 30;   /* zoom final del corte de sección */
-  --prof-giro-pista:  12;    /* grados al arrastrar la pista en táctil */
-  --prof-paralaje-pista: 1;  /* metros de paralaje de la cámara con el ratón */
-  --fisica-suavizado: 7;     /* por segundo */
-  --fisica-rigidez:  90;     /* muelle del retorno de la pista */
+  --prof-inclinacion: 9deg;
+  --prof-abanico:     8deg;
+  --prof-escala-hero:  24;
+  --prof-escala-corte: 30;
+  --prof-giro-pista:  12;
+  --prof-paralaje-pista: 1;
+  --fisica-suavizado: 7;
+  --fisica-rigidez:  90;
   --fisica-amortiguacion: 11;
   --penumbra-inicial: .75;
 }
 
-/* Movimiento reducido: como mucho fundidos breves (los módulos JS leen
-   estos mismos tokens; nucleo.js desactiva paralaje, inclinación y 3D). */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --dur-media: 200ms; --dur-larga: 200ms; --dur-giro: 200ms; --dur-encendido: 0ms; --dur-vt: 0ms;
@@ -91,22 +114,24 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--alto-cabecera) + 1rem);
+  background: var(--papel);
 }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
 body {
   margin: 0;
-  background: var(--negro);
-  color: var(--claro);
+  background: var(--papel);
+  color: var(--texto);
   font: 400 1.0625rem/1.6 var(--fuente-texto);
   overflow-x: clip;
+  counter-reset: seccion;
 }
 body.sin-scroll { overflow: hidden; }
 img { max-width: 100%; height: auto; display: block; }
 h1, h2, h3 {
   margin: 0 0 1rem;
-  color: var(--crema);
+  color: var(--titulo);
   font-family: var(--fuente-titulos);
   font-weight: 600;
   line-height: 1.05;
@@ -115,14 +140,14 @@ h1, h2, h3 {
   hyphens: auto;
 }
 h1 { font-size: clamp(2.75rem, 11vw, 6.5rem); }
-h2 { font-size: clamp(3rem, 13vw, 5.5rem); line-height: .95; }
-h3 { font-size: 1.375rem; }
+h2 { font-size: clamp(2.75rem, 11vw, 5.5rem); line-height: .92; letter-spacing: -.01em; }
+h3 { font-size: 1.375rem; letter-spacing: .01em; }
 p { margin: 0 0 1rem; max-width: 65ch; }
 ul { margin: 0; padding: 0; list-style: none; }
 dl, dd { margin: 0; }
-a { color: var(--crema); text-underline-offset: .2em; }
+a { color: var(--titulo); text-underline-offset: .2em; text-decoration-thickness: 1px; }
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
-  outline: 3px solid var(--crema);
+  outline: 3px solid var(--foco);
   outline-offset: 3px;
 }
 [hidden] { display: none !important; }
@@ -133,61 +158,59 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 
 .saltar {
   position: absolute; left: var(--margen); top: -10rem; z-index: 100;
-  padding: .75rem 1rem; background: var(--crema); color: var(--negro);
+  padding: .75rem 1rem; background: var(--negro); color: var(--papel);
 }
 .saltar:focus { top: 1rem; }
 
-/* ── Iconos ───────────────────────────────────────────────────
-   Lucide (sprite, toma el color del texto, trazo 2 en todos: al usar el
-   mismo tamaño en todas partes el grosor visible es uniforme) y glifos
-   oficiales de WhatsApp e Instagram (sin modificar: blanco sobre negro,
-   negro sobre beige). Mismo tamaño, alineados con la línea del texto. */
+/* ── Iconos ───────────────────────────────────────────────────── */
 .icono, .glifo { width: var(--tam-icono); height: var(--tam-icono); flex-shrink: 0; }
 .icono { stroke: currentColor; }
+.glifo { filter: var(--glifo-filtro); }
 .con-icono { display: inline-flex; align-items: flex-start; gap: .5rem; }
 .con-icono .icono { margin-top: .25em; }
 .enlace, .pie li a { display: inline-flex; align-items: center; gap: .5rem; }
 
-/* ── Botones y enlaces sueltos ────────────────────────────────── */
+/* ── Botones ──────────────────────────────────────────────────────
+   Principal: negro con texto papel (18,3:1); hover: beige-texto (6,5:1).
+   Secundario: contorno negro. En el bloque oscuro se invierten. */
 .boton {
+  --b-fondo: var(--negro); --b-texto: var(--papel); --b-borde: var(--negro);
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
   min-height: 3rem; padding: .625rem 1.25rem;
-  background: var(--beige); color: var(--negro);
-  border: 2px solid var(--beige); border-radius: 2px;
+  background: var(--b-fondo); color: var(--b-texto);
+  border: 2px solid var(--b-borde); border-radius: 0;
   font: 600 1.125rem/1.1 var(--fuente-titulos);
-  letter-spacing: .04em; text-transform: uppercase; text-decoration: none; text-align: center;
+  letter-spacing: .06em; text-transform: uppercase; text-decoration: none; text-align: center;
   cursor: pointer;
   transition: background-color var(--dur-corta) linear, border-color var(--dur-corta) linear, color var(--dur-corta) linear;
 }
-.boton-secundario { background: transparent; color: var(--crema); border-color: var(--anillo); }
+/* El glifo dentro del botón principal, del color del texto del botón */
+.boton .glifo { filter: brightness(0) invert(1); }
+.boton-secundario { --b-fondo: transparent; --b-texto: var(--titulo); --b-borde: var(--titulo); }
+.boton-secundario .glifo { filter: var(--glifo-filtro); }
 .boton:disabled { opacity: .6; cursor: not-allowed; }
 .botones { display: flex; flex-wrap: wrap; gap: .75rem; }
 .enlace { padding-block: .625rem; min-width: 44px; }
 @media (hover: hover) {
-  .boton:hover { background: var(--crema); border-color: var(--crema); color: var(--negro); }
-  a:hover { color: var(--claro); }
+  .boton:hover { --b-fondo: var(--beige-texto); --b-borde: var(--beige-texto); --b-texto: var(--papel); }
+  .boton-secundario:hover { --b-fondo: var(--negro); --b-borde: var(--negro); --b-texto: var(--papel); }
+  .boton-secundario:hover .glifo { filter: brightness(0) invert(1); }
+  a:hover { color: var(--suave); }
 }
 
-/* Rótulos pequeños (dt, títulos del pie): beige sobre negro, 5,5:1 */
+/* Rótulos pequeños (dt, títulos del pie): versalitas espaciadas */
 .dato dt, .pie-titulo {
   margin-bottom: .375rem;
-  color: var(--beige);
-  font: 500 .875rem/1.3 var(--fuente-texto);
-  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--suave);
+  font: 500 .8125rem/1.3 var(--fuente-texto);
+  letter-spacing: .16em; text-transform: uppercase;
 }
 
-/* ── Cabecera ─────────────────────────────────────────────────── */
-/* La maqueta por defecto es la de con JS; la de sin JS va en un <noscript>
-   de cada página. Así no hay salto de maquetación cuando carga el JS.
-   Orden del DOM = orden visual y de foco: logo · navegación · Reservar ·
-   idioma · menú. En pantalla estrecha la navegación es la capa del botón
-   de menú (fija, fuera del flujo). A 320 px caben los cuatro: por
-   debajo de 25,5rem el nombre junto al logo se oculta a la vista (el enlace
-   conserva su nombre accesible en aria-label). */
+/* ── Cabecera: papel, filete inferior ───────────────────────────── */
 .cabecera {
   position: sticky; top: 0; z-index: 50;
-  background: var(--negro);
-  border-bottom: 1px solid var(--linea);
+  background: var(--papel);
+  border-bottom: 1px solid var(--trazo-fuerte);
   padding-inline: max(var(--margen), env(safe-area-inset-left)) max(var(--margen), env(safe-area-inset-right));
 }
 .cabecera-barra {
@@ -197,30 +220,28 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .logo {
   display: inline-flex; align-items: center; gap: .625rem;
   margin-right: auto; min-height: 44px; min-width: 44px;
-  color: var(--crema); text-decoration: none;
+  color: var(--negro); text-decoration: none;
 }
+.logo img, .pie-logo, .marca-logo { filter: var(--logo-filtro); }
 .logo img { width: var(--tam-logo); height: var(--tam-logo); }
 .logo-nombre {
   font: 600 clamp(1rem, 4.5vw, 1.25rem)/1 var(--fuente-titulos);
-  text-transform: uppercase; letter-spacing: .03em;
+  text-transform: uppercase; letter-spacing: .04em;
 }
 @media (max-width: 25.49rem) {
   body:not(.marca) .logo-nombre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 .boton-reservar { min-height: 2.75rem; padding-inline: .875rem; flex-shrink: 0; }
 
-/* Con EN o NL, js/idioma.js pone .i18n-pendiente hasta que main.js cambia
-   los textos: así no se ve un destello en español. visibility no mueve nada
-   (los textos neutros, como el titular del hero, se ven desde el principio). */
 .i18n-pendiente [data-i18n], .i18n-pendiente [data-gen] { visibility: hidden; }
 
-/* Selector de idioma: botón con el idioma actual que despliega ES, EN, NL */
+/* Selector de idioma */
 .idioma-selector { position: relative; flex-shrink: 0; }
 .idioma-boton {
   display: inline-flex; align-items: center; justify-content: center; gap: .125rem;
   min-width: 44px; min-height: 44px; padding: 0 .375rem;
-  background: transparent; color: var(--crema);
-  border: 1px solid var(--linea); border-radius: 2px;
+  background: transparent; color: var(--negro);
+  border: 1px solid var(--trazo-fuerte); border-radius: 0;
   font: 500 1rem/1 var(--fuente-texto); cursor: pointer;
 }
 .idioma-boton .icono { transition: transform var(--dur-corta) var(--curva-salida); }
@@ -228,72 +249,56 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .idioma-lista {
   position: absolute; right: 0; top: calc(100% + .5rem); z-index: 60;
   min-width: 11rem; padding: .375rem;
-  background: var(--negro); border: 1px solid var(--linea); border-radius: 2px;
+  background: var(--papel); border: 1px solid var(--trazo-fuerte);
+  box-shadow: 0 12px 32px rgba(24, 20, 17, .12);
 }
 .idioma {
   display: flex; align-items: center; gap: .75rem; width: 100%;
   min-height: 44px; padding: 0 .75rem;
-  background: transparent; color: var(--crema); border: 0; border-radius: 2px;
+  background: transparent; color: var(--negro); border: 0; border-radius: 0;
   font: 500 1rem/1.2 var(--fuente-texto); text-align: left; cursor: pointer;
 }
 .idioma-codigo { min-width: 1.75em; font-weight: 600; }
-.idioma[aria-current="true"] { background: var(--crema); color: var(--negro); }
-@media (hover: hover) { .idioma:not([aria-current="true"]):hover { background: var(--tinta); } }
+.idioma[aria-current="true"] { background: var(--negro); color: var(--papel); }
+@media (hover: hover) { .idioma:not([aria-current="true"]):hover { background: var(--crema); } }
 .idioma:focus-visible { outline-offset: -3px; }
 
 .menu-boton {
   flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center;
   width: 44px; height: 44px; padding: 0;
-  background: transparent; color: var(--crema);
-  border: 1px solid var(--linea); border-radius: 2px; cursor: pointer;
-  font-size: 1.0625rem;          /* el icono mide lo mismo que en el resto de la web */
+  background: transparent; color: var(--negro);
+  border: 1px solid var(--trazo-fuerte); border-radius: 0; cursor: pointer;
+  font-size: 1.0625rem;
 }
 .menu-boton .icono-cerrar,
 .menu-boton[aria-expanded="true"] .icono-abrir { display: none; }
 .menu-boton[aria-expanded="true"] .icono-cerrar { display: block; }
 
-/* Con JS y pantalla estrecha: el menú se abre a pantalla completa */
 .menu {
   display: none;
   position: fixed; inset: var(--alto-cabecera) 0 0 0; z-index: 49;
   overflow-y: auto;
   padding: 1.5rem max(var(--margen), env(safe-area-inset-left)) calc(2rem + env(safe-area-inset-bottom));
-  background: var(--negro);
+  background: var(--papel);
 }
 .menu.abierto { display: block; }
 .menu ul { display: flex; flex-direction: column; gap: 0; }
+.menu li { border-bottom: 1px solid var(--trazo); }
 .menu a {
-  display: inline-flex; align-items: center; min-height: 3.25rem; min-width: 44px;
-  font: 600 1.75rem/1.1 var(--fuente-titulos); text-transform: uppercase; text-decoration: none;
+  display: flex; align-items: center; min-height: 3.5rem; min-width: 44px;
+  color: var(--negro);
+  font: 600 1.875rem/1.1 var(--fuente-titulos); text-transform: uppercase; text-decoration: none;
 }
 
-/* ── Hero del club: la pista vista a través del logo ───────────────
-   Capas (todas decorativas, aria-hidden):
-   · .hero-escena: la pista 3D (js/movimiento/pista.js) o, sin JS, sin
-     WebGL, con Save-Data, en movimiento reducido y mientras carga, su
-     imagen fija renderizada de la misma escena; encima, la penumbra del
-     encendido y el tinte (colores planos, sin máscara: el telón ya tapa
-     todo lo que queda fuera del logo);
-   · .hero-mascara: telón negro con el hueco del logo oficial sin fondo
-     (assets/img/logo-sin-fondo.svg, máscara por alfa: el logo se ve sin
-     el «cuadrado fantasma»). Es la ÚNICA capa enmascarada del hero y la
-     única que usa la geometría del logo. Estado estático = el logo a su
-     tamaño; con el scroll crece desde el vértice hasta abrir la pista a
-     sangre (scroll.js escribe su escala; solo transform y opacity);
-   · .hero-velo: degradado que garantiza el contraste del texto cuando la
-     pista queda abierta.
-   El texto es HTML por encima y se ve desde el primer pintado.
-   Geometría del logo (una sola fuente, en .hero y sus puntos de corte):
-   --L lado · --mx/--my posición dentro de la máscara (semántica de
-   mask-position) · --ox/--oy punto de zoom (el vértice del triángulo,
-   50 % · 24 % del logo).
-   Memoria de GPU: cada capa de pantalla completa del hero es una textura
-   del tamaño de la pantalla en píxeles físicos. Si no caben, el navegador
-   deja teselas sin pintar (bloques negros, pista fuera del logo): por eso
-   hay una sola máscara, el tinte y la penumbra son colores planos y nada
-   se queda como capa cuando ya no se anima (prueba de regresión:
-   tools/qa/modulos/hero.js, escenario «gpu-justa»). */
+/* ── Hero del club: la pista de día vista a través del logo ────────
+   El mismo mecanismo aprobado (capas, una sola máscara, --p-hero), en
+   claro: el telón es papel y la escena, la pista 3D de día en vista casi
+   cenital (el plano), que se inclina con el scroll hasta la altura del
+   jugador. Sin JS, sin WebGL, con Save-Data o movimiento reducido: imagen
+   fija de la misma escena (assets/img/pista-dia-*). La penumbra del
+   encendido es papel: al cargar, la pista «se revela» desde el papel.
+   Memoria de GPU: mismas reglas que en rediseno (CLAUDE.md). */
 .hero {
   --sangrado: 24px;
   --L: min(84vw, 44svh);
@@ -305,39 +310,30 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   display: flex; align-items: flex-end;
   min-height: max(calc(100svh - var(--alto-cabecera)), 34rem);
   padding: calc(var(--L) * .7 + 1.5rem) max(var(--margen), env(safe-area-inset-right)) 2.5rem max(var(--margen), env(safe-area-inset-left));
-  background: var(--negro);
-  touch-action: pan-y;           /* arrastre horizontal: gira la pista; el vertical sigue siendo scroll */
+  background: var(--papel);
+  touch-action: pan-y;
 }
 .hero-fondo { position: absolute; inset: 0; z-index: -1; }
 .hero-escena, .hero-telon, .hero-pulso, .hero-velo { position: absolute; inset: 0; }
-.hero-escena { background: var(--negro); }
+.hero-escena { background: var(--crema); }
 .hero-imagen img, .hero-lienzo, .hero-foto {
   position: absolute; inset: 0;
   width: 100%; height: 100%; max-width: none;
   object-fit: cover; object-position: center;
 }
-/* Penumbra: las LED se encienden al cargar (solo opacity, por debajo del
-   texto). En movimiento reducido no hay animación: ya está encendida. */
 .hero-penumbra, .hero-tinte { position: absolute; inset: 0; }
-.hero-penumbra { background: var(--negro); opacity: 0; }
-/* Relevo: la escena viva entra fundida sobre la imagen fija */
+.hero-penumbra { background: var(--papel); opacity: 0; }
 .hero-lienzo { opacity: 0; transition: opacity var(--dur-corta) linear; }
 .tres-d-lista .hero-lienzo { opacity: 1; }
-/* Con la escena viva ya opaca encima (al terminar su fundido), la imagen fija
-   no se pinta: con la pista en movimiento, una capa de pantalla completa menos
-   (memoria de GPU). Si se pierde el contexto WebGL, vuelve al momento. */
 .tres-d-lista .hero-imagen { visibility: hidden; transition: visibility 0s var(--dur-corta); }
-/* En reposo, el último fotograma de la escena viva en un <img> (tres-d.js):
-   el lienzo WebGL sale de las capas y nada de encima tiene que componerse */
 .hero-foto { display: none; }
 .tres-d-congelada .hero-foto { display: block; }
-.tres-d-congelada .hero-imagen { display: none; }   /* tapada por la foto: que no ocupe memoria */
+.tres-d-congelada .hero-imagen { display: none; }
 
 .hero-telon { inset: calc(-1 * var(--sangrado)); }
 .hero-mascara {
   position: absolute; inset: 0;
-  background: var(--negro);
-  /* Todo el telón menos el logo: rectángulo «excluye» logo */
+  background: var(--papel);
   -webkit-mask-image: linear-gradient(#000, #000), url('../assets/img/logo-sin-fondo.svg');
   mask-image: linear-gradient(#000, #000), url('../assets/img/logo-sin-fondo.svg');
   -webkit-mask-composite: xor;
@@ -348,15 +344,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   transform-origin: var(--ox) var(--oy);
 }
 .hero-pulso { transform-origin: var(--ox) var(--oy); }
-/* Tinte del logo: el anillo de la marca, translúcido, sobre la escena; solo
-   se ve a través del hueco del telón, así el logo se lee como tal sobre la
-   pista en penumbra. Se retira al abrirse (css/movimiento.css) */
-.hero-tinte { background: var(--anillo); opacity: .32; }
+/* Tinte: tinta translúcida sobre la escena, solo visible por el hueco: el
+   logo se lee con fuerza sobre el papel */
+.hero-tinte { background: var(--tinta); opacity: .18; }
 .hero-velo {
-  background: linear-gradient(to top, rgba(0,0,0,.92) 0%, rgba(0,0,0,.72) 34%, rgba(0,0,0,0) 68%);
+  background: linear-gradient(to top, rgba(242,239,237,.96) 0%, rgba(242,239,237,.82) 36%, rgba(242,239,237,0) 70%);
   opacity: 0;
 }
-/* Sin máscaras compuestas (navegadores antiguos): la pista a sangre con velo */
 @supports not ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
   .hero-telon, .hero-tinte { display: none; }
   .hero-velo { opacity: 1; }
@@ -367,118 +361,176 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   display: flex; flex-direction: column;
   margin-bottom: 1rem;
   font-size: clamp(3.5rem, min(21vw, 12svh), 9rem);
-  line-height: .98; letter-spacing: -.005em;
+  line-height: .9; letter-spacing: -.015em;
 }
 .hero-linea { display: block; }
-.hero .hero-linea { width: fit-content; }   /* la capa de cada línea, del tamaño de su texto */
-.hero-linea:last-child { color: var(--anillo); }
-.hero-lugar { color: var(--crema); font-size: 1.25rem; margin-bottom: 1.5rem; }
-/* En móvil, los dos botones del hero uno debajo de otro: en fila caben o no
-   según haya llegado ya Barlow, y el salto movía la página (CLS) */
+.hero .hero-linea { width: fit-content; }
+/* La tercera línea (el lugar del club) en beige-texto: contraste de color
+   dentro de la paleta, sin cursiva (6,5:1 sobre papel) */
+.hero-linea:last-child { color: var(--beige-texto); }
+.hero-lugar {
+  display: flex; align-items: center; gap: .75rem;
+  color: var(--negro); font: 500 .9375rem/1.3 var(--fuente-texto);
+  letter-spacing: .18em; text-transform: uppercase; margin-bottom: 1.5rem;
+}
+.hero-lugar::before { content: ""; width: 2.5rem; height: 1px; background: var(--negro); }
 .hero-contenido .botones { flex-direction: column; align-items: flex-start; }
 
 .avisos {
   padding: 1rem max(var(--margen), env(safe-area-inset-left));
-  background: var(--beige); color: var(--negro);
+  background: var(--negro); color: var(--crema);
 }
-.avisos a { color: var(--negro); }
+.avisos a { color: var(--crema); }
 
-/* ── Secciones ────────────────────────────────────────────────────
-   A sangre y alternando tinta / negro (data-superficie, lo escribe
-   tools/generar.js; el pie sigue la alternancia). Las de tinta entran por
-   un «corte» con el logo (css/movimiento.css); las negras entran tal cual,
-   sin destello de otro color. El contenido siempre está por encima. */
+/* ── Secciones: papel / crema alternos con la rejilla visible ──────
+   data-superficie="tinta" (lo escribe tools/generar.js, sin cambios) es
+   aquí la superficie ALTERNA clara: crema. La rejilla: un filete arriba
+   (la línea de fondo de la pista) y las dos líneas del contenido (los
+   laterales), en tinta. El índice «01», «02»… lo numera CSS (contador de
+   las secciones visibles: no hay texto en el HTML). */
 .seccion {
-  --fondo: var(--negro);
+  --fondo: var(--papel);
   position: relative; isolation: isolate; overflow: clip;
-  padding-block: clamp(3.5rem, 10vw, 7rem);
+  padding-block: clamp(4rem, 10vw, 7.5rem);
   padding-inline: max(var(--margen), calc((100% - var(--ancho)) / 2), env(safe-area-inset-left));
-  background: var(--fondo);
+  background-color: var(--fondo);
+  background-image:
+    linear-gradient(var(--trazo-fuerte), var(--trazo-fuerte)),
+    linear-gradient(var(--trazo), var(--trazo)),
+    linear-gradient(var(--trazo), var(--trazo));
+  background-repeat: no-repeat;
+  background-size: 100% 1px, 1px 100%, 1px 100%;
+  background-position:
+    0 0,
+    calc(max(var(--margen), (100% - var(--ancho)) / 2) - 1px) 0,
+    calc(100% - max(var(--margen), (100% - var(--ancho)) / 2)) 0;
+  counter-increment: seccion;
+  color: var(--texto);
 }
-.seccion[data-superficie="tinta"] { --fondo: var(--tinta); }
-.aviso-iva { color: var(--crema); }
+.seccion[data-superficie="tinta"] { --fondo: var(--crema); }
+.seccion h2[id$="-titulo"] { position: relative; }
+/* Índice de la sección sobre el titular y filete bajo él (decorativos) */
+.seccion h2[id$="-titulo"]::before {
+  content: counter(seccion, decimal-leading-zero);
+  display: block;
+  margin-bottom: 1.25rem;
+  color: var(--suave);
+  font: 500 .8125rem/1 var(--fuente-texto); letter-spacing: .2em;
+}
+.seccion h2[id$="-titulo"]::after {
+  content: ""; display: block; width: 3rem; height: 3px; margin-top: 1.25rem; background: var(--titulo);
+}
+.aviso-iva { color: var(--suave); font-size: .9375rem; letter-spacing: .02em; }
 
-.datos { display: grid; gap: 1.5rem; }
-.dato dd { color: var(--crema); }
+/* El único bloque oscuro: Pools. Negro de alto contraste */
+.seccion-oscura, .seccion-oscura[data-superficie="tinta"] {
+  --fondo: var(--negro);
+  --texto: var(--claro); --titulo: var(--crema); --suave: var(--beige); --foco: var(--crema);
+  --trazo: rgba(237, 228, 220, .14); --trazo-fuerte: rgba(237, 228, 220, .4);
+  --glifo-filtro: none;
+}
+.seccion-oscura .boton { --b-fondo: var(--crema); --b-texto: var(--negro); --b-borde: var(--crema); }
+.seccion-oscura .boton .glifo { filter: none; }
+@media (hover: hover) {
+  .seccion-oscura .boton:hover { --b-fondo: var(--papel); --b-borde: var(--papel); --b-texto: var(--negro); }
+}
+
+/* ── Huecos de imagen: proporción fija; sin foto, un render de la pista ── */
+.hueco { position: relative; margin: 0; overflow: hidden; background: var(--crema); border: 1px solid var(--trazo-fuerte); }
+.hueco img { width: 100%; height: 100%; object-fit: cover; }
+.hueco-16x10 { aspect-ratio: 16 / 10; }
+.hueco::after {   /* marcas de corte en dos vértices, como en un plano */
+  content: ""; position: absolute; inset: .75rem; pointer-events: none;
+  background:
+    linear-gradient(var(--negro), var(--negro)) 0 0 / 14px 1px no-repeat,
+    linear-gradient(var(--negro), var(--negro)) 0 0 / 1px 14px no-repeat,
+    linear-gradient(var(--negro), var(--negro)) 100% 100% / 14px 1px no-repeat,
+    linear-gradient(var(--negro), var(--negro)) 100% 100% / 1px 14px no-repeat;
+}
+
+/* ── El club: ficha técnica en filas ───────────────────────────── */
+.club-cuerpo { display: grid; gap: 2.5rem; margin-top: 2.5rem; }
+.datos { display: grid; gap: 0; border-top: 1px solid var(--trazo-fuerte); }
+.dato { padding-block: 1.25rem; border-bottom: 1px solid var(--trazo); }
+.dato dd { color: var(--titulo); font-size: 1.0625rem; }
 .dato dd p { margin-bottom: .25rem; }
+.dato dd ul li { padding-block: .125rem; font: 600 1.375rem/1.25 var(--fuente-titulos); text-transform: uppercase; letter-spacing: .02em; }
 
-/* ── Tarifas de pista (dentro de El club): un tramo por recuadro, cada
-   duración con su precio en cifra grande ── */
-.tarifas { margin-top: 3rem; }
-.tarifas h3 { margin-bottom: .5rem; font-size: clamp(2rem, 8vw, 3rem); }
-.tramos { display: grid; gap: 1rem; margin-top: 1.5rem; }
-.tramo { padding: 1.5rem 1.25rem; border: 1px solid var(--linea); }
+/* ── Tarifas de pista: tabla de precios (solo CSS sobre el marcado del
+   generador). Cada tramo es una fila: el tramo a la izquierda y las dos
+   duraciones en columnas con la cifra grande. ── */
+.tarifas { margin-top: clamp(3rem, 8vw, 5rem); }
+.tarifas h3 { margin-bottom: .5rem; font-size: clamp(2rem, 7vw, 3.25rem); }
+.tramos { display: grid; margin-top: 1.5rem; border-top: 2px solid var(--titulo); }
+.tramo { display: grid; gap: 1rem; padding-block: 1.5rem; border-bottom: 1px solid var(--trazo-fuerte); }
 .tramo h4 {
-  margin: 0 0 1.25rem; color: var(--crema);
-  font: 500 1.125rem/1.35 var(--fuente-texto);   /* sin mayúsculas: el texto del cartel, tal cual */
+  margin: 0; color: var(--titulo);
+  font: 500 1.125rem/1.35 var(--fuente-texto);
 }
 .tarifa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-.tarifa dt { color: var(--claro); font: 500 .875rem/1.3 var(--fuente-texto); letter-spacing: .12em; text-transform: uppercase; }
-.tarifa dd { margin-top: .25rem; color: var(--crema); font: 600 clamp(2.75rem, 12vw, 4rem)/1 var(--fuente-titulos); white-space: nowrap; }
+.tarifa > div { padding-left: 1rem; border-left: 1px solid var(--trazo); }
+.tarifa dt { color: var(--suave); font: 500 .8125rem/1.3 var(--fuente-texto); letter-spacing: .16em; text-transform: uppercase; }
+.tarifa dd { margin-top: .25rem; color: var(--titulo); font: 600 clamp(2.5rem, 11vw, 3.75rem)/1 var(--fuente-titulos); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-.lista { list-style: disc; padding-left: 1.25rem; }
-.lista li { margin-bottom: .375rem; }
-.lista li::marker { color: var(--beige); }
+.lista { list-style: none; padding-left: 0; }
+.lista li { position: relative; margin-bottom: .5rem; padding-left: 1.25rem; }
+.lista li::before { content: ""; position: absolute; left: 0; top: .8em; width: .625rem; height: 1px; background: var(--titulo); }
 
-/* ── Clases: tarjetas con el precio en cifra grande ───────────────
-   Al entrar en pantalla reciben la luz LED: un barrido recorre su canto
-   superior una vez (css/movimiento.css). Sin JS, el canto ya está
-   iluminado y todo el contenido se ve. */
+/* ── Clases: fichas con el precio en cifra grande ───────────────── */
+.clases-cabeza { display: grid; gap: 2rem; }
 .tarjetas { display: grid; gap: 1rem; margin-block: 2rem; }
 .tarjeta {
   position: relative; overflow: hidden;
   padding: 2rem 1.5rem 1.75rem;
-  border: 1px solid var(--linea);
+  background: var(--crema);
+  border: 1px solid var(--trazo-fuerte);
 }
+.seccion[data-superficie="tinta"] .tarjeta { background: var(--papel); }
+/* Canto LED: en claro la luz es una línea negra arriba */
 .tarjeta::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4rem; pointer-events: none;
-  background: linear-gradient(to bottom, var(--crema) 0, var(--crema) 2px, rgba(237,228,220,.07) 2px, rgba(237,228,220,0) 100%);
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; pointer-events: none;
+  background: var(--negro);
   transform-origin: left center;
 }
-.tarjeta-titulo { font-size: 1.5rem; letter-spacing: .02em; }
+.tarjeta-titulo { font-size: 1.625rem; letter-spacing: .02em; }
 .precio {
   display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .375rem;
-  max-width: none; margin: .5rem 0 1.25rem; color: var(--crema);
+  max-width: none; margin: .5rem 0 1.25rem; color: var(--titulo);
   font: 600 clamp(2rem, 8vw, 3rem)/1 var(--fuente-titulos);
+  padding-bottom: 1.25rem; border-bottom: 1px solid var(--trazo);
 }
 .precio-cifra {
   display: inline-block; white-space: nowrap;
-  font-size: clamp(5.5rem, 26vw, 8.5rem); line-height: .8; letter-spacing: -.02em;
+  font-size: clamp(5.5rem, 26vw, 8.5rem); line-height: .8; letter-spacing: -.03em;
   transform-origin: 0 100%;
 }
 .precio .precio-unidad {
-  flex-basis: 100%; margin-top: .5rem;
-  font: 500 .875rem/1.3 var(--fuente-texto); letter-spacing: .14em; text-transform: uppercase; color: var(--claro);
+  flex-basis: 100%; margin-top: .75rem;
+  font: 500 .8125rem/1.3 var(--fuente-texto); letter-spacing: .16em; text-transform: uppercase; color: var(--suave);
 }
 .cin { display: inline-block; }
 .cin > span { display: inline-block; }
 
-/* ── Pools: insignias como piezas físicas ────────────────────────
-   Las nueve con el mismo diámetro, recortadas en círculo por CSS (las
-   imágenes no se tocan: el aro de cada insignia ocupa el 90 % del
-   cuadrado y la de Rocha trae un fondo gris cuadrado que el recorte
-   elimina). Al pulsarlas (toque, clic, Enter o Espacio) giran 180° y
-   enseñan detrás su nombre (el texto del alt); el color de cada insignia
-   marca el aro y el reverso. Sin JS: imágenes normales. */
+/* ── Pools (bloque oscuro): horario en cuadrante e insignias ─────── */
 .pools-intro p { margin-bottom: 0; }
-/* Horario semanal: filas con filete, día y hora a la izquierda */
-.pools-horario { margin-top: 2rem; }
-.pools-horario h3 { margin-bottom: .75rem; }
+.pools-horario { margin-top: 2.5rem; }
+.pools-horario h3 { margin-bottom: 1rem; }
+/* Cuadrante: una casilla por pool del cartel; día, hora grande, pool, pistas */
+.horario { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--trazo-fuerte); border-left: 1px solid var(--trazo); }
 .horario li {
-  display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); column-gap: 1rem;
-  padding-block: .875rem; border-top: 1px solid var(--linea);
+  display: flex; flex-direction: column; gap: .75rem;
+  padding: 1rem; border-right: 1px solid var(--trazo); border-bottom: 1px solid var(--trazo);
 }
-.horario li:last-child { border-bottom: 1px solid var(--linea); }
+.horario-cuando, .horario-que { display: flex; flex-direction: column; gap: .25rem; }
 .horario-dia, .horario-hora, .horario-pool, .horario-pistas { display: block; }
-.horario-dia { color: var(--crema); font: 600 1.375rem/1.1 var(--fuente-titulos); text-transform: uppercase; }
-.horario-hora { color: var(--claro); font-variant-numeric: tabular-nums; }
-.horario-pool { color: var(--crema); font-weight: 500; }
-.horario-pistas { color: var(--claro); font-size: .9375rem; }
-/* Nota bajo las insignias: qué son SNP y Rocha */
-.pools-nota { max-width: 42rem; color: var(--claro); }
+.horario-dia { color: var(--suave); font: 500 .8125rem/1.2 var(--fuente-texto); letter-spacing: .16em; text-transform: uppercase; }
+.horario-hora { color: var(--titulo); font: 600 clamp(2.25rem, 9vw, 3rem)/1 var(--fuente-titulos); font-variant-numeric: tabular-nums; }
+.horario-pool { color: var(--titulo); font-weight: 500; line-height: 1.3; }
+.horario-pistas { color: var(--texto); font-size: .9375rem; }
+.pools-nota { max-width: 42rem; color: var(--texto); }
 .insignias {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1rem, 3vw, 1.5rem); margin-block: 2rem;
+  gap: clamp(1rem, 3vw, 1.5rem); margin-block: 2.5rem;
 }
 .insignia {
   --acento: var(--anillo);
@@ -505,10 +557,8 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem;
   padding: 12%;
   transform: rotateY(180deg);
-  background: var(--negro);
+  background: var(--tinta);
 }
-/* Aro del color de la insignia: al girarla, con el foco y al pasar el ratón
-   (va en la pieza: se inclina con ella) */
 .insignia-pieza::after {
   content: ""; position: absolute; inset: -6px; border-radius: 50%; pointer-events: none;
   padding: 3px; background: var(--aro);
@@ -531,128 +581,156 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 .girada .insignia-cara { transform: rotateY(-180deg); }
 .girada .insignia-dorso { transform: rotateY(0deg); }
 
-/* ── Títulos de Cancelaciones: grandes y quietos ─────────────────── */
+/* ── Otros servicios: banda de una línea, sin hueco vacío ──────── */
+.seccion-servicios { padding-block: clamp(2.5rem, 6vw, 4rem); }
+.seccion-servicios h2 { font-size: clamp(2rem, 7vw, 3.5rem); }
+.seccion-servicios p { font: 500 clamp(1.25rem, 3vw, 1.625rem)/1.35 var(--fuente-texto); color: var(--titulo); }
+
+/* ── Cancelaciones: «cristal de pista» en claro ─────────────────────
+   Paneles de cristal sobre el papel (blanco translúcido) con su canto
+   arriba, ahora en tinta y beige, y un reflejo blanco que los cruza (la
+   luz, en css/movimiento.css). El texto no se mueve nunca. */
 .politica h3 {
   margin: 0;
-  font-size: clamp(2.75rem, 11vw, 7rem); line-height: .9; letter-spacing: -.005em;
+  font-size: clamp(2.5rem, 9vw, 5.5rem); line-height: .9; letter-spacing: -.01em;
 }
-
-/* ── Política de cancelaciones: «cristal de pista» ─────────────────
-   Cada bloque es un panel de cristal con su canto LED arriba; las normas,
-   en filas con filete y su rótulo (lo que va antes de los dos puntos, lo
-   separa render.js) destacado, desde 40rem en su propia columna. Este es
-   el estado final, completo sin JS y con movimiento reducido: canto
-   encendido y sin reflejo. La luz (css/movimiento.css) es decoración: el
-   texto no se mueve nunca. */
-.politica { display: grid; gap: clamp(1.25rem, 3vw, 2rem); margin-top: 2rem; }
+.politica { display: grid; gap: clamp(1.25rem, 3vw, 2rem); margin-top: 2.5rem; }
 .politica .bloque {
   position: relative; isolation: isolate; overflow: hidden;
-  display: grid; gap: 1rem;
+  display: grid; gap: 1.25rem;
   padding: clamp(1.5rem, 5vw, 3.5rem);
-  border: 1px solid var(--linea);
-  background: linear-gradient(160deg, rgba(237, 228, 220, .07), rgba(237, 228, 220, .015) 45%, rgba(237, 228, 220, 0) 70%);
+  border: 1px solid var(--trazo-fuerte);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .7), rgba(255, 255, 255, .35) 55%, rgba(255, 255, 255, .2));
 }
 .politica .bloque::before {
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; pointer-events: none;
-  background: linear-gradient(to right, var(--beige), var(--crema) 50%, var(--beige));
-  box-shadow: 0 0 18px 1px rgba(237, 228, 220, .45);
+  background: linear-gradient(to right, var(--tinta), var(--beige) 50%, var(--tinta));
   transform-origin: 0 50%;
 }
 .politica .lista { display: grid; margin: 0; padding: 0; list-style: none; }
-.politica .lista li { margin: 0; padding-block: 1rem; border-top: 1px solid var(--linea); }
+.politica .lista li { margin: 0; padding: 1rem 0; border-top: 1px solid var(--trazo); }
+.politica .lista li::before { display: none; }
 .politica .lista li:first-child { border-top: 0; padding-top: 0; }
 .politica .lista li:last-child { padding-bottom: 0; }
 .norma-rotulo {
   display: block; margin-bottom: .25rem;
-  color: var(--crema); font: 600 1.375rem/1.1 var(--fuente-titulos);
+  color: var(--titulo); font: 600 1.375rem/1.1 var(--fuente-titulos);
   letter-spacing: .02em; text-transform: uppercase;
 }
 .politica .nota {
-  margin-top: 2rem; color: var(--crema);
+  margin-top: 1.5rem; color: var(--titulo);
   font: 500 clamp(1.25rem, 3.6vw, 1.75rem)/1.3 var(--fuente-texto);
 }
 
-.personas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; max-width: 40rem; }
+.personas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; max-width: 40rem; margin-top: 2rem; }
 .persona h3 { margin-top: .75rem; margin-bottom: .25rem; }
-.persona-rol { color: var(--beige); margin-bottom: .25rem; }
-.persona-foto { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.persona-rol { color: var(--suave); margin-bottom: .25rem; }
+.persona-foto { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border: 1px solid var(--trazo-fuerte); }
 .persona-inicial {
   display: flex; align-items: center; justify-content: center;
-  border: 1px solid var(--linea);
-  color: var(--beige); font: 600 4rem/1 var(--fuente-titulos);
+  background: var(--crema);
+  color: var(--beige-texto); font: 600 4rem/1 var(--fuente-titulos);
 }
+.seccion[data-superficie="tinta"] .persona-inicial { background: var(--papel); }
 
-/* ── Colaborar con el club: el anuncio, con las opciones en filas ── */
-.seccion-colaborar h2 { font-size: clamp(2.25rem, 11vw, 5.5rem); }   /* «patrocinadores» entero a 320 px */
-.colaborar { max-width: 52rem; }
-.colaborar p { color: var(--crema); }
+/* ── Colaborar con el club ─────────────────────────────────────── */
+.seccion-colaborar h2 { font-size: clamp(2.25rem, 11vw, 5.5rem); }
+.colaborar { max-width: 52rem; margin-top: 2rem; }
+.colaborar p { color: var(--titulo); }
 .colaborar-intro { font-size: clamp(1.125rem, 2.2vw, 1.375rem); }
 .colaborar h3 { margin-top: 2rem; margin-bottom: .75rem; }
-.colaborar-opciones { margin-bottom: 2rem; border-top: 1px solid var(--linea); }
-.colaborar-opciones li { padding-block: .875rem; border-bottom: 1px solid var(--linea); color: var(--crema); font-weight: 500; }
-.colaborar .colaborar-disponible { padding: 1rem 1.25rem; border-left: 3px solid var(--anillo); }
+.colaborar-opciones { margin-bottom: 2rem; border-top: 2px solid var(--titulo); counter-reset: opcion; }
+.colaborar-opciones li { display: flex; gap: 1rem; padding-block: 1rem; border-bottom: 1px solid var(--trazo-fuerte); color: var(--titulo); font-weight: 500; counter-increment: opcion; }
+.colaborar-opciones li::before { content: counter(opcion, decimal-leading-zero); color: var(--suave); font: 600 1.125rem/1.4 var(--fuente-titulos); letter-spacing: .06em; }
+.colaborar .colaborar-disponible { padding: 1rem 1.25rem; border-left: 3px solid var(--negro); background: var(--crema); }
+.seccion[data-superficie="tinta"] .colaborar .colaborar-disponible { background: var(--papel); }
 .colaborar .colaborar-pregunta {
   margin-top: 2rem; margin-bottom: .5rem;
   font: 600 clamp(1.75rem, 6vw, 2.5rem)/1.05 var(--fuente-titulos); text-transform: uppercase;
 }
 .colaborar-contacto .enlace { vertical-align: middle; }
-.sin-corte { white-space: nowrap; }   /* piezas que no se parten (render.js) */
+.sin-corte { white-space: nowrap; }
 
-.patrocinadores li { padding-block: .75rem; border-bottom: 1px solid var(--linea); color: var(--crema); }
-.patrocinadores span { color: var(--claro); }
+.patrocinadores li { padding-block: .75rem; border-bottom: 1px solid var(--trazo); color: var(--titulo); }
+.patrocinadores span { color: var(--suave); }
 .galeria { display: grid; gap: 1rem; }
 
 /* ── Contacto ─────────────────────────────────────────────────── */
-.contacto { display: grid; gap: 3rem; }
+.contacto { display: grid; gap: 3rem; margin-top: 2rem; }
 .contacto .datos { margin-block: 1.5rem; }
 .mapa { margin: 1.5rem 0 0; }
-.mapa img { width: 100%; aspect-ratio: 5 / 2; object-fit: cover; border: 1px solid var(--linea); }
-.mapa figcaption { margin-top: .375rem; font-size: .875rem; }
+.mapa img { width: 100%; aspect-ratio: 5 / 2; object-fit: cover; border: 1px solid var(--trazo-fuerte); }
+.mapa figcaption { margin-top: .375rem; font-size: .875rem; color: var(--suave); }
+.mapa figcaption a { color: var(--suave); }
 
-.formulario { display: flex; flex-direction: column; }
-.formulario h3 { margin-bottom: .5rem; }
-.formulario label { margin: 1rem 0 .375rem; color: var(--crema); font-weight: 500; }
+.formulario { display: flex; flex-direction: column; padding: clamp(1.25rem, 4vw, 2.5rem); border: 1px solid var(--trazo-fuerte); background: var(--crema); }
+.seccion[data-superficie="tinta"] .formulario { background: var(--papel); }
+.formulario h3 { margin-bottom: .5rem; font-size: 1.75rem; }
+.formulario label { margin: 1rem 0 .375rem; color: var(--titulo); font-weight: 500; }
 .formulario input, .formulario textarea {
   width: 100%; min-height: 3rem; padding: .75rem;
-  background: var(--negro); color: var(--crema);
-  border: 1px solid var(--anillo); border-radius: 2px;
+  background: #fff; color: var(--negro);
+  border: 1px solid var(--tinta); border-radius: 0;
   font: 400 1rem/1.4 var(--fuente-texto);   /* 16 px: iOS no hace zoom */
 }
 .formulario textarea { resize: vertical; }
 .formulario .boton { margin-top: 1.5rem; align-self: flex-start; }
 .nota { margin-top: 1rem; font-size: .9375rem; }
 
-/* ── Pie ──────────────────────────────────────────────────────────
-   Sigue la alternancia de superficies (tools/generar.js): tras una última
-   sección negra es tinta, para que no se pegue a ella. */
+/* ── Pie: crema, filete negro arriba ─────────────────────────────── */
 .pie {
-  border-top: 1px solid var(--linea);
+  --texto: var(--tinta); --titulo: var(--negro); --suave: var(--beige-texto);
+  background: var(--crema); color: var(--texto);
+  border-top: 2px solid var(--negro);
   padding: 3rem max(var(--margen), env(safe-area-inset-right)) calc(2rem + env(safe-area-inset-bottom)) max(var(--margen), env(safe-area-inset-left));
 }
-.pie[data-superficie="tinta"] { background: var(--tinta); }
+.pie[data-superficie="tinta"] { background: var(--crema); }
 .pie-columnas, .pie-legal { max-width: var(--ancho); margin-inline: auto; }
 .pie-columnas { display: grid; gap: 2rem; margin-bottom: 2.5rem; }
 .pie-logo { width: var(--tam-logo-pie); height: var(--tam-logo-pie); margin-bottom: .75rem; }
-.pie-nombre { color: var(--crema); font: 600 1.375rem/1.1 var(--fuente-titulos); text-transform: uppercase; margin-bottom: .25rem; }
-.pie-titulo { font-size: .875rem; }
+.pie-nombre { color: var(--negro); font: 600 1.375rem/1.1 var(--fuente-titulos); text-transform: uppercase; margin-bottom: .25rem; }
+.pie-titulo { font-size: .8125rem; }
 .pie li a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 .pie-legal {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 2rem;
-  padding-top: 1.5rem; border-top: 1px solid var(--linea); font-size: .9375rem;
+  padding-top: 1.5rem; border-top: 1px solid var(--trazo-fuerte); font-size: .9375rem;
 }
 .pie-legal a { display: inline-flex; align-items: center; min-height: 44px; }
 .pie-legal p { margin: 0; }
 
+/* ── Recorrido de cámara (prototipo) ───────────────────────────────
+   Sin JS o con movimiento reducido: una vista de la pista (render) con sus
+   cotas. Con JS y movimiento: un tramo alto con la escena fija (sticky) y
+   la cámara guiada por el scroll nativo (js/movimiento/recorrido.js y
+   css/movimiento.css). Decorativo (aria-hidden): no tiene texto. */
+.recorrido { position: relative; background: var(--crema); border-top: 1px solid var(--trazo-fuerte); }
+.recorrido-escena { position: relative; height: min(70svh, 56rem); min-height: 22rem; overflow: hidden; }
+.recorrido-escena canvas, .recorrido-vista { position: absolute; inset: 0; width: 100%; height: 100%; }
+.recorrido-vista img { width: 100%; height: 100%; object-fit: cover; }
+.recorrido-vista ~ .recorrido-vista { display: none; }
+.recorrido-cotas {
+  position: absolute; left: var(--borde); bottom: 1.25rem; z-index: 2;
+  width: min(24rem, 62vw); height: auto; pointer-events: none;
+}
+
 /* ── Web de la marca ──────────────────────────────────────────── */
-/* Hero: el logo grande y el nombre; con el scroll el logo se abre y deja
-   pasar a la tarjeta del club (css/movimiento.css). */
 .marca-hero {
   --L: min(80vw, 42svh);
   position: relative; isolation: isolate; overflow: clip;
   display: grid; grid-template-rows: 1fr auto; gap: 1rem;
   min-height: max(calc(100svh - var(--alto-cabecera)), 32rem);
   padding: 2rem max(var(--margen), env(safe-area-inset-right)) 2.5rem max(var(--margen), env(safe-area-inset-left));
+  background: var(--papel);
 }
+/* El plano de la pista (render del tema «dia») detrás del logo, con la
+   rejilla: la marca se presenta como un club «de pista» */
+.marca-plano {
+  position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    linear-gradient(var(--trazo), var(--trazo)) 50% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--trazo), var(--trazo)) 0 50% / 100% 1px no-repeat;
+}
+.marca-plano img { position: absolute; left: 50%; top: 38%; width: min(150vw, 70rem); max-width: none; translate: -50% -50%; opacity: .9; }
 .marca-logo {
   position: relative; z-index: -1; align-self: center; justify-self: center;
   width: var(--L); height: var(--L);
@@ -660,14 +738,10 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 }
 .marca-titulo {
   display: flex; flex-direction: column; margin: 0;
-  font-size: clamp(4rem, min(32vw, 18svh), 15rem); line-height: .9;
+  font-size: clamp(4rem, min(32vw, 18svh), 15rem); line-height: .86;
   width: 100%; max-width: var(--ancho); margin-inline: auto;
 }
-.marca-titulo .hero-linea:last-child { color: var(--anillo); }
-/* Desde 40rem el titular va en la columna que deja el logo. --cabe es el
-   ancho de esa columna (contenido − logo − hueco, con 1,25rem de reserva
-   para la barra de scroll que cuenta en 100vw): la letra nunca pasa de
-   --cabe / 2,3, y «Eleva» y «Pádel» (2,15 y 2,2 em) caben enteras. */
+.marca-titulo .hero-linea:last-child { color: var(--beige-texto); }
 @media (min-width: 40rem) {
   .marca-titulo {
     --cabe: calc(min(100vw - max(var(--margen), env(safe-area-inset-left)) - max(var(--margen), env(safe-area-inset-right)), var(--ancho)) - var(--L) - 2.25rem);
@@ -676,56 +750,49 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 .clubes { display: grid; gap: 1.5rem; margin-top: 2rem; }
 .club {
   position: relative; display: grid; isolation: isolate; overflow: hidden;
-  border: 1px solid var(--linea); text-decoration: none; color: var(--claro);
+  border: 1px solid var(--trazo-fuerte); background: var(--papel); text-decoration: none; color: var(--texto);
 }
-.club-foto { position: relative; overflow: hidden; }
+.club-foto { position: relative; overflow: hidden; background: var(--crema); }
 .club-foto img { transition: scale var(--dur-larga) var(--curva-salida); }
 .club .enlace .icono { transition: translate var(--dur-media) var(--curva-salida); }
-.club img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.club img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
 .club-texto { display: flex; flex-direction: column; gap: .25rem; padding: 1.25rem 1.25rem 1.5rem; }
-.club-nombre { color: var(--crema); font: 600 clamp(2.25rem, 10vw, 4.5rem)/.95 var(--fuente-titulos); text-transform: uppercase; }
-.club-lugar { color: var(--crema); }
-.club .enlace { color: var(--crema); text-decoration: underline; padding-bottom: 0; }
-.club:focus-visible { outline: 3px solid var(--crema); outline-offset: 4px; }
+.club-nombre { color: var(--negro); font: 600 clamp(2.25rem, 10vw, 4.5rem)/.95 var(--fuente-titulos); text-transform: uppercase; }
+.club-lugar { color: var(--beige-texto); letter-spacing: .12em; text-transform: uppercase; font-size: .875rem; font-weight: 500; }
+.club .enlace { color: var(--negro); text-decoration: underline; padding-bottom: 0; }
+.club:focus-visible { outline: 3px solid var(--negro); outline-offset: 4px; }
 @media (hover: hover) {
-  .club:hover { border-color: var(--anillo); }
+  .club:hover { border-color: var(--negro); }
   .club:hover .club-foto img { scale: 1.04; }
   .club:hover .enlace .icono { translate: .25em 0; }
 }
 .club:focus-visible .club-foto img { scale: 1.04; }
 
+/* Alto contraste forzado: logo y glifos sin filtro */
+@media (forced-colors: active) {
+  .logo img, .pie-logo, .marca-logo, .glifo { filter: none; }
+}
+
 /* ── 40rem ────────────────────────────────────────────────────── */
 @media (min-width: 40rem) {
-  .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tramos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* Un tramo impar al final ocupa la fila entera */
-  .tramo:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  /* Los tramos de una fila comparten la altura del rótulo (subgrid): las
-     listas de precios empiezan a la misma altura aunque un rótulo ocupe
-     más líneas. Sin subgrid, cada tramo con su altura, como antes. */
-  @supports (grid-template-rows: subgrid) {
-    .tramo { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
-  }
   .hero-contenido .botones { flex-direction: row; align-items: normal; }
+  .horario { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .insignias { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .insignia:last-child:nth-child(odd) { grid-column: auto; justify-self: stretch; width: auto; }
   .personas { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 52rem; }
   .galeria { grid-template-columns: repeat(2, 1fr); }
   .pie-columnas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* Cancelaciones: el rótulo de cada norma en su columna */
+  /* Tarifas: tramo | 60 min | 90 min */
+  .tramo { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 2rem; }
   .politica .lista li:has(.norma-rotulo) {
     display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); column-gap: 2rem; align-items: baseline;
   }
-  /* Sin :has() la regla entera no vale y el rótulo conserva su separación */
   .politica .lista li:has(.norma-rotulo) .norma-rotulo { margin-bottom: 0; }
   .club { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: end; }
   .club img { aspect-ratio: auto; height: 100%; min-height: 22rem; }
 }
 
-/* ── Pantallas apaisadas estrechas (móvil en horizontal, zoom 200 %):
-   el logo a la derecha y el titular a la izquierda, como en escritorio,
-   para que el hero quepa a lo alto. ── */
 @media (min-aspect-ratio: 1/1) and (max-width: 63.99rem) {
   .hero {
     --L: min(calc((100svh - var(--alto-cabecera)) * .8), 46vw);
@@ -750,7 +817,7 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 /* ── 64rem: escritorio y tablets grandes ──────────────────────── */
 @media (min-width: 64rem) {
   .politica .lista li:has(.norma-rotulo) { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); }
-  .cabecera { display: flex; align-items: center; gap: 1.5rem; min-height: var(--alto-cabecera); }
+  .cabecera { display: flex; align-items: center; gap: 1.25rem; min-height: var(--alto-cabecera); }
   .cabecera-barra { display: contents; }
   .logo { order: 1; margin-right: 0; }
   .menu {
@@ -758,12 +825,15 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
     display: flex; align-items: center; justify-content: flex-end;
     position: static; padding: 0; overflow: visible; background: none;
   }
-  .menu ul { flex-direction: row; gap: 0 1.25rem; margin: 0; }
-  .menu a { min-height: 44px; font: 500 1rem/1.2 var(--fuente-texto); text-transform: none; }
+  .menu ul { flex-direction: row; gap: 0 1.125rem; margin: 0; }
+  .menu li { border: 0; }
+  .menu a {
+    min-height: 44px; white-space: nowrap;
+    font: 500 .8125rem/1.2 var(--fuente-texto); letter-spacing: .12em; text-transform: uppercase;
+  }
   .boton-reservar { order: 3; padding-inline: 1rem; }
   .idioma-selector { order: 4; }
   .menu-boton { display: none; }
-  .datos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hero {
     --L: min(calc((100svh - var(--alto-cabecera)) * .8), 46vw);
     --mx: calc(100% - var(--sangrado) - 3vw);
@@ -773,34 +843,33 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
     padding-top: 3rem;
   }
   .hero-titulo { font-size: clamp(4rem, min(12.5vw, 19svh), 15rem); }
+  .club-cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; gap: clamp(2.5rem, 5vw, 5rem); }
+  .clases-cabeza { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: end; gap: clamp(2.5rem, 5vw, 5rem); }
   .tarjetas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .tramos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .tramo:last-child:nth-child(odd) { grid-column: auto; }
+  .tramo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .seccion-pools {
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
     grid-template-areas: 'intro lista' 'cta lista' '. nota';
     grid-template-rows: auto 1fr auto;
     column-gap: clamp(2rem, 5vw, 5rem);
   }
-  .seccion-pools h2 { font-size: clamp(4.5rem, 10vw, 10rem); }
+  .seccion-pools h2 { font-size: clamp(4.5rem, 9vw, 9rem); }
   .pools-intro { grid-area: intro; }
-  /* align-self: start: si la columna de la izquierda es más alta, la lista no
-     se estira (sus celdas seguirían cuadradas y el abanico, dentro de ellas) */
+  .horario { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .insignias { grid-area: lista; margin: 0; max-width: 42rem; justify-self: end; align-self: start; width: 100%; }
   .pools-nota { grid-area: nota; justify-self: end; width: 100%; margin: 1.5rem 0 0; }
   .pools-cta { grid-area: cta; margin-top: 2rem; }
   .galeria { grid-template-columns: repeat(3, 1fr); }
   .contacto { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-  .contacto .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .contacto .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; }
   .pie-columnas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .marca .logo { margin-right: auto; }
   .marca-hero {
-    /* el logo, como mucho la mitad del contenido: en pantallas anchas deja
-       sitio al titular (a 2560 px llegaba a 1026 px y el titular, a 238) */
     --L: min(calc((100svh - var(--alto-cabecera)) * .75), 42vw, var(--ancho) / 2);
     grid-template-rows: 1fr; grid-template-columns: minmax(0, 1fr) auto;
     padding-top: 3rem; padding-inline: max(var(--margen), calc((100% - var(--ancho)) / 2));
   }
+  .marca-plano img { left: auto; right: max(var(--margen), calc((100% - var(--ancho)) / 2)); top: 50%; translate: 18% -50%; width: min(78vw, 96rem); }
   .marca-logo { grid-row: 1; grid-column: 2; }
   .marca-titulo { grid-row: 1; grid-column: 1; align-self: end; font-size: min(clamp(5rem, min(15vw, 26svh), 16rem), var(--cabe) / 2.3); }
 }
@@ -809,4 +878,5 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 @media (min-width: 90rem) {
   :root { --ancho: 80rem; }
   body { font-size: 1.125rem; }
+  .menu a { font-size: .875rem; }
 }
