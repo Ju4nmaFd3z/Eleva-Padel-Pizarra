@@ -1,10 +1,13 @@
 /* ================================================================
-   Eleva Pádel — main.css
+   Eleva Pádel — main.css · propuesta B «Atardecer en pista»
    Mobile-first. Puntos de corte (min-width), definidos una sola vez:
      40rem (640 px) · 64rem (1024 px) · 90rem (1440 px)
-   Colores muestreados de las insignias de los pools. Contrastes (WCAG):
-     crema/negro 16,7 · claro/negro 14,1 · beige/negro 5,5 · negro/beige 5,5
-     anillo/negro 6,1. Crema sobre beige (3,1) no se usa.
+   Tema único claro (crema y claro de las insignias) con zonas oscuras con
+   intención: cabecera, el recorrido inmersivo del hero, pools y pie.
+   Colores: los muestreados de las insignias y derivados documentados
+   (PROPUESTA.md, tabla de contraste). Los textos usan variables
+   semánticas (--texto, --titulo, --rotulo…): claras por defecto y
+   redefinidas en los contextos oscuros.
    El color de cada insignia (manifest, campo `color`) es el único que
    marca la categoría de un pool.
    Aquí va el estado estático, completo y legible (sin JS, con movimiento
@@ -12,15 +15,34 @@
    ================================================================ */
 
 :root {
+  /* Muestreados de las insignias */
   --negro:  #000000;
   --crema:  #EDE4DC;   /* «POOL» */
   --claro:  #DBD2CC;   /* «ELEVA» */
   --beige:  #947E6B;   /* categoría */
   --anillo: #A18572;   /* anillo de la insignia */
-  --linea:  rgba(161, 133, 114, .35);
-  /* Superficie alterna de las secciones: beige al 16 % sobre negro.
-     crema/tinta 14,9 · claro/tinta 12,6 · beige/tinta 4,9 · anillo/tinta 5,4 */
+  /* Derivados (cómo salen, en PROPUESTA.md):
+     tinta = beige al 16 % sobre negro (aprobada 07/10/2026);
+     beige-texto = beige al 65 % sobre negro: rótulos pequeños sobre claro
+       (6,0:1 sobre crema, 5,1:1 sobre claro);
+     crema-calida = anillo al 20 % sobre crema; claro-calido = anillo al 15 %
+       sobre claro: extremos de los degradados cálidos de las secciones. */
   --tinta:  #181411;
+  --beige-texto:  #605246;
+  --crema-calida: #DED1C7;
+  --claro-calido: #D2C6BF;
+
+  /* Semánticos, versión clara (por defecto) */
+  --texto:        var(--tinta);
+  --titulo:       var(--tinta);
+  --rotulo:       var(--beige-texto);
+  --enlace:       var(--tinta);
+  --linea:        rgba(96, 82, 70, .28);    /* beige-texto translúcido */
+  --foco:         var(--tinta);
+  --boton-fondo:  var(--tinta);
+  --boton-texto:  var(--crema);
+  --boton-hover:  var(--beige-texto);
+  --led-brillo:   rgba(161, 133, 114, .55);
 
   --fuente-titulos: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --fuente-texto:   'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -29,53 +51,64 @@
   --ancho:  72rem;
   --alto-cabecera: 4.5rem;
 
-  /* Tamaños de iconos y logos de marca: relativos al texto que acompañan
-     (entre 1em y 1,25em) y el mismo en todas sus apariciones. */
   --tam-icono: 1.125em;      /* Lucide y glifos de WhatsApp / Instagram */
   --tam-logo:  2.5rem;       /* logo de la cabecera */
   --tam-logo-pie: 3rem;
 
   /* ── Sistema de movimiento: única fuente de verdad ──────────────
      js/movimiento/nucleo.js lee estos mismos valores (espejo en JS) y
-     css/movimiento.css los usa. Jerarquía: el encendido de la pista y la
-     apertura del logo son los gestos largos; lo demás es corto y
-     responde a la persona. */
-  --dur-instante: 120ms;     /* seguir el puntero, pulsar */
-  --dur-corta:    240ms;     /* fundidos y cambios de estado */
-  --dur-media:    400ms;     /* inclinación, imán */
-  --dur-larga:    720ms;     /* barrido de luz, pulso del logo */
-  --dur-giro:     700ms;     /* giro de 180° de una insignia */
-  --dur-encendido: 1000ms;   /* las LED de la pista pasan de penumbra a luz */
-  --dur-vt:       900ms;     /* transición entre / y /pizarra */
+     css/movimiento.css los usa. */
+  --dur-instante: 120ms;
+  --dur-corta:    240ms;
+  --dur-media:    400ms;
+  --dur-larga:    720ms;
+  --dur-giro:     700ms;
+  --dur-encendido: 1000ms;
+  --dur-vt:       900ms;
   --curva-salida:  cubic-bezier(.16, 1, .3, 1);
   --curva-entrada: cubic-bezier(.7, 0, .84, 0);
   --curva-tension: cubic-bezier(.65, 0, .35, 1);
   --curva-muelle:  cubic-bezier(.34, 1.56, .64, 1);
-  --retardo-escalon:   50ms; /* entre piezas de un mismo grupo */
+  --retardo-escalon:   50ms;
   --retardo-encendido: 150ms;
-  --dist-iman:       8px;    /* desplazamiento máximo de un botón magnético */
-  --dist-radio-iman: 56px;   /* alcance del imán alrededor del botón */
-  --dist-paralaje:   18px;   /* el logo del hero con el ratón */
-  --dist-titulo:     10px;   /* el titular del hero, en sentido opuesto */
-  --dist-linea:      5vw;    /* líneas del titular con el scroll */
-  --dist-tracking:   .1em;   /* interletraje inicial de cifras y títulos */
-  --dist-pulso:      .06;    /* pulso del logo al tocar el hero */
-  --dist-escena:     .45;    /* la pista sube al 55 % de la velocidad del scroll */
+  --dist-iman:       8px;
+  --dist-radio-iman: 56px;
+  --dist-paralaje:   18px;
+  --dist-titulo:     10px;
+  --dist-linea:      5vw;
+  --dist-tracking:   .1em;
+  --dist-pulso:      .06;
+  --dist-escena:     .45;
   --prof-perspectiva: 900px;
-  --prof-inclinacion: 9deg;  /* inclinación máxima de las insignias */
-  --prof-abanico:     8deg;  /* giro entre insignias del abanico */
-  --prof-escala-hero:  24;   /* zoom final del logo del hero */
-  --prof-escala-corte: 30;   /* zoom final del corte de sección */
-  --prof-giro-pista:  12;    /* grados al arrastrar la pista en táctil */
-  --prof-paralaje-pista: 1;  /* metros de paralaje de la cámara con el ratón */
-  --fisica-suavizado: 7;     /* por segundo */
-  --fisica-rigidez:  90;     /* muelle del retorno de la pista */
+  --prof-inclinacion: 9deg;
+  --prof-abanico:     8deg;
+  --prof-escala-hero:  24;
+  --prof-escala-corte: 30;
+  --prof-giro-pista:  12;
+  --prof-paralaje-pista: 1;
+  --fisica-suavizado: 7;
+  --fisica-rigidez:  90;
   --fisica-amortiguacion: 11;
   --penumbra-inicial: .75;
 }
 
-/* Movimiento reducido: como mucho fundidos breves (los módulos JS leen
-   estos mismos tokens; nucleo.js desactiva paralaje, inclinación y 3D). */
+/* Contextos oscuros: mismas variables, valores sobre negro o tinta.
+   crema/negro 16,7 · claro/negro 14,1 · beige/negro 5,5 · crema/tinta 14,6 ·
+   claro/tinta 12,3 · beige/tinta 4,9 */
+.cabecera, .menu, .recorrido, .seccion-pools, .pie, .marca-hero {
+  --texto:       var(--claro);
+  --titulo:      var(--crema);
+  --rotulo:      var(--beige);
+  --enlace:      var(--crema);
+  --linea:       rgba(161, 133, 114, .35);
+  --foco:        var(--crema);
+  --boton-fondo: var(--beige);
+  --boton-texto: var(--negro);
+  --boton-hover: var(--crema);
+  --led-brillo:  rgba(237, 228, 220, .45);
+  color: var(--texto);
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --dur-media: 200ms; --dur-larga: 200ms; --dur-giro: 200ms; --dur-encendido: 0ms; --dur-vt: 0ms;
@@ -97,8 +130,8 @@ html {
 }
 body {
   margin: 0;
-  background: var(--negro);
-  color: var(--claro);
+  background: var(--crema);
+  color: var(--texto);
   font: 400 1.0625rem/1.6 var(--fuente-texto);
   overflow-x: clip;
 }
@@ -106,7 +139,7 @@ body.sin-scroll { overflow: hidden; }
 img { max-width: 100%; height: auto; display: block; }
 h1, h2, h3 {
   margin: 0 0 1rem;
-  color: var(--crema);
+  color: var(--titulo);
   font-family: var(--fuente-titulos);
   font-weight: 600;
   line-height: 1.05;
@@ -115,14 +148,14 @@ h1, h2, h3 {
   hyphens: auto;
 }
 h1 { font-size: clamp(2.75rem, 11vw, 6.5rem); }
-h2 { font-size: clamp(3rem, 13vw, 5.5rem); line-height: .95; }
+h2 { font-size: clamp(3rem, 13vw, 6.5rem); line-height: .92; letter-spacing: -.01em; }
 h3 { font-size: 1.375rem; }
 p { margin: 0 0 1rem; max-width: 65ch; }
-ul { margin: 0; padding: 0; list-style: none; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
 dl, dd { margin: 0; }
-a { color: var(--crema); text-underline-offset: .2em; }
+a { color: var(--enlace); text-underline-offset: .2em; }
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
-  outline: 3px solid var(--crema);
+  outline: 3px solid var(--foco);
   outline-offset: 3px;
 }
 [hidden] { display: none !important; }
@@ -138,10 +171,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .saltar:focus { top: 1rem; }
 
 /* ── Iconos ───────────────────────────────────────────────────
-   Lucide (sprite, toma el color del texto, trazo 2 en todos: al usar el
-   mismo tamaño en todas partes el grosor visible es uniforme) y glifos
-   oficiales de WhatsApp e Instagram (sin modificar: blanco sobre negro,
-   negro sobre beige). Mismo tamaño, alineados con la línea del texto. */
+   Lucide (sprite, color del texto) y glifos oficiales de WhatsApp e
+   Instagram: blanco sobre oscuro, negro sobre claro. */
 .icono, .glifo { width: var(--tam-icono); height: var(--tam-icono); flex-shrink: 0; }
 .icono { stroke: currentColor; }
 .con-icono { display: inline-flex; align-items: flex-start; gap: .5rem; }
@@ -152,38 +183,33 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .boton {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
   min-height: 3rem; padding: .625rem 1.25rem;
-  background: var(--beige); color: var(--negro);
-  border: 2px solid var(--beige); border-radius: 2px;
+  background: var(--boton-fondo); color: var(--boton-texto);
+  border: 2px solid var(--boton-fondo); border-radius: 2px;
   font: 600 1.125rem/1.1 var(--fuente-titulos);
   letter-spacing: .04em; text-transform: uppercase; text-decoration: none; text-align: center;
   cursor: pointer;
   transition: background-color var(--dur-corta) linear, border-color var(--dur-corta) linear, color var(--dur-corta) linear;
 }
-.boton-secundario { background: transparent; color: var(--crema); border-color: var(--anillo); }
+.boton-secundario { background: transparent; color: var(--titulo); border-color: var(--anillo); }
 .boton:disabled { opacity: .6; cursor: not-allowed; }
 .botones { display: flex; flex-wrap: wrap; gap: .75rem; }
 .enlace { padding-block: .625rem; min-width: 44px; }
 @media (hover: hover) {
-  .boton:hover { background: var(--crema); border-color: var(--crema); color: var(--negro); }
-  a:hover { color: var(--claro); }
+  .boton:hover { background: var(--boton-hover); border-color: var(--boton-hover); color: var(--boton-texto); }
+  a:hover { color: var(--rotulo); }
+  :is(.cabecera, .recorrido, .seccion-pools, .pie, .marca-hero) a:not(.boton):hover { color: var(--claro); }
 }
 
-/* Rótulos pequeños (dt, títulos del pie): beige sobre negro, 5,5:1 */
+/* Rótulos pequeños (dt, títulos del pie): beige-texto sobre claro (6,0 / 5,1),
+   beige sobre negro (5,5) */
 .dato dt, .pie-titulo {
   margin-bottom: .375rem;
-  color: var(--beige);
+  color: var(--rotulo);
   font: 500 .875rem/1.3 var(--fuente-texto);
   letter-spacing: .12em; text-transform: uppercase;
 }
 
-/* ── Cabecera ─────────────────────────────────────────────────── */
-/* La maqueta por defecto es la de con JS; la de sin JS va en un <noscript>
-   de cada página. Así no hay salto de maquetación cuando carga el JS.
-   Orden del DOM = orden visual y de foco: logo · navegación · Reservar ·
-   idioma · menú. En pantalla estrecha la navegación es la capa del botón
-   de menú (fija, fuera del flujo). A 320 px caben los cuatro: por
-   debajo de 25,5rem el nombre junto al logo se oculta a la vista (el enlace
-   conserva su nombre accesible en aria-label). */
+/* ── Cabecera (oscura: el logo oficial va siempre sobre negro) ───── */
 .cabecera {
   position: sticky; top: 0; z-index: 50;
   background: var(--negro);
@@ -209,12 +235,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .boton-reservar { min-height: 2.75rem; padding-inline: .875rem; flex-shrink: 0; }
 
-/* Con EN o NL, js/idioma.js pone .i18n-pendiente hasta que main.js cambia
-   los textos: así no se ve un destello en español. visibility no mueve nada
-   (los textos neutros, como el titular del hero, se ven desde el principio). */
 .i18n-pendiente [data-i18n], .i18n-pendiente [data-gen] { visibility: hidden; }
 
-/* Selector de idioma: botón con el idioma actual que despliega ES, EN, NL */
+/* Selector de idioma */
 .idioma-selector { position: relative; flex-shrink: 0; }
 .idioma-boton {
   display: inline-flex; align-items: center; justify-content: center; gap: .125rem;
@@ -247,13 +270,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   width: 44px; height: 44px; padding: 0;
   background: transparent; color: var(--crema);
   border: 1px solid var(--linea); border-radius: 2px; cursor: pointer;
-  font-size: 1.0625rem;          /* el icono mide lo mismo que en el resto de la web */
+  font-size: 1.0625rem;
 }
 .menu-boton .icono-cerrar,
 .menu-boton[aria-expanded="true"] .icono-abrir { display: none; }
 .menu-boton[aria-expanded="true"] .icono-cerrar { display: block; }
 
-/* Con JS y pantalla estrecha: el menú se abre a pantalla completa */
 .menu {
   display: none;
   position: fixed; inset: var(--alto-cabecera) 0 0 0; z-index: 49;
@@ -268,32 +290,21 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   font: 600 1.75rem/1.1 var(--fuente-titulos); text-transform: uppercase; text-decoration: none;
 }
 
-/* ── Hero del club: la pista vista a través del logo ───────────────
-   Capas (todas decorativas, aria-hidden):
-   · .hero-escena: la pista 3D (js/movimiento/pista.js) o, sin JS, sin
-     WebGL, con Save-Data, en movimiento reducido y mientras carga, su
-     imagen fija renderizada de la misma escena; encima, la penumbra del
-     encendido y el tinte (colores planos, sin máscara: el telón ya tapa
-     todo lo que queda fuera del logo);
-   · .hero-mascara: telón negro con el hueco del logo oficial sin fondo
-     (assets/img/logo-sin-fondo.svg, máscara por alfa: el logo se ve sin
-     el «cuadrado fantasma»). Es la ÚNICA capa enmascarada del hero y la
-     única que usa la geometría del logo. Estado estático = el logo a su
-     tamaño; con el scroll crece desde el vértice hasta abrir la pista a
-     sangre (scroll.js escribe su escala; solo transform y opacity);
-   · .hero-velo: degradado que garantiza el contraste del texto cuando la
-     pista queda abierta.
-   El texto es HTML por encima y se ve desde el primer pintado.
-   Geometría del logo (una sola fuente, en .hero y sus puntos de corte):
-   --L lado · --mx/--my posición dentro de la máscara (semántica de
-   mask-position) · --ox/--oy punto de zoom (el vértice del triángulo,
-   50 % · 24 % del logo).
-   Memoria de GPU: cada capa de pantalla completa del hero es una textura
-   del tamaño de la pantalla en píxeles físicos. Si no caben, el navegador
-   deja teselas sin pintar (bloques negros, pista fuera del logo): por eso
-   hay una sola máscara, el tinte y la penumbra son colores planos y nada
-   se queda como capa cuando ya no se anima (prueba de regresión:
-   tools/qa/modulos/hero.js, escenario «gpu-justa»). */
+/* ── Recorrido inmersivo (hero del club) ────────────────────────────
+   .recorrido: tramo alto y oscuro. Dentro, .hero es el escenario pegado
+   (sticky) bajo la cabecera; las frases (.recorrido-pasos) suben por
+   encima con el scroll nativo y, al final, .recorrido-salida funde el
+   tramo a crema: la web se abre a la luz. Sin JS y con movimiento reducido
+   se ve igual, con la imagen fija de la escena y sin cámara.
+   Capas del escenario (decorativas, aria-hidden), las de siempre:
+   · .hero-escena: la pista 3D (o su imagen fija), la penumbra y el tinte;
+   · .hero-mascara: telón negro con el hueco del logo oficial sin fondo (la
+     ÚNICA capa enmascarada del hero y la única con su geometría);
+   · .hero-velo: contraste del texto cuando la pista queda abierta.
+   Memoria de GPU: el escenario sticky no añade capas de pantalla completa
+   (es el mismo hero); las frases son cajas pequeñas que se desplazan con la
+   página (prueba: tools/qa/modulos/hero.js, «gpu-justa»). */
+.recorrido { position: relative; background: var(--negro); counter-reset: paso; }
 .hero {
   --sangrado: 24px;
   --L: min(84vw, 44svh);
@@ -301,43 +312,34 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   --my: calc(var(--sangrado) + .75rem);
   --ox: 50%;
   --oy: calc(var(--my) + var(--L) * .24);
-  position: relative; isolation: isolate; overflow: clip;
+  position: sticky; top: var(--alto-cabecera); isolation: isolate; overflow: clip;
   display: flex; align-items: flex-end;
-  min-height: max(calc(100svh - var(--alto-cabecera)), 34rem);
+  height: max(calc(100svh - var(--alto-cabecera)), 34rem);
   padding: calc(var(--L) * .7 + 1.5rem) max(var(--margen), env(safe-area-inset-right)) 2.5rem max(var(--margen), env(safe-area-inset-left));
   background: var(--negro);
-  touch-action: pan-y;           /* arrastre horizontal: gira la pista; el vertical sigue siendo scroll */
+  touch-action: pan-y;
 }
 .hero-fondo { position: absolute; inset: 0; z-index: -1; }
 .hero-escena, .hero-telon, .hero-pulso, .hero-velo { position: absolute; inset: 0; }
-.hero-escena { background: var(--negro); }
+.hero-escena { background: var(--tinta); }
 .hero-imagen img, .hero-lienzo, .hero-foto {
   position: absolute; inset: 0;
   width: 100%; height: 100%; max-width: none;
   object-fit: cover; object-position: center;
 }
-/* Penumbra: las LED se encienden al cargar (solo opacity, por debajo del
-   texto). En movimiento reducido no hay animación: ya está encendida. */
 .hero-penumbra, .hero-tinte { position: absolute; inset: 0; }
 .hero-penumbra { background: var(--negro); opacity: 0; }
-/* Relevo: la escena viva entra fundida sobre la imagen fija */
 .hero-lienzo { opacity: 0; transition: opacity var(--dur-corta) linear; }
 .tres-d-lista .hero-lienzo { opacity: 1; }
-/* Con la escena viva ya opaca encima (al terminar su fundido), la imagen fija
-   no se pinta: con la pista en movimiento, una capa de pantalla completa menos
-   (memoria de GPU). Si se pierde el contexto WebGL, vuelve al momento. */
 .tres-d-lista .hero-imagen { visibility: hidden; transition: visibility 0s var(--dur-corta); }
-/* En reposo, el último fotograma de la escena viva en un <img> (tres-d.js):
-   el lienzo WebGL sale de las capas y nada de encima tiene que componerse */
 .hero-foto { display: none; }
 .tres-d-congelada .hero-foto { display: block; }
-.tres-d-congelada .hero-imagen { display: none; }   /* tapada por la foto: que no ocupe memoria */
+.tres-d-congelada .hero-imagen { display: none; }
 
 .hero-telon { inset: calc(-1 * var(--sangrado)); }
 .hero-mascara {
   position: absolute; inset: 0;
   background: var(--negro);
-  /* Todo el telón menos el logo: rectángulo «excluye» logo */
   -webkit-mask-image: linear-gradient(#000, #000), url('../assets/img/logo-sin-fondo.svg');
   mask-image: linear-gradient(#000, #000), url('../assets/img/logo-sin-fondo.svg');
   -webkit-mask-composite: xor;
@@ -348,15 +350,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   transform-origin: var(--ox) var(--oy);
 }
 .hero-pulso { transform-origin: var(--ox) var(--oy); }
-/* Tinte del logo: el anillo de la marca, translúcido, sobre la escena; solo
-   se ve a través del hueco del telón, así el logo se lee como tal sobre la
-   pista en penumbra. Se retira al abrirse (css/movimiento.css) */
-.hero-tinte { background: var(--anillo); opacity: .32; }
+/* Tinte del logo: el anillo translúcido sobre la escena (solo se ve por el hueco) */
+.hero-tinte { background: var(--anillo); opacity: .22; }
 .hero-velo {
-  background: linear-gradient(to top, rgba(0,0,0,.92) 0%, rgba(0,0,0,.72) 34%, rgba(0,0,0,0) 68%);
+  background: linear-gradient(to top, rgba(0,0,0,.9) 0%, rgba(0,0,0,.66) 34%, rgba(0,0,0,0) 68%);
   opacity: 0;
 }
-/* Sin máscaras compuestas (navegadores antiguos): la pista a sangre con velo */
 @supports not ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
   .hero-telon, .hero-tinte { display: none; }
   .hero-velo { opacity: 1; }
@@ -370,12 +369,55 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   line-height: .98; letter-spacing: -.005em;
 }
 .hero-linea { display: block; }
-.hero .hero-linea { width: fit-content; }   /* la capa de cada línea, del tamaño de su texto */
+.hero .hero-linea { width: fit-content; }
 .hero-linea:last-child { color: var(--anillo); }
 .hero-lugar { color: var(--crema); font-size: 1.25rem; margin-bottom: 1.5rem; }
-/* En móvil, los dos botones del hero uno debajo de otro: en fila caben o no
-   según haya llegado ya Barlow, y el salto movía la página (CLS) */
 .hero-contenido .botones { flex-direction: column; align-items: flex-start; }
+
+/* Frases del recorrido: paneles de «cristal de pista» con su canto LED,
+   sobre la escena. Fondo tinta al 86 %: crema sobre él ≥ 11:1 aunque detrás
+   esté el resplandor más claro del cielo (#83705F). */
+.recorrido-pasos {
+  position: relative; z-index: 1;
+  padding: 90svh max(var(--margen), env(safe-area-inset-right)) 0 max(var(--margen), env(safe-area-inset-left));
+}
+.paso {
+  counter-increment: paso;
+  display: flex; flex-direction: column; justify-content: center;
+  min-height: 70svh; max-width: var(--ancho); margin-inline: auto;
+}
+.paso::before {
+  content: counter(paso, decimal-leading-zero) / "";
+  margin-bottom: .75rem;
+  color: var(--crema); font: 500 .875rem/1 var(--fuente-texto); letter-spacing: .24em;
+  text-shadow: 0 0 12px #000;
+}
+.paso-texto {
+  position: relative; overflow: hidden;
+  width: fit-content; max-width: min(100%, 17ch); margin: 0;
+  padding: 1.25rem 1.5rem 1.375rem;
+  background: rgba(24, 20, 17, .86);
+  border: 1px solid var(--linea);
+  color: var(--crema);
+  font: 600 clamp(2.25rem, 9vw, 5rem)/.95 var(--fuente-titulos); text-transform: uppercase;
+}
+.paso-texto::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; pointer-events: none;
+  background: linear-gradient(to right, var(--beige), var(--crema) 50%, var(--beige));
+  box-shadow: 0 0 18px 1px var(--led-brillo);
+  transform-origin: 0 50%;
+}
+/* Salida a la luz: el tramo se cubre de crema de abajo arriba */
+.recorrido-salida {
+  position: relative; z-index: 1; height: 70svh;
+  background: linear-gradient(to bottom, rgba(237, 228, 220, 0) 0%, rgba(237, 228, 220, .55) 45%, var(--crema) 88%);
+}
+/* Movimiento reducido: no hay cámara que recorrer; el tramo se acorta */
+@media (prefers-reduced-motion: reduce) {
+  .recorrido-pasos { padding-top: 30svh; }
+  .paso { min-height: 45svh; }
+  .recorrido-salida { height: 40svh; }
+}
 
 .avisos {
   padding: 1rem max(var(--margen), env(safe-area-inset-left));
@@ -383,62 +425,93 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .avisos a { color: var(--negro); }
 
-/* ── Secciones ────────────────────────────────────────────────────
-   A sangre y alternando tinta / negro (data-superficie, lo escribe
-   tools/generar.js; el pie sigue la alternancia). Las de tinta entran por
-   un «corte» con el logo (css/movimiento.css); las negras entran tal cual,
-   sin destello de otro color. El contenido siempre está por encima. */
+/* ── Secciones claras ─────────────────────────────────────────────
+   A sangre, alternando crema y claro (data-superficie="claro", lo escribe
+   tools/generar.js), con un degradado cálido muy suave hacia el anillo en
+   la parte baja (luz de atardecer). Pools es oscura por su clase.
+   Cada titular lleva su número de sección (01, 02…) como antetítulo:
+   contador CSS, sin texto nuevo, mudo para lectores de pantalla. */
+main { counter-reset: seccion; }
 .seccion {
-  --fondo: var(--negro);
+  --fondo: var(--crema);
+  --fondo-fin: var(--crema-calida);
   position: relative; isolation: isolate; overflow: clip;
-  padding-block: clamp(3.5rem, 10vw, 7rem);
+  padding-block: clamp(4rem, 11vw, 8rem);
   padding-inline: max(var(--margen), calc((100% - var(--ancho)) / 2), env(safe-area-inset-left));
-  background: var(--fondo);
+  background: linear-gradient(to bottom, var(--fondo) 55%, var(--fondo-fin));
+  counter-increment: seccion;
 }
-.seccion[data-superficie="tinta"] { --fondo: var(--tinta); }
-.aviso-iva { color: var(--crema); }
+.seccion[data-superficie="claro"] { --fondo: var(--claro); --fondo-fin: var(--claro-calido); }
+.seccion.seccion-pools { --fondo: var(--tinta); --fondo-fin: var(--negro); }
+.seccion > h2, .pools-intro > h2 { display: flex; flex-direction: column; gap: 1.25rem; margin-bottom: 1.75rem; }
+.seccion > h2::before, .pools-intro > h2::before {
+  content: counter(seccion, decimal-leading-zero) / "";
+  color: var(--rotulo); font: 500 .875rem/1 var(--fuente-texto); letter-spacing: .24em;
+}
+.aviso-iva { color: var(--texto); }
 
 .datos { display: grid; gap: 1.5rem; }
-.dato dd { color: var(--crema); }
+.dato dd { color: var(--titulo); }
 .dato dd p { margin-bottom: .25rem; }
 
-/* ── Tarifas de pista (dentro de El club): un tramo por recuadro, cada
-   duración con su precio en cifra grande ── */
-.tarifas { margin-top: 3rem; }
-.tarifas h3 { margin-bottom: .5rem; font-size: clamp(2rem, 8vw, 3rem); }
+/* ── Huecos de imagen: proporción fija; hoy, render de la propia pista ── */
+.hueco { position: relative; margin: 0; overflow: hidden; background: var(--tinta); }
+.hueco img { width: 100%; height: 100%; object-fit: cover; }
+.hueco-4x3 { aspect-ratio: 4 / 3; }
+.hueco-16x10 { aspect-ratio: 16 / 10; }
+/* filete LED en el borde inferior: el mismo canto que las tarjetas */
+.hueco::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: linear-gradient(to right, var(--beige), var(--crema) 50%, var(--beige));
+}
+
+/* ── El club: ficha en filas e imagen ──────────────────────────── */
+.club-cuerpo { display: grid; gap: 2.5rem; }
+.club-ficha .datos { gap: 0; }
+.club-ficha .dato { padding-block: 1.25rem; border-top: 1px solid var(--linea); }
+.club-ficha .dato:last-child { border-bottom: 1px solid var(--linea); }
+.club-ficha .dato dd { font-size: 1.125rem; }
+.club-ficha .dato dd li { font: 600 clamp(1.5rem, 5vw, 2rem)/1.15 var(--fuente-titulos); text-transform: uppercase; }
+
+/* ── Tarifas de pista: tabla de precios en «cristal claro» ───────── */
+.tarifas { margin-top: clamp(3rem, 8vw, 5rem); }
+.tarifas h3 { margin-bottom: .5rem; font-size: clamp(2.25rem, 8vw, 3.5rem); }
 .tramos { display: grid; gap: 1rem; margin-top: 1.5rem; }
-.tramo { padding: 1.5rem 1.25rem; border: 1px solid var(--linea); }
+.tramo, .tarjeta {
+  position: relative; overflow: hidden; isolation: isolate;
+  padding: 1.75rem 1.5rem 1.5rem;
+  background: linear-gradient(165deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .12) 55%, rgba(255, 255, 255, 0));
+  border: 1px solid var(--linea);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 18px 40px -28px rgba(24, 20, 17, .35);
+}
+/* Canto LED (encendido): anillo con su brillo cálido */
+.tramo::before, .tarjeta::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; pointer-events: none;
+  background: linear-gradient(to right, var(--beige), var(--anillo) 50%, var(--beige));
+  box-shadow: 0 0 16px 1px var(--led-brillo);
+  transform-origin: left center;
+}
 .tramo h4 {
-  margin: 0 0 1.25rem; color: var(--crema);
-  font: 500 1.125rem/1.35 var(--fuente-texto);   /* sin mayúsculas: el texto del cartel, tal cual */
+  margin: 0 0 1.25rem; color: var(--titulo);
+  font: 500 1.125rem/1.35 var(--fuente-texto);
 }
 .tarifa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-.tarifa dt { color: var(--claro); font: 500 .875rem/1.3 var(--fuente-texto); letter-spacing: .12em; text-transform: uppercase; }
-.tarifa dd { margin-top: .25rem; color: var(--crema); font: 600 clamp(2.75rem, 12vw, 4rem)/1 var(--fuente-titulos); white-space: nowrap; }
+.tarifa > div { padding-top: .75rem; border-top: 1px solid var(--linea); }
+.tarifa dt { color: var(--rotulo); font: 500 .875rem/1.3 var(--fuente-texto); letter-spacing: .12em; text-transform: uppercase; }
+.tarifa dd { margin-top: .25rem; color: var(--titulo); font: 600 clamp(3rem, 13vw, 4.5rem)/1 var(--fuente-titulos); white-space: nowrap; }
 
 .lista { list-style: disc; padding-left: 1.25rem; }
 .lista li { margin-bottom: .375rem; }
-.lista li::marker { color: var(--beige); }
+.lista li::marker { color: var(--rotulo); }
 
-/* ── Clases: tarjetas con el precio en cifra grande ───────────────
-   Al entrar en pantalla reciben la luz LED: un barrido recorre su canto
-   superior una vez (css/movimiento.css). Sin JS, el canto ya está
-   iluminado y todo el contenido se ve. */
+/* ── Clases: imagen a lo ancho y tarjetas con el precio grande ───── */
+.clases-imagen { margin-block: 2rem; }
 .tarjetas { display: grid; gap: 1rem; margin-block: 2rem; }
-.tarjeta {
-  position: relative; overflow: hidden;
-  padding: 2rem 1.5rem 1.75rem;
-  border: 1px solid var(--linea);
-}
-.tarjeta::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4rem; pointer-events: none;
-  background: linear-gradient(to bottom, var(--crema) 0, var(--crema) 2px, rgba(237,228,220,.07) 2px, rgba(237,228,220,0) 100%);
-  transform-origin: left center;
-}
-.tarjeta-titulo { font-size: 1.5rem; letter-spacing: .02em; }
+.tarjeta { padding: 2rem 1.5rem 1.75rem; }
+.tarjeta-titulo { font-size: 1.625rem; letter-spacing: .02em; }
 .precio {
   display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .375rem;
-  max-width: none; margin: .5rem 0 1.25rem; color: var(--crema);
+  max-width: none; margin: .5rem 0 1.25rem; color: var(--titulo);
   font: 600 clamp(2rem, 8vw, 3rem)/1 var(--fuente-titulos);
 }
 .precio-cifra {
@@ -448,20 +521,15 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .precio .precio-unidad {
   flex-basis: 100%; margin-top: .5rem;
-  font: 500 .875rem/1.3 var(--fuente-texto); letter-spacing: .14em; text-transform: uppercase; color: var(--claro);
+  font: 500 .875rem/1.3 var(--fuente-texto); letter-spacing: .14em; text-transform: uppercase; color: var(--rotulo);
 }
 .cin { display: inline-block; }
 .cin > span { display: inline-block; }
 
-/* ── Pools: insignias como piezas físicas ────────────────────────
-   Las nueve con el mismo diámetro, recortadas en círculo por CSS (las
-   imágenes no se tocan: el aro de cada insignia ocupa el 90 % del
-   cuadrado y la de Rocha trae un fondo gris cuadrado que el recorte
-   elimina). Al pulsarlas (toque, clic, Enter o Espacio) giran 180° y
-   enseñan detrás su nombre (el texto del alt); el color de cada insignia
-   marca el aro y el reverso. Sin JS: imágenes normales. */
+/* ── Pools (sección oscura): insignias como piezas físicas ─────────
+   Las insignias lucen sobre oscuro. Mismo comportamiento que antes:
+   recortadas en círculo, giran al pulsarlas y enseñan su nombre detrás. */
 .pools-intro p { margin-bottom: 0; }
-/* Horario semanal: filas con filete, día y hora a la izquierda */
 .pools-horario { margin-top: 2rem; }
 .pools-horario h3 { margin-bottom: .75rem; }
 .horario li {
@@ -474,7 +542,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .horario-hora { color: var(--claro); font-variant-numeric: tabular-nums; }
 .horario-pool { color: var(--crema); font-weight: 500; }
 .horario-pistas { color: var(--claro); font-size: .9375rem; }
-/* Nota bajo las insignias: qué son SNP y Rocha */
 .pools-nota { max-width: 42rem; color: var(--claro); }
 .insignias {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -507,8 +574,6 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
   transform: rotateY(180deg);
   background: var(--negro);
 }
-/* Aro del color de la insignia: al girarla, con el foco y al pasar el ratón
-   (va en la pieza: se inclina con ella) */
 .insignia-pieza::after {
   content: ""; position: absolute; inset: -6px; border-radius: 50%; pointer-events: none;
   padding: 3px; background: var(--aro);
@@ -531,31 +596,30 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 .girada .insignia-cara { transform: rotateY(-180deg); }
 .girada .insignia-dorso { transform: rotateY(0deg); }
 
-/* ── Títulos de Cancelaciones: grandes y quietos ─────────────────── */
+/* ── Otros servicios: una banda de frase grande ─────────────────── */
+#servicios p { font: 500 clamp(1.375rem, 3.4vw, 2.25rem)/1.3 var(--fuente-texto); color: var(--titulo); max-width: 32ch; }
+
+/* ── Cancelaciones: «cristal de pista» trasladado al claro ────────
+   Cada bloque es un panel de cristal (blanco translúcido sobre crema) con
+   su canto LED cálido arriba; las normas en filas con filete y su rótulo
+   destacado. Estado final, completo sin JS: canto encendido, sin reflejo. */
 .politica h3 {
   margin: 0;
   font-size: clamp(2.75rem, 11vw, 7rem); line-height: .9; letter-spacing: -.005em;
 }
-
-/* ── Política de cancelaciones: «cristal de pista» ─────────────────
-   Cada bloque es un panel de cristal con su canto LED arriba; las normas,
-   en filas con filete y su rótulo (lo que va antes de los dos puntos, lo
-   separa render.js) destacado, desde 40rem en su propia columna. Este es
-   el estado final, completo sin JS y con movimiento reducido: canto
-   encendido y sin reflejo. La luz (css/movimiento.css) es decoración: el
-   texto no se mueve nunca. */
 .politica { display: grid; gap: clamp(1.25rem, 3vw, 2rem); margin-top: 2rem; }
 .politica .bloque {
   position: relative; isolation: isolate; overflow: hidden;
   display: grid; gap: 1rem;
   padding: clamp(1.5rem, 5vw, 3.5rem);
   border: 1px solid var(--linea);
-  background: linear-gradient(160deg, rgba(237, 228, 220, .07), rgba(237, 228, 220, .015) 45%, rgba(237, 228, 220, 0) 70%);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .18) 45%, rgba(255, 255, 255, .05) 70%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 24px 50px -36px rgba(24, 20, 17, .4);
 }
 .politica .bloque::before {
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; pointer-events: none;
-  background: linear-gradient(to right, var(--beige), var(--crema) 50%, var(--beige));
-  box-shadow: 0 0 18px 1px rgba(237, 228, 220, .45);
+  background: linear-gradient(to right, var(--beige), var(--anillo) 50%, var(--beige));
+  box-shadow: 0 0 18px 2px var(--led-brillo);
   transform-origin: 0 50%;
 }
 .politica .lista { display: grid; margin: 0; padding: 0; list-style: none; }
@@ -564,42 +628,42 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 .politica .lista li:last-child { padding-bottom: 0; }
 .norma-rotulo {
   display: block; margin-bottom: .25rem;
-  color: var(--crema); font: 600 1.375rem/1.1 var(--fuente-titulos);
+  color: var(--titulo); font: 600 1.375rem/1.1 var(--fuente-titulos);
   letter-spacing: .02em; text-transform: uppercase;
 }
 .politica .nota {
-  margin-top: 2rem; color: var(--crema);
+  margin-top: 2rem; color: var(--titulo);
   font: 500 clamp(1.25rem, 3.6vw, 1.75rem)/1.3 var(--fuente-texto);
 }
 
 .personas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; max-width: 40rem; }
 .persona h3 { margin-top: .75rem; margin-bottom: .25rem; }
-.persona-rol { color: var(--beige); margin-bottom: .25rem; }
+.persona-rol { color: var(--rotulo); margin-bottom: .25rem; }
 .persona-foto { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
 .persona-inicial {
   display: flex; align-items: center; justify-content: center;
-  border: 1px solid var(--linea);
-  color: var(--beige); font: 600 4rem/1 var(--fuente-titulos);
+  border: 1px solid var(--linea); background: linear-gradient(165deg, rgba(255,255,255,.45), rgba(255,255,255,0));
+  color: var(--rotulo); font: 600 4rem/1 var(--fuente-titulos);
 }
 
-/* ── Colaborar con el club: el anuncio, con las opciones en filas ── */
-.seccion-colaborar h2 { font-size: clamp(2.25rem, 11vw, 5.5rem); }   /* «patrocinadores» entero a 320 px */
+/* ── Colaborar con el club ─────────────────────────────────────── */
+.seccion-colaborar h2 { font-size: clamp(2.25rem, 11vw, 5.5rem); }
 .colaborar { max-width: 52rem; }
-.colaborar p { color: var(--crema); }
+.colaborar p { color: var(--titulo); }
 .colaborar-intro { font-size: clamp(1.125rem, 2.2vw, 1.375rem); }
 .colaborar h3 { margin-top: 2rem; margin-bottom: .75rem; }
 .colaborar-opciones { margin-bottom: 2rem; border-top: 1px solid var(--linea); }
-.colaborar-opciones li { padding-block: .875rem; border-bottom: 1px solid var(--linea); color: var(--crema); font-weight: 500; }
-.colaborar .colaborar-disponible { padding: 1rem 1.25rem; border-left: 3px solid var(--anillo); }
+.colaborar-opciones li { padding-block: .875rem; border-bottom: 1px solid var(--linea); color: var(--titulo); font-weight: 500; }
+.colaborar .colaborar-disponible { padding: 1rem 1.25rem; border-left: 3px solid var(--anillo); background: rgba(255, 255, 255, .35); }
 .colaborar .colaborar-pregunta {
   margin-top: 2rem; margin-bottom: .5rem;
   font: 600 clamp(1.75rem, 6vw, 2.5rem)/1.05 var(--fuente-titulos); text-transform: uppercase;
 }
 .colaborar-contacto .enlace { vertical-align: middle; }
-.sin-corte { white-space: nowrap; }   /* piezas que no se parten (render.js) */
+.sin-corte { white-space: nowrap; }
 
-.patrocinadores li { padding-block: .75rem; border-bottom: 1px solid var(--linea); color: var(--crema); }
-.patrocinadores span { color: var(--claro); }
+.patrocinadores li { padding-block: .75rem; border-bottom: 1px solid var(--linea); color: var(--titulo); }
+.patrocinadores span { color: var(--texto); }
 .galeria { display: grid; gap: 1rem; }
 
 /* ── Contacto ─────────────────────────────────────────────────── */
@@ -609,23 +673,27 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 .mapa img { width: 100%; aspect-ratio: 5 / 2; object-fit: cover; border: 1px solid var(--linea); }
 .mapa figcaption { margin-top: .375rem; font-size: .875rem; }
 
-.formulario { display: flex; flex-direction: column; }
+.formulario {
+  display: flex; flex-direction: column;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  background: linear-gradient(165deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .15));
+  border: 1px solid var(--linea);
+}
 .formulario h3 { margin-bottom: .5rem; }
-.formulario label { margin: 1rem 0 .375rem; color: var(--crema); font-weight: 500; }
+.formulario label { margin: 1rem 0 .375rem; color: var(--titulo); font-weight: 500; }
 .formulario input, .formulario textarea {
   width: 100%; min-height: 3rem; padding: .75rem;
-  background: var(--negro); color: var(--crema);
-  border: 1px solid var(--anillo); border-radius: 2px;
+  background: var(--crema); color: var(--tinta);
+  border: 1px solid var(--beige-texto); border-radius: 2px;
   font: 400 1rem/1.4 var(--fuente-texto);   /* 16 px: iOS no hace zoom */
 }
 .formulario textarea { resize: vertical; }
 .formulario .boton { margin-top: 1.5rem; align-self: flex-start; }
 .nota { margin-top: 1rem; font-size: .9375rem; }
 
-/* ── Pie ──────────────────────────────────────────────────────────
-   Sigue la alternancia de superficies (tools/generar.js): tras una última
-   sección negra es tinta, para que no se pegue a ella. */
+/* ── Pie (oscuro) ─────────────────────────────────────────────── */
 .pie {
+  background: var(--negro);
   border-top: 1px solid var(--linea);
   padding: 3rem max(var(--margen), env(safe-area-inset-right)) calc(2rem + env(safe-area-inset-bottom)) max(var(--margen), env(safe-area-inset-left));
 }
@@ -644,14 +712,22 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 .pie-legal p { margin: 0; }
 
 /* ── Web de la marca ──────────────────────────────────────────── */
-/* Hero: el logo grande y el nombre; con el scroll el logo se abre y deja
-   pasar a la tarjeta del club (css/movimiento.css). */
+/* Hero oscuro: la pista al atardecer desde el fondo (render) a sangre, el
+   logo grande y el nombre; con el scroll el logo se abre hacia el club. */
 .marca-hero {
   --L: min(80vw, 42svh);
   position: relative; isolation: isolate; overflow: clip;
   display: grid; grid-template-rows: 1fr auto; gap: 1rem;
   min-height: max(calc(100svh - var(--alto-cabecera)), 32rem);
   padding: 2rem max(var(--margen), env(safe-area-inset-right)) 2.5rem max(var(--margen), env(safe-area-inset-left));
+  background: var(--negro);
+}
+.marca-fondo { position: absolute; inset: 0; z-index: -2; }
+.marca-fondo img { width: 100%; height: 100%; max-width: none; object-fit: cover; }
+/* velo: el titular crema sobre la escena, ≥ 4,5:1 en su zona */
+.marca-fondo::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,.88) 0%, rgba(0,0,0,.55) 40%, rgba(0,0,0,.25) 100%);
 }
 .marca-logo {
   position: relative; z-index: -1; align-self: center; justify-self: center;
@@ -664,10 +740,6 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
   width: 100%; max-width: var(--ancho); margin-inline: auto;
 }
 .marca-titulo .hero-linea:last-child { color: var(--anillo); }
-/* Desde 40rem el titular va en la columna que deja el logo. --cabe es el
-   ancho de esa columna (contenido − logo − hueco, con 1,25rem de reserva
-   para la barra de scroll que cuenta en 100vw): la letra nunca pasa de
-   --cabe / 2,3, y «Eleva» y «Pádel» (2,15 y 2,2 em) caben enteras. */
 @media (min-width: 40rem) {
   .marca-titulo {
     --cabe: calc(min(100vw - max(var(--margen), env(safe-area-inset-left)) - max(var(--margen), env(safe-area-inset-right)), var(--ancho)) - var(--L) - 2.25rem);
@@ -676,17 +748,23 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 .clubes { display: grid; gap: 1.5rem; margin-top: 2rem; }
 .club {
   position: relative; display: grid; isolation: isolate; overflow: hidden;
-  border: 1px solid var(--linea); text-decoration: none; color: var(--claro);
+  border: 1px solid var(--linea); text-decoration: none; color: var(--texto);
+  background: linear-gradient(165deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .1));
 }
-.club-foto { position: relative; overflow: hidden; }
+.club::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; z-index: 1;
+  background: linear-gradient(to right, var(--beige), var(--anillo) 50%, var(--beige));
+  box-shadow: 0 0 16px 1px var(--led-brillo);
+}
+.club-foto { position: relative; overflow: hidden; background: var(--tinta); }
 .club-foto img { transition: scale var(--dur-larga) var(--curva-salida); }
 .club .enlace .icono { transition: translate var(--dur-media) var(--curva-salida); }
 .club img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .club-texto { display: flex; flex-direction: column; gap: .25rem; padding: 1.25rem 1.25rem 1.5rem; }
-.club-nombre { color: var(--crema); font: 600 clamp(2.25rem, 10vw, 4.5rem)/.95 var(--fuente-titulos); text-transform: uppercase; }
-.club-lugar { color: var(--crema); }
-.club .enlace { color: var(--crema); text-decoration: underline; padding-bottom: 0; }
-.club:focus-visible { outline: 3px solid var(--crema); outline-offset: 4px; }
+.club-nombre { color: var(--titulo); font: 600 clamp(2.25rem, 10vw, 4.5rem)/.95 var(--fuente-titulos); text-transform: uppercase; }
+.club-lugar { color: var(--texto); }
+.club .enlace { color: var(--titulo); text-decoration: underline; padding-bottom: 0; }
+.club:focus-visible { outline: 3px solid var(--foco); outline-offset: 4px; }
 @media (hover: hover) {
   .club:hover { border-color: var(--anillo); }
   .club:hover .club-foto img { scale: 1.04; }
@@ -697,13 +775,11 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 /* ── 40rem ────────────────────────────────────────────────────── */
 @media (min-width: 40rem) {
   .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .club-ficha .datos { grid-template-columns: minmax(0, 1fr); }
+  .club-ficha .dato { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); column-gap: 1.5rem; align-items: baseline; }
   .tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tramos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* Un tramo impar al final ocupa la fila entera */
   .tramo:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  /* Los tramos de una fila comparten la altura del rótulo (subgrid): las
-     listas de precios empiezan a la misma altura aunque un rótulo ocupe
-     más líneas. Sin subgrid, cada tramo con su altura, como antes. */
   @supports (grid-template-rows: subgrid) {
     .tramo { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
   }
@@ -713,19 +789,15 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
   .personas { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 52rem; }
   .galeria { grid-template-columns: repeat(2, 1fr); }
   .pie-columnas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* Cancelaciones: el rótulo de cada norma en su columna */
   .politica .lista li:has(.norma-rotulo) {
     display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); column-gap: 2rem; align-items: baseline;
   }
-  /* Sin :has() la regla entera no vale y el rótulo conserva su separación */
   .politica .lista li:has(.norma-rotulo) .norma-rotulo { margin-bottom: 0; }
   .club { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: end; }
   .club img { aspect-ratio: auto; height: 100%; min-height: 22rem; }
+  .clases-imagen { aspect-ratio: 21 / 9; }
 }
 
-/* ── Pantallas apaisadas estrechas (móvil en horizontal, zoom 200 %):
-   el logo a la derecha y el titular a la izquierda, como en escritorio,
-   para que el hero quepa a lo alto. ── */
 @media (min-aspect-ratio: 1/1) and (max-width: 63.99rem) {
   .hero {
     --L: min(calc((100svh - var(--alto-cabecera)) * .8), 46vw);
@@ -733,11 +805,12 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
     --my: 50%;
     --ox: calc(100% - var(--sangrado) - 3vw - var(--L) / 2);
     --oy: calc(50% - var(--L) * .26);
-    min-height: calc(100svh - var(--alto-cabecera));
+    height: calc(100svh - var(--alto-cabecera));
     padding-top: 2rem;
   }
   .hero-titulo { font-size: clamp(2.75rem, min(12vw, 17svh), 9rem); }
   .hero-contenido { max-width: 55%; margin-inline: 0; }
+  .paso-texto { font-size: clamp(2rem, 11svh, 4rem); }
   .marca-hero {
     --L: min(calc((100svh - var(--alto-cabecera)) * .75), 42vw);
     grid-template-rows: 1fr; grid-template-columns: minmax(0, 1fr) auto;
@@ -750,7 +823,7 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 /* ── 64rem: escritorio y tablets grandes ──────────────────────── */
 @media (min-width: 64rem) {
   .politica .lista li:has(.norma-rotulo) { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); }
-  .cabecera { display: flex; align-items: center; gap: 1.5rem; min-height: var(--alto-cabecera); }
+  .cabecera { display: flex; align-items: center; gap: 1.25rem; min-height: var(--alto-cabecera); }
   .cabecera-barra { display: contents; }
   .logo { order: 1; margin-right: 0; }
   .menu {
@@ -758,8 +831,8 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
     display: flex; align-items: center; justify-content: flex-end;
     position: static; padding: 0; overflow: visible; background: none;
   }
-  .menu ul { flex-direction: row; gap: 0 1.25rem; margin: 0; }
-  .menu a { min-height: 44px; font: 500 1rem/1.2 var(--fuente-texto); text-transform: none; }
+  .menu ul { flex-direction: row; gap: 0 1.125rem; margin: 0; }
+  .menu a { min-height: 44px; font: 500 1rem/1.2 var(--fuente-texto); text-transform: none; white-space: nowrap; }
   .boton-reservar { order: 3; padding-inline: 1rem; }
   .idioma-selector { order: 4; }
   .menu-boton { display: none; }
@@ -773,6 +846,8 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
     padding-top: 3rem;
   }
   .hero-titulo { font-size: clamp(4rem, min(12.5vw, 19svh), 15rem); }
+  .club-cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: clamp(2.5rem, 5vw, 5rem); }
+  .club-ficha .datos { grid-template-columns: minmax(0, 1fr); }
   .tarjetas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tramos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tramo:last-child:nth-child(odd) { grid-column: auto; }
@@ -784,8 +859,6 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
   }
   .seccion-pools h2 { font-size: clamp(4.5rem, 10vw, 10rem); }
   .pools-intro { grid-area: intro; }
-  /* align-self: start: si la columna de la izquierda es más alta, la lista no
-     se estira (sus celdas seguirían cuadradas y el abanico, dentro de ellas) */
   .insignias { grid-area: lista; margin: 0; max-width: 42rem; justify-self: end; align-self: start; width: 100%; }
   .pools-nota { grid-area: nota; justify-self: end; width: 100%; margin: 1.5rem 0 0; }
   .pools-cta { grid-area: cta; margin-top: 2rem; }
@@ -795,14 +868,18 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
   .pie-columnas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .marca .logo { margin-right: auto; }
   .marca-hero {
-    /* el logo, como mucho la mitad del contenido: en pantallas anchas deja
-       sitio al titular (a 2560 px llegaba a 1026 px y el titular, a 238) */
     --L: min(calc((100svh - var(--alto-cabecera)) * .75), 42vw, var(--ancho) / 2);
     grid-template-rows: 1fr; grid-template-columns: minmax(0, 1fr) auto;
     padding-top: 3rem; padding-inline: max(var(--margen), calc((100% - var(--ancho)) / 2));
   }
   .marca-logo { grid-row: 1; grid-column: 2; }
   .marca-titulo { grid-row: 1; grid-column: 1; align-self: end; font-size: min(clamp(5rem, min(15vw, 26svh), 16rem), var(--cabe) / 2.3); }
+}
+/* Entre 1024 y 1279 px la cabecera lleva siete enlaces, Reservar e idioma:
+   el nombre del club junto al logo se oculta a la vista (queda en el
+   aria-label del enlace, como por debajo de 25,5rem) */
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  body:not(.marca) .logo-nombre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 
 /* ── 90rem: pantallas grandes ─────────────────────────────────── */

@@ -9,7 +9,7 @@
   <title data-i18n="meta.pizarra.title">Eleva Pádel Pizarra, club de pádel en Pizarra</title>
   <meta name="description" content="Club de pádel en Pizarra, Málaga, con 4 pistas exteriores de cristal, iluminación LED y zona chill-out. Reserva por Vola, por WhatsApp o en recepción." data-i18n-attr="content:meta.pizarra.description">
   <meta name="theme-color" content="#000000">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light">
 
   <!-- Una sola URL: el idioma (ES/EN/NL) se cambia en el navegador -->
   <link rel="canonical" href="https://elevapadel.com/pizarra" data-sitio="/pizarra">
@@ -63,11 +63,11 @@
 </script><!--/gen:jsonld-->
 
   <!-- Idioma inicial antes de pintar (sin defer, ver js/idioma.js) -->
-  <script src="../js/idioma.js?v=20261126d"></script>
+  <script src="../js/idioma.js?v=20261210a"></script>
   <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/barlow-condensed-600-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="../css/fonts.css?v=20261126d">
-  <link rel="stylesheet" href="../css/main.css?v=20261126d">
-  <link rel="stylesheet" href="../css/movimiento.css?v=20261126d">
+  <link rel="stylesheet" href="../css/fonts.css?v=20261210a">
+  <link rel="stylesheet" href="../css/main.css?v=20261210a">
+  <link rel="stylesheet" href="../css/movimiento.css?v=20261210a">
   <link rel="icon" href="../favicon.ico" sizes="48x48">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -170,7 +170,13 @@
 
 <section id="club" class="seccion" data-seccion="club" aria-labelledby="club-titulo">
   <h2 id="club-titulo" data-i18n="club.heading">El club</h2>
+  <div class="club-cuerpo">
+  <div class="club-ficha">
   <dl class="datos" data-gen="club"><!--gen--><div class="dato"><dt>Instalaciones</dt><dd><ul><li>4 pistas exteriores de cristal</li><li>Iluminación LED</li><li>Zona chill-out</li></ul></dd></div><div class="dato"><dt>Reservas</dt><dd><p>Por Vola, por WhatsApp o en recepción.</p><a class="enlace" href="https://vola.plus/app-link/club/1498" target="_blank" rel="noopener noreferrer"><span>Reservar en Vola</span><svg class="icono" aria-hidden="true" focusable="false"><use href="../assets/icons/lucide.svg#external-link"></use></svg></a></dd></div><div class="dato"><dt>Comunidad</dt><dd><a class="enlace" href="https://chat.whatsapp.com/EpKyuxIv74E2NWW1aBmPKE" target="_blank" rel="noopener noreferrer"><img class="glifo" src="../assets/marcas/whatsapp-glifo-negro.svg" width="20" height="20" alt=""><span>Únete al grupo de WhatsApp</span></a></dd></div><!--/gen--></dl>
+  </div>
+  <!-- Hueco de imagen 4:3: hoy, render de la propia pista (vista general, LED encendidas); con foto real del club, la foto -->
+  <figure class="hueco hueco-4x3"><picture><source type="image/avif" srcset="../assets/img/pista-general-640.avif 640w, ../assets/img/pista-general-960.avif 960w, ../assets/img/pista-general-1600.avif 1600w" sizes="(min-width: 64rem) 40rem, 100vw"><img src="../assets/img/pista-general-960.jpg" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></figure>
+  </div>
   <div class="tarifas" data-seccion="tarifas">
     <h3 data-i18n="club.rates">Tarifas de pista</h3>
     <div data-gen="tarifas"><!--gen--><p class="aviso-iva">Precios por pista, con IVA incluido.</p><div class="tramos"><div class="tramo"><h4>De lunes a viernes hasta las <span class="sin-corte">17:00 h</span></h4><dl class="tarifa"><div><dt>60 min</dt><dd>10 €</dd></div><div><dt>90 min</dt><dd>16 €</dd></div></dl></div><div class="tramo"><h4>De lunes a viernes desde las <span class="sin-corte">17:00 h</span></h4><dl class="tarifa"><div><dt>60 min</dt><dd>15 €</dd></div><div><dt>90 min</dt><dd>22 €</dd></div></dl></div><div class="tramo"><h4>Fines de semana y festivos, todo el día</h4><dl class="tarifa"><div><dt>60 min</dt><dd>15 €</dd></div><div><dt>90 min</dt><dd>22 €</dd></div></dl></div></div><!--/gen--></div>
@@ -180,8 +186,10 @@
 <section id="clases" class="seccion seccion-clases" data-superficie="claro" data-seccion="clases" aria-labelledby="clases-titulo">
   <h2 id="clases-titulo" data-i18n="classes.heading">Clases</h2>
   <p class="aviso-iva" data-i18n="classes.vat">Precios con IVA incluido.</p>
+  <!-- Hueco de imagen: render a la altura del jugador -->
+  <figure class="hueco hueco-16x10 clases-imagen"><picture><source type="image/avif" srcset="../assets/img/pista-jugador-640.avif 640w, ../assets/img/pista-jugador-960.avif 960w, ../assets/img/pista-jugador-1600.avif 1600w" sizes="(min-width: 90rem) 80rem, (min-width: 64rem) 72rem, 100vw"><img src="../assets/img/pista-jugador-960.jpg" width="960" height="600" alt="" loading="lazy" decoding="async"></picture></figure>
   <div class="tarjetas" data-gen="clases"><!--gen--><article class="tarjeta tarjeta-precio"><h3 class="tarjeta-titulo">Clases en grupo</h3><p class="precio"><span class="precio-cifra">60</span> € <span class="precio-unidad">por persona al mes</span></p><ul class="lista"><li>Grupos de 4 personas.</li><li>Se organizan por nivel, según haya hueco y se pueda formar el grupo.</li><li>Plazas limitadas.</li><li>También hay clases sueltas: pregúntanos.</li></ul></article><article class="tarjeta"><h3 class="tarjeta-titulo">Otras opciones</h3><ul class="lista"><li>Clases individuales o para 2 o 3 personas.</li><li>Con cuota mensual o en clases sueltas.</li><li>Pregúntanos el precio y si hay hueco.</li></ul></article><article class="tarjeta tarjeta-precio"><h3 class="tarjeta-titulo">Escuela infantil</h3><p class="precio"><span class="precio-cifra">40</span> € <span class="precio-unidad">por niño al mes</span></p><ul class="lista"><li>Hasta los 12 años, incluidos.</li><li>Una clase a la semana.</li><li>Máximo 6 niños por grupo.</li></ul></article><!--/gen--></div>
-  <p><a class="boton" href="https://wa.me/34659143103" data-href="whatsapp" data-wa="wa.classes" target="_blank" rel="noopener noreferrer"><img class="glifo" src="../assets/marcas/whatsapp-glifo-negro.svg" width="20" height="20" alt=""><span data-i18n="classes.cta">Pregunta por WhatsApp</span></a></p>
+  <p><a class="boton" href="https://wa.me/34659143103" data-href="whatsapp" data-wa="wa.classes" target="_blank" rel="noopener noreferrer"><img class="glifo" src="../assets/marcas/whatsapp-glifo-blanco.svg" width="20" height="20" alt=""><span data-i18n="classes.cta">Pregunta por WhatsApp</span></a></p>
 </section>
 
 <section id="pools" class="seccion seccion-pools" data-seccion="pools" aria-labelledby="pools-titulo">
@@ -213,7 +221,7 @@
 <section id="colaborar" class="seccion seccion-colaborar" data-seccion="colaborar" aria-labelledby="colaborar-titulo">
   <h2 id="colaborar-titulo" data-gen="colaborar-titulo"><!--gen-->Buscamos patrocinadores<!--/gen--></h2>
   <div class="colaborar" data-gen="colaborar"><!--gen--><p class="colaborar-intro">Si tu empresa quiere unir su marca al deporte y formar parte del crecimiento del club, puedes colaborar con nosotros de varias formas.</p><h3>Formas de colaborar</h3><ul class="colaborar-opciones"><li>Vestir a nuestros equipos de la Liga SNP y la Liga LAPI.</li><li>Patrocinar una pista entera.</li><li>Poner vallas publicitarias que se ven desde el club y desde la carretera.</li><li>Patrocinar torneos, eventos y actividades deportivas.</li></ul><p class="colaborar-disponible">Tres de nuestras cuatro pistas ya tienen patrocinador. Ahora mismo queda una libre para patrocinar.</p><p>Vemos cada propuesta una a una, para que la colaboración merezca la pena para las dos partes.</p><p class="colaborar-pregunta">¿Te interesa colaborar con Eleva Pádel?</p><p class="colaborar-contacto">Escríbenos por WhatsApp <span class="sin-corte">al <a class="enlace" href="https://wa.me/34659143103" data-wa="wa.collab" target="_blank" rel="noopener noreferrer"><img class="glifo" src="../assets/marcas/whatsapp-glifo-negro.svg" width="20" height="20" alt=""><span>659 14 31 03</span></a>.</span></p><!--/gen--></div>
-  <p><a class="boton" href="https://wa.me/34659143103" data-href="whatsapp" data-wa="wa.collab" target="_blank" rel="noopener noreferrer"><img class="glifo" src="../assets/marcas/whatsapp-glifo-negro.svg" width="20" height="20" alt=""><span data-i18n="collab.cta">Pregunta por WhatsApp</span></a></p>
+  <p><a class="boton" href="https://wa.me/34659143103" data-href="whatsapp" data-wa="wa.collab" target="_blank" rel="noopener noreferrer"><img class="glifo" src="../assets/marcas/whatsapp-glifo-blanco.svg" width="20" height="20" alt=""><span data-i18n="collab.cta">Pregunta por WhatsApp</span></a></p>
 </section>
 
 <section id="patrocinadores" class="seccion" data-seccion="patrocinadores" aria-labelledby="patrocinadores-titulo" hidden>
@@ -245,7 +253,7 @@
       <textarea id="f-mensaje" name="mensaje" rows="4" required></textarea>
       <!-- Desactivado hasta que main.js lo activa: sin JS el navegador
            mandaría los datos en la URL. -->
-      <button type="submit" class="boton" disabled><img class="glifo" src="../assets/marcas/whatsapp-glifo-negro.svg" width="20" height="20" alt=""><span data-i18n="contact.submit">Enviar por WhatsApp</span></button>
+      <button type="submit" class="boton" disabled><img class="glifo" src="../assets/marcas/whatsapp-glifo-blanco.svg" width="20" height="20" alt=""><span data-i18n="contact.submit">Enviar por WhatsApp</span></button>
       <p class="nota" data-i18n="contact.formNote">Al pulsar, se abre WhatsApp con tu mensaje ya escrito y lo envías tú.</p>
       <p class="nota"><span data-i18n="contact.privacy">Tus datos solo van en ese mensaje. Más información en</span>
         <a href="../privacidad.html" data-i18n="footer.legalLink">Aviso legal y privacidad</a>.</p>
@@ -285,17 +293,17 @@
   </div>
 </footer>
 
-<script src="../pizarra/manifest.js?v=20261126d" defer></script>
-<script src="../js/translations.js?v=20261126d" defer></script>
-<script src="../js/render.js?v=20261126d" defer></script>
-<script src="../js/main.js?v=20261126d" defer></script>
+<script src="../pizarra/manifest.js?v=20261210a" defer></script>
+<script src="../js/translations.js?v=20261210a" defer></script>
+<script src="../js/render.js?v=20261210a" defer></script>
+<script src="../js/main.js?v=20261210a" defer></script>
 <!-- Sistema de movimiento: núcleo (tokens y API común) y un módulo por
      efecto. tres-d.js importa la escena (js/movimiento/pista.js + lib/three)
      solo cuando el hero se ve y el dispositivo la aguanta. -->
-<script src="../js/movimiento/nucleo.js?v=20261126d" defer></script>
-<script src="../js/movimiento/scroll.js?v=20261126d" defer></script>
-<script src="../js/movimiento/puntero.js?v=20261126d" defer></script>
-<script src="../js/movimiento/tacto.js?v=20261126d" defer></script>
-<script src="../js/movimiento/tres-d.js?v=20261126d" defer></script>
+<script src="../js/movimiento/nucleo.js?v=20261210a" defer></script>
+<script src="../js/movimiento/scroll.js?v=20261210a" defer></script>
+<script src="../js/movimiento/puntero.js?v=20261210a" defer></script>
+<script src="../js/movimiento/tacto.js?v=20261210a" defer></script>
+<script src="../js/movimiento/tres-d.js?v=20261210a" defer></script>
 </body>
 </html>

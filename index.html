@@ -12,7 +12,7 @@
   <title>Eleva Pádel</title>
   <meta name="description" content="Web de Eleva Pádel y de su club en Pizarra, Málaga." data-i18n-attr="content:meta.marca.description">
   <meta name="theme-color" content="#000000">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light">
 
   <link rel="canonical" href="https://elevapadel.com/" data-sitio="/">
   <link rel="alternate" hreflang="x-default" href="https://elevapadel.com/" data-sitio="/">
@@ -42,11 +42,11 @@
 </script><!--/gen:jsonld-->
 
   <!-- Idioma inicial antes de pintar (sin defer, ver js/idioma.js) -->
-  <script src="js/idioma.js?v=20261126d"></script>
+  <script src="js/idioma.js?v=20261210a"></script>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-600-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css?v=20261126d">
-  <link rel="stylesheet" href="css/main.css?v=20261126d">
-  <link rel="stylesheet" href="css/movimiento.css?v=20261126d">
+  <link rel="stylesheet" href="css/fonts.css?v=20261210a">
+  <link rel="stylesheet" href="css/main.css?v=20261210a">
+  <link rel="stylesheet" href="css/movimiento.css?v=20261210a">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -78,6 +78,14 @@
 
 <!-- El logo grande y el nombre; con el scroll el logo se abre hacia el club -->
 <section class="marca-hero" aria-labelledby="titulo">
+  <!-- Propuesta B: la pista al atardecer vista desde el fondo, tras el cristal
+       (render de js/movimiento/pista.js, la misma escena que /pizarra) -->
+  <picture class="marca-fondo" aria-hidden="true">
+    <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset="assets/img/pista-fondo-v-600.avif 600w, assets/img/pista-fondo-v-1000.avif 1000w" sizes="100vw" width="1000" height="2000">
+    <source media="(max-aspect-ratio: 1/1)" srcset="assets/img/pista-fondo-v-1000.jpg 1000w" sizes="100vw" width="1000" height="2000">
+    <source type="image/avif" srcset="assets/img/pista-fondo-h-1280.avif 1280w, assets/img/pista-fondo-h-1920.avif 1920w, assets/img/pista-fondo-h-2560.avif 2560w" sizes="100vw" width="1920" height="1080">
+    <img src="assets/img/pista-fondo-h-1920.jpg" width="1920" height="1080" alt="" decoding="async">
+  </picture>
   <img class="marca-logo" src="assets/img/logo-sin-fondo.svg" width="400" height="400" alt="" fetchpriority="high">
   <h1 id="titulo" class="marca-titulo"><span class="hero-linea">Eleva</span> <span class="hero-linea">Pádel</span></h1>
 </section>
@@ -85,12 +93,12 @@
 <!-- Borrador local de la marca (solo en el servidor local; ver MARCA-borrador.md) -->
 <div id="marca-borrador" hidden></div>
 
-<section class="seccion" data-superficie="tinta" aria-labelledby="clubes-titulo">
+<section class="seccion" aria-labelledby="clubes-titulo">
   <h2 id="clubes-titulo" data-i18n="home.clubs.heading">Clubes</h2>
   <ul class="clubes">
     <li>
       <a class="club" href="pizarra/index.html">
-        <span class="club-foto"><img src="assets/img/hero.jpg" width="800" height="600" alt="" loading="lazy" decoding="async"></span>
+        <span class="club-foto"><picture><source type="image/avif" srcset="assets/img/pista-general-640.avif 640w, assets/img/pista-general-960.avif 960w" sizes="(min-width: 40rem) 55vw, 100vw"><img src="assets/img/pista-general-960.jpg" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></span>
         <span class="club-texto">
           <span class="club-nombre">Eleva Pádel Pizarra</span>
           <span class="club-lugar">Pizarra, Málaga</span>
@@ -111,10 +119,10 @@
   </div>
 </footer>
 
-<script src="js/translations.js?v=20261126d" defer></script>
-<script src="js/main.js?v=20261126d" defer></script>
-<script src="js/movimiento/nucleo.js?v=20261126d" defer></script>
-<script src="js/movimiento/scroll.js?v=20261126d" defer></script>
-<script src="js/movimiento/puntero.js?v=20261126d" defer></script>
+<script src="js/translations.js?v=20261210a" defer></script>
+<script src="js/main.js?v=20261210a" defer></script>
+<script src="js/movimiento/nucleo.js?v=20261210a" defer></script>
+<script src="js/movimiento/scroll.js?v=20261210a" defer></script>
+<script src="js/movimiento/puntero.js?v=20261210a" defer></script>
 </body>
 </html>

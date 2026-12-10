@@ -97,25 +97,28 @@ html.mov .hero :is(.hero-linea, .hero-lugar, .botones) { will-change: transform;
 /* ── Web de la marca: el logo se abre hacia el club ───────────────── */
 html.mov .marca-logo { animation: sd-hero-marca 1s linear both, sd-hero-abre 1s linear both; will-change: transform; }
 
-/* ── Cortes de sección ───────────────────────────────────────────────
-   Solo en las secciones de tinta. Las negras entran tal cual: su telón
-   era tinta y, con el scroll, se veía como un destello marrón de hasta una
-   pantalla. Detrás del contenido: un telón negro (la sección anterior
-   siempre es negra o el hero) y, encima, el logo en tinta, que escala desde
-   su vértice hasta cubrirla. El contenido nunca se oculta: está por encima
-   y contrasta con los dos fondos. Termina cuando la sección llega a 6rem
-   del borde superior, así quien llega por un ancla la ve ya abierta. */
-html.mov .seccion[data-superficie="tinta"] { --Lc: min(40vh, 70vw); }
-html.mov .seccion[data-superficie="tinta"]::before,
-html.mov .seccion[data-superficie="tinta"]::after {
+/* ── Cortes de sección (adaptados al claro, propuesta B) ─────────────
+   · Secciones claras (data-superficie="claro"): telón crema y, encima, el
+     logo en claro, que escala desde su vértice hasta cubrirla: una
+     apertura de luz suave, crema sobre claro, sin destellos de otro color.
+   · Pools (oscura): telón claro y el logo en tinta: la noche se abre
+     dentro de lo claro.
+   Al final, el logo se funde para dejar ver el degradado cálido de la
+   sección (sd-corte-logo-funde). El contenido nunca se oculta: está por
+   encima y contrasta con los dos fondos. Termina cuando la sección llega a
+   6rem del borde superior: quien llega por un ancla la ve ya abierta. */
+html.mov :is(.seccion[data-superficie="claro"], .seccion-pools) { --Lc: min(40vh, 70vw); --telon: var(--crema); }
+html.mov .seccion-pools { --telon: var(--claro); }
+html.mov :is(.seccion[data-superficie="claro"], .seccion-pools)::before,
+html.mov :is(.seccion[data-superficie="claro"], .seccion-pools)::after {
   content: ''; position: absolute; z-index: -1; pointer-events: none;
 }
-html.mov .seccion[data-superficie="tinta"]::before {
+html.mov :is(.seccion[data-superficie="claro"], .seccion-pools)::before {
   inset: 0 0 auto 0; height: min(100%, 100vh);
-  background: var(--negro);
+  background: var(--telon);
   animation: sd-corte-telon 1s linear both;
 }
-html.mov .seccion[data-superficie="tinta"]::after {
+html.mov :is(.seccion[data-superficie="claro"], .seccion-pools)::after {
   width: var(--Lc); height: var(--Lc);
   left: calc(50% - var(--Lc) / 2);
   top: calc(min(50%, 50vh) - var(--Lc) * .24);
@@ -123,8 +126,14 @@ html.mov .seccion[data-superficie="tinta"]::after {
   -webkit-mask: url('../assets/img/logo-sin-fondo.svg') center / 100% 100% no-repeat;
   mask: url('../assets/img/logo-sin-fondo.svg') center / 100% 100% no-repeat;
   transform-origin: 50% 24%;
-  animation: sd-corte-logo 1s linear both;
+  animation: sd-corte-logo 1s linear both, sd-corte-logo-funde 1s linear both;
 }
+
+/* ── Recorrido: el titular deja sitio a las frases ──────────────────
+   Pasada la apertura del logo (progreso del recorrido 0,15 → 0,24), el
+   titular y los botones del hero se funden: ya se han visto y las frases
+   suben por encima. Sin JS y con movimiento reducido se quedan. */
+html.mov .recorrido .hero-contenido { opacity: clamp(0, (.24 - var(--p-recorrido, 0)) / .09, 1); }
 
 /* ── Clases: la luz LED barre el canto de cada tarjeta, una vez ──────
    scroll.js añade .encendida al entrar en pantalla (escalonado); la luz
@@ -132,7 +141,9 @@ html.mov .seccion[data-superficie="tinta"]::after {
 html.mov .tarjeta::before { opacity: 0; }
 html.mov .tarjeta::after {
   content: ""; position: absolute; left: 0; top: 0; width: 40%; height: 3px; pointer-events: none;
+  /* sobre claro, el destello es blanco con halo cálido: se ve sobre el canto anillo */
   background: linear-gradient(to right, rgba(255,255,255,0), #fff 70%, rgba(255,255,255,0));
+  box-shadow: 0 0 14px 2px rgba(161, 133, 114, .6);
   opacity: 0; transform: translateX(-100%);
 }
 html.mov .encendida::before { opacity: 1; animation: canto var(--dur-larga) var(--curva-salida) var(--retardo-led, 0ms) both; }
@@ -167,7 +178,8 @@ html.mov .cin > span > span { animation: sd-tracking 1s linear both; }
 html.mov .politica .bloque::before { animation: sd-canto 1s linear both; }
 html.mov .politica .bloque::after {
   content: ""; position: absolute; z-index: -1; top: -20%; bottom: -20%; left: 0; width: 45%; pointer-events: none;
-  background: linear-gradient(105deg, rgba(237, 228, 220, 0) 20%, rgba(237, 228, 220, .07) 46%, rgba(237, 228, 220, .11) 50%, rgba(237, 228, 220, .07) 54%, rgba(237, 228, 220, 0) 80%);
+  /* reflejo blanco: sobre el cristal claro, la luz que lo cruza es más blanca que él */
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0) 20%, rgba(255, 255, 255, .28) 46%, rgba(255, 255, 255, .45) 50%, rgba(255, 255, 255, .28) 54%, rgba(255, 255, 255, 0) 80%);
   animation: sd-paso-reflejo 1s linear both;
 }
 
@@ -234,6 +246,7 @@ html.mov .seccion::before, html.mov .seccion::after { animation-play-state: paus
    en el i/n·100 % con scale = S^(i/n), redondeada a 4 decimales. */
 @keyframes sd-hero-abre  { 0%, 55% { opacity: 1; } 92%, 100% { opacity: 0; } }
 @keyframes sd-corte-telon { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes sd-corte-logo-funde { 0%, 86% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes sd-abanico {
   from { transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--rot, 0deg)) scale(var(--esc, .72)); }
   to   { transform: none; }
