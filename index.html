@@ -11,8 +11,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Eleva Pádel</title>
   <meta name="description" content="Web de Eleva Pádel y de su club en Pizarra, Málaga." data-i18n-attr="content:meta.marca.description">
-  <meta name="theme-color" content="#000000">
-  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#EDE4DC">
+  <meta name="color-scheme" content="light">
 
   <link rel="canonical" href="https://elevapadel.com/" data-sitio="/">
   <link rel="alternate" hreflang="x-default" href="https://elevapadel.com/" data-sitio="/">
@@ -42,11 +42,11 @@
 </script><!--/gen:jsonld-->
 
   <!-- Idioma inicial antes de pintar (sin defer, ver js/idioma.js) -->
-  <script src="js/idioma.js?v=20261126d"></script>
+  <script src="js/idioma.js?v=20261210a"></script>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-600-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css?v=20261126d">
-  <link rel="stylesheet" href="css/main.css?v=20261126d">
-  <link rel="stylesheet" href="css/movimiento.css?v=20261126d">
+  <link rel="stylesheet" href="css/fonts.css?v=20261210a">
+  <link rel="stylesheet" href="css/main.css?v=20261210a">
+  <link rel="stylesheet" href="css/movimiento.css?v=20261210a">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -60,7 +60,7 @@
 <header class="cabecera">
   <div class="cabecera-barra">
     <a href="#contenido" class="logo" aria-label="Eleva Pádel, inicio" data-i18n-attr="aria-label:home.logoLabel">
-      <img src="assets/img/logo-sin-fondo.svg" width="40" height="40" alt="">
+      <img src="assets/img/logo-negro.svg" width="40" height="40" alt="" data-logo="claro">
       <span class="logo-nombre">Eleva Pádel</span>
     </a>
     <div class="idioma-selector">
@@ -78,19 +78,19 @@
 
 <!-- El logo grande y el nombre; con el scroll el logo se abre hacia el club -->
 <section class="marca-hero" aria-labelledby="titulo">
-  <img class="marca-logo" src="assets/img/logo-sin-fondo.svg" width="400" height="400" alt="" fetchpriority="high">
+  <img class="marca-logo" src="assets/img/logo-negro.svg" width="400" height="400" alt="" fetchpriority="high" data-logo="claro">
   <h1 id="titulo" class="marca-titulo"><span class="hero-linea">Eleva</span> <span class="hero-linea">Pádel</span></h1>
 </section>
 
 <!-- Borrador local de la marca (solo en el servidor local; ver MARCA-borrador.md) -->
 <div id="marca-borrador" hidden></div>
 
-<section class="seccion" data-superficie="tinta" aria-labelledby="clubes-titulo">
+<section class="seccion" data-superficie="crema" aria-labelledby="clubes-titulo">
   <h2 id="clubes-titulo" data-i18n="home.clubs.heading">Clubes</h2>
   <ul class="clubes">
     <li>
       <a class="club" href="pizarra/index.html">
-        <span class="club-foto"><img src="assets/img/hero.jpg" width="800" height="600" alt="" loading="lazy" decoding="async"></span>
+        <span class="club-foto"><img src="assets/img/pista-dia-general-720.webp" srcset="assets/img/pista-dia-general-720.webp 720w, assets/img/pista-dia-general-1280.webp 1280w" sizes="(min-width: 40rem) 55vw, 100vw" width="1280" height="960" alt="" loading="lazy" decoding="async"></span>
         <span class="club-texto">
           <span class="club-nombre">Eleva Pádel Pizarra</span>
           <span class="club-lugar">Pizarra, Málaga</span>
@@ -103,7 +103,7 @@
 
 </main>
 
-<footer class="pie" aria-label="Pie de página" data-i18n-attr="aria-label:footer.ariaLabel">
+<footer class="pie" data-superficie="tinta" aria-label="Pie de página" data-i18n-attr="aria-label:footer.ariaLabel">
   <div class="pie-legal">
     <a href="privacidad.html" data-i18n="footer.legalLink">Aviso legal y privacidad</a>
     <p><span data-i18n="footer.credit">Web hecha por</span>
@@ -111,10 +111,10 @@
   </div>
 </footer>
 
-<script src="js/translations.js?v=20261126d" defer></script>
-<script src="js/main.js?v=20261126d" defer></script>
-<script src="js/movimiento/nucleo.js?v=20261126d" defer></script>
-<script src="js/movimiento/scroll.js?v=20261126d" defer></script>
-<script src="js/movimiento/puntero.js?v=20261126d" defer></script>
+<script src="js/translations.js?v=20261210a" defer></script>
+<script src="js/main.js?v=20261210a" defer></script>
+<script src="js/movimiento/nucleo.js?v=20261210a" defer></script>
+<script src="js/movimiento/scroll.js?v=20261210a" defer></script>
+<script src="js/movimiento/puntero.js?v=20261210a" defer></script>
 </body>
 </html>

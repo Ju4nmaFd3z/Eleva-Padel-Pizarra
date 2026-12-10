@@ -97,29 +97,34 @@ html.mov .hero :is(.hero-linea, .hero-lugar, .botones) { will-change: transform;
 /* ── Web de la marca: el logo se abre hacia el club ───────────────── */
 html.mov .marca-logo { animation: sd-hero-marca 1s linear both, sd-hero-abre 1s linear both; will-change: transform; }
 
-/* ── Cortes de sección ───────────────────────────────────────────────
-   Solo en las secciones de tinta. Las negras entran tal cual: su telón
-   era tinta y, con el scroll, se veía como un destello marrón de hasta una
-   pantalla. Detrás del contenido: un telón negro (la sección anterior
-   siempre es negra o el hero) y, encima, el logo en tinta, que escala desde
-   su vértice hasta cubrirla. El contenido nunca se oculta: está por encima
-   y contrasta con los dos fondos. Termina cuando la sección llega a 6rem
-   del borde superior, así quien llega por un ancla la ve ya abierta. */
-html.mov .seccion[data-superficie="tinta"] { --Lc: min(40vh, 70vw); }
-html.mov .seccion[data-superficie="tinta"]::before,
-html.mov .seccion[data-superficie="tinta"]::after {
+/* ── Cortes de sección (adaptados a la base clara, propuesta A) ──────
+   Solo entre dos secciones claras seguidas (crema → claro o claro →
+   crema): un telón del color de la anterior y, encima, el logo del color
+   de la nueva, que escala desde su vértice hasta cubrirla. El texto (tinta)
+   contrasta con los dos fondos (14,6 y 12,3:1), así que nunca queda oculto.
+   Entre claro y oscuro (pools) no hay corte: el texto de una superficie no
+   se leería sobre el telón de la otra; entran tal cual. Termina cuando la
+   sección llega a 6rem del borde superior (quien llega por un ancla la ve
+   abierta). */
+html.mov :is(.seccion[data-superficie="crema"] + .seccion[data-superficie="claro"], .seccion[data-superficie="claro"] + .seccion[data-superficie="crema"]) {
+  --Lc: min(40vh, 70vw);
+  --previa: var(--crema);
+}
+html.mov .seccion[data-superficie="claro"] + .seccion[data-superficie="crema"] { --previa: var(--claro); }
+html.mov :is(.seccion[data-superficie="crema"] + .seccion[data-superficie="claro"], .seccion[data-superficie="claro"] + .seccion[data-superficie="crema"])::before,
+html.mov :is(.seccion[data-superficie="crema"] + .seccion[data-superficie="claro"], .seccion[data-superficie="claro"] + .seccion[data-superficie="crema"])::after {
   content: ''; position: absolute; z-index: -1; pointer-events: none;
 }
-html.mov .seccion[data-superficie="tinta"]::before {
+html.mov :is(.seccion[data-superficie="crema"] + .seccion[data-superficie="claro"], .seccion[data-superficie="claro"] + .seccion[data-superficie="crema"])::before {
   inset: 0 0 auto 0; height: min(100%, 100vh);
-  background: var(--negro);
+  background: var(--previa);
   animation: sd-corte-telon 1s linear both;
 }
-html.mov .seccion[data-superficie="tinta"]::after {
+html.mov :is(.seccion[data-superficie="crema"] + .seccion[data-superficie="claro"], .seccion[data-superficie="claro"] + .seccion[data-superficie="crema"])::after {
   width: var(--Lc); height: var(--Lc);
   left: calc(50% - var(--Lc) / 2);
   top: calc(min(50%, 50vh) - var(--Lc) * .24);
-  background: var(--fondo);
+  background: var(--s-fondo);
   -webkit-mask: url('../assets/img/logo-sin-fondo.svg') center / 100% 100% no-repeat;
   mask: url('../assets/img/logo-sin-fondo.svg') center / 100% 100% no-repeat;
   transform-origin: 50% 24%;
@@ -132,7 +137,8 @@ html.mov .seccion[data-superficie="tinta"]::after {
 html.mov .tarjeta::before { opacity: 0; }
 html.mov .tarjeta::after {
   content: ""; position: absolute; left: 0; top: 0; width: 40%; height: 3px; pointer-events: none;
-  background: linear-gradient(to right, rgba(255,255,255,0), #fff 70%, rgba(255,255,255,0));
+  /* sobre el filete tinta, un destello beige-crema (sin blanco: no está en la paleta) */
+  background: linear-gradient(to right, rgba(237, 228, 220, 0), var(--crema) 55%, var(--beige) 80%, rgba(148, 126, 107, 0));
   opacity: 0; transform: translateX(-100%);
 }
 html.mov .encendida::before { opacity: 1; animation: canto var(--dur-larga) var(--curva-salida) var(--retardo-led, 0ms) both; }
@@ -167,9 +173,26 @@ html.mov .cin > span > span { animation: sd-tracking 1s linear both; }
 html.mov .politica .bloque::before { animation: sd-canto 1s linear both; }
 html.mov .politica .bloque::after {
   content: ""; position: absolute; z-index: -1; top: -20%; bottom: -20%; left: 0; width: 45%; pointer-events: none;
-  background: linear-gradient(105deg, rgba(237, 228, 220, 0) 20%, rgba(237, 228, 220, .07) 46%, rgba(237, 228, 220, .11) 50%, rgba(237, 228, 220, .07) 54%, rgba(237, 228, 220, 0) 80%);
+  /* sobre claro, el reflejo es crema casi opaca: se lee como brillo de vidrio */
+  background: linear-gradient(105deg, rgba(237, 228, 220, 0) 20%, rgba(237, 228, 220, .55) 44%, rgba(237, 228, 220, .95) 50%, rgba(237, 228, 220, .55) 56%, rgba(237, 228, 220, 0) 80%);
   animation: sd-paso-reflejo 1s linear both;
 }
+
+/* ── Recorrido de día (prototipo): tramo alto con la vista fija ──────
+   Con movimiento, 280 svh de scroll nativo (sin pin ni secuestro: es
+   position: sticky) en los que recorrido.js mueve la cámara de la pista
+   o, sin WebGL, funde tres encuadres renderizados. */
+html.mov .recorrido { height: 280svh; padding: 0; }
+html.mov .recorrido-marco {
+  position: sticky; top: var(--alto-cabecera);
+  width: 100%; max-height: none; aspect-ratio: auto;
+  height: calc(100svh - var(--alto-cabecera));
+}
+html.mov .recorrido-cuadro { display: block; opacity: 0; }
+html.mov .recorrido-cuadro:first-child { opacity: 1; }
+html.mov .recorrido-lienzo { opacity: 0; transition: opacity var(--dur-corta) linear; }
+html.mov .recorrido-vivo .recorrido-lienzo { opacity: 1; }
+html.mov .recorrido-vivo .recorrido-cuadro { visibility: hidden; transition: visibility 0s var(--dur-corta); }
 
 /* ── Pools: abanico que termina en rejilla ───────────────────────────
    Con ratón, las insignias salen en abanico hacia el centro de la lista y
@@ -226,6 +249,7 @@ html.mov .iman {
 html.mov :is(.marca-logo, .insignia, .precio-cifra, .cin > span > span),
 html.mov .politica .bloque::before, html.mov .politica .bloque::after,
 html.mov .seccion::before, html.mov .seccion::after { animation-play-state: paused; }
+/* (el número de sección es el ::before del h2, no de la sección: no se anima) */
 
 /* ── Keyframes ──────────────────────────────────────────────────────
    Zoom exponencial (escala = S^t) en pasos: S = --prof-escala-corte (30)

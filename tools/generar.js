@@ -10,7 +10,9 @@
         HTML en español que produce js/render.js, el mismo código que usa el
         navegador al cambiar de idioma;
       · pone o quita `hidden` en cada elemento data-seccion="…" según haya datos;
-      · alterna data-superficie="tinta" entre las secciones visibles y el pie;
+      · superficies: crema y claro alternos entre las secciones visibles,
+        oscuro la que lleva data-tono="oscuro" y el pie tinta (superficies());
+      · logo sobre claro: interruptor LOGO_SOBRE_CLARO (logos());
       · escribe los href de los enlaces data-href="…" desde el manifest;
       · genera el JSON-LD (entre <!--gen:jsonld--> y <!--/gen:jsonld-->).
    2. En cada página servida (las de los clubes, index.html, 404.html,
@@ -180,6 +182,36 @@ function crearClub(slug) {
   return { data, s: render.crear(data, 'es', clave => (T[clave] ? T[clave].es : '')) };
 }
 
+/* Superficies (propuesta A, «Crema editorial»): la sección con
+   data-tono="oscuro" en el HTML (pools) es negra; entre las demás
+   secciones visibles se alternan crema y claro por orden (la primera,
+   crema): una sección que aparece o desaparece no deja dos del mismo color
+   seguidas. El pie, siempre tinta. */
+function superficies(html) {
+  let orden = 0;
+  html = html.replace(/<section\b([^>]*)>/g, (m, attrs) => {
+    if (!/\sclass="(?:[^"]*\s)?seccion(?:\s[^"]*)?"/.test(attrs)) return m;
+    const limpio = attrs.replace(/\sdata-superficie="[^"]*"/g, '');
+    if (/\shidden\b/.test(limpio)) return `<section${limpio}>`;
+    const sup = /\sdata-tono="oscuro"/.test(limpio) ? 'oscuro' : (orden++ % 2 ? 'claro' : 'crema');
+    return `<section${limpio.replace(/(\sclass="[^"]*")/, `$1 data-superficie="${sup}"`)}>`;
+  });
+  return html.replace(/<footer\b([^>]*\sclass="pie"[^>]*)>/, (m, attrs) =>
+    `<footer${attrs.replace(/\sdata-superficie="[^"]*"/g, '').replace(/(\sclass="pie")/, '$1 data-superficie="tinta"')}>`);
+}
+
+/* Interruptor ÚNICO del logo sobre fondo claro. El oficial
+   (logo-sin-fondo.svg, #C4A882) da 1,80:1 sobre crema: no llega a 3:1.
+   'logo-negro.svg' es el mismo trazado solo en negro (pendiente de que el
+   club lo apruebe, pregunta 46). Para volver al oficial: 'logo-sin-fondo.svg'
+   y node tools/generar.js. Afecta solo a los <img data-logo="claro">;
+   favicon y apple-touch-icon no cambian. */
+const LOGO_SOBRE_CLARO = 'logo-negro.svg';
+function logos(html) {
+  return html.replace(/<img\b([^>]*\sdata-logo="claro"[^>]*)>/g, (m, at) =>
+    '<img' + at.replace(/(\ssrc="[^"]*\/)(?:logo-sin-fondo|logo-negro)\.svg"/, (x, pre) => pre + LOGO_SOBRE_CLARO + '"') + '>');
+}
+
 function generar(slug) {
   const htmlPath = path.join(ROOT, slug, 'index.html');
   const data = cargar(path.join(ROOT, slug, 'manifest.js'), '__ELEVA__');
@@ -204,22 +236,7 @@ function generar(slug) {
     return `<${tag}${antes.replace(/\shidden\b/g, '')} data-seccion="${id}"${despues.replace(/\shidden\b/g, '')}${s[id].visible ? '' : ' hidden'}>`;
   });
 
-  /* Superficies alternas: entre las secciones visibles, por orden, la
-     primera tinta, la siguiente negro… Así una sección que aparece o
-     desaparece no deja dos del mismo color seguidas. */
-  let orden = 0;
-  html = html.replace(/<section\b([^>]*)>/g, (m, attrs) => {
-    if (!/\sclass="(?:[^"]*\s)?seccion(?:\s[^"]*)?"/.test(attrs)) return m;
-    const limpio = attrs.replace(/\sdata-superficie="[^"]*"/g, '');
-    if (/\shidden\b/.test(limpio) || orden++ % 2) return `<section${limpio}>`;
-    return `<section${limpio.replace(/(\sclass="[^"]*")/, '$1 data-superficie="tinta"')}>`;
-  });
-  /* El pie sigue la alternancia: si la última sección visible es negra
-     (número par de visibles), el pie es tinta y no se pega a ella */
-  html = html.replace(/<footer\b([^>]*\sclass="pie"[^>]*)>/, (m, attrs) => {
-    const limpio = attrs.replace(/\sdata-superficie="[^"]*"/g, '');
-    return `<footer${orden && orden % 2 === 0 ? limpio.replace(/(\sclass="pie")/, '$1 data-superficie="tinta"') : limpio}>`;
-  });
+  html = superficies(html);
 
   /* Enlaces desde el manifest */
   const destinos = {
@@ -235,6 +252,7 @@ function generar(slug) {
     return `<a${a} href="${url ? render.esc(url) : '#'}"${b.replace(/\shidden\b/g, '')} data-href="${clave}"${d.replace(/\shidden\b/g, '')}${url ? '' : ' hidden'}>`;
   });
 
+  html = logos(html);
   html = urlsDelSitio(html, slug + '/index.html');
   html = aplicarTextos(html, slug + '/index.html');
   return { rel: slug + '/index.html', archivo: htmlPath, html, cambiado: html !== original };
@@ -246,6 +264,7 @@ function generarPagina(rel) {
   let html = original;
   if (ZONAS_DE[rel]) html = zonas(html, crearClub(ZONAS_DE[rel]).s, rel);
   if (rel === 'index.html') html = html.replace(/<!--gen:jsonld-->[\s\S]*?<!--\/gen:jsonld-->/, () => jsonldMarca());
+  html = superficies(logos(html));
   html = urlsDelSitio(html, rel);
   html = aplicarTextos(html, rel);
   return { rel, archivo, html, cambiado: html !== original };
