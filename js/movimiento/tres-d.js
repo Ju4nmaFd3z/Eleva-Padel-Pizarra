@@ -44,8 +44,11 @@
   var REPOSO_MS = 400;
   var vertical = window.matchMedia('(max-aspect-ratio: 1/1)');
   var tactil = window.matchMedia('(pointer: coarse)');
-  var objetivo = { progreso: 0, px: 0, py: 0, giro: 0 };
-  var actual = { progreso: 0, px: 0, py: 0, giro: 0, encendido: 0 };
+  /* recorrido (propuesta B): progreso del recorrido de cámara sticky (canal
+     «recorrido» de scroll.js); sin .recorrido en la página se queda en null y
+     la cámara sigue el progreso del hero como antes */
+  var objetivo = { progreso: 0, recorrido: null, px: 0, py: 0, giro: 0 };
+  var actual = { progreso: 0, recorrido: null, px: 0, py: 0, giro: 0, encendido: 0 };
   var velGiro = 0, arrastre = null;
   var porAncla = !!(location.hash && location.hash !== '#inicio' && location.hash.length > 1);
 
@@ -130,6 +133,7 @@
     ultimoT = t;
     var tk = M.tokens(), k = tk.fisicaSuavizado;
     actual.progreso = M.acercar(actual.progreso, objetivo.progreso, k, dt);
+    if (objetivo.recorrido != null) actual.recorrido = actual.recorrido == null ? objetivo.recorrido : M.acercar(actual.recorrido, objetivo.recorrido, k, dt);
     actual.px = M.acercar(actual.px, objetivo.px, k * 0.5, dt);
     actual.py = M.acercar(actual.py, objetivo.py, k * 0.5, dt);
     if (arrastre) {
@@ -143,11 +147,12 @@
     var enc = encendidoCSS();
     actual.encendido = enc;
     var quieto = Math.abs(actual.progreso - objetivo.progreso) < 1e-4 &&
+      (objetivo.recorrido == null || Math.abs(actual.recorrido - objetivo.recorrido) < 1e-4) &&
       Math.abs(actual.px - objetivo.px) < 1e-3 && Math.abs(actual.py - objetivo.py) < 1e-3 &&
       Math.abs(actual.giro) < 1e-4 && Math.abs(velGiro) < 1e-4 && !arrastre && enc >= 1;
     /* en reposo, exactamente en el objetivo: el último fotograma (y su foto)
        es el mismo que se pintará al despertar sin cambios */
-    if (quieto) { actual.progreso = objetivo.progreso; actual.px = objetivo.px; actual.py = objetivo.py; actual.giro = 0; velGiro = 0; }
+    if (quieto) { actual.progreso = objetivo.progreso; actual.recorrido = objetivo.recorrido; actual.px = objetivo.px; actual.py = objetivo.py; actual.giro = 0; velGiro = 0; }
     pista.pintar(actual);
     pintadoDesdeFoto = true;
     M.enMovimiento(hero);
@@ -189,6 +194,7 @@
 
   /* ── Entradas ───────────────────────────────────────────────── */
   function alProgreso(p) { objetivo.progreso = p; if (activo) despertar(); }
+  function alRecorrido(r) { objetivo.recorrido = r; if (activo) despertar(); }
   function alMoverRaton(e) {
     if (e.pointerType !== 'mouse') return;
     var p = M.tokens().profParalajePista;
@@ -260,6 +266,7 @@
       if (!pista) return;
       lista = true;
       actual.progreso = objetivo.progreso;
+      actual.recorrido = objetivo.recorrido;
       actual.encendido = encendidoCSS();
       pista.pintar(actual);
       /* fundido de la imagen fija a la escena viva */
@@ -335,6 +342,7 @@
   }
 
   M.escuchar('hero', alProgreso);
+  M.escuchar('recorrido', alRecorrido);
 
   M.registrar('tres-d', {
     activar: function () {

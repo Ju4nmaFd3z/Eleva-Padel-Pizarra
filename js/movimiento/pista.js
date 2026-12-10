@@ -403,7 +403,7 @@ export async function crearPista(canvas, opciones) {
       mira.fromArray(catmull(tmp, ks, 'mira', r));
       /* paralaje amplio arriba, contenido desde la altura del jugador */
       t = Math.min(1, r * (ks.length - 1) / 2);
-      noche.value = e.noche != null ? e.noche : suave(Math.min(1, Math.max(0, (r - 0.1) / 0.4)));
+      noche.value = e.noche != null ? e.noche : suave(Math.min(1, Math.max(0, (r - 0.3) / 0.32)));
     } else {
       t = suave(Math.min(1, Math.max(0, e.progreso || 0)));
       pos.fromArray(c.alta.pos).lerp(b.fromArray(c.baja.pos), t);

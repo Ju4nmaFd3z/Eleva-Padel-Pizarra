@@ -125,6 +125,16 @@
      transparente y deja de pintarse: tinte y velo nunca a la vez) */
   var VELO_DESDE = 0.4;
   var pistas = [], pendiente = false, escuchando = false, fondo = null, telon = null, heroEl = null;
+  /* Propuesta B: recorrido de cámara. .recorrido es la sección alta y .hero,
+     dentro, el escenario sticky. Progreso 0 → 1 mientras el escenario está
+     pegado: (scrollY − inicio) / (alto del recorrido − alto del escenario).
+     Se mide al preparar (y en cada resize: reenganchar), no en cada fotograma. */
+  var recorridoEl = null, rInicio = 0, rLargo = 1, ultimoR = -1;
+  function medirRecorrido() {
+    if (!recorridoEl || !heroEl) return;
+    rInicio = recorridoEl.getBoundingClientRect().top + window.scrollY;
+    rLargo = Math.max(1, recorridoEl.offsetHeight - heroEl.offsetHeight);
+  }
   function rem() { return parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; }
   /* Rangos (0 → 1) de cada tipo */
   var RANGOS = {
@@ -180,8 +190,17 @@
       heroEl.classList.toggle('hero-con-velo', progresoHero > VELO_DESDE);
     }
     if (telon) telon.style.scale = Math.pow(M.tokens().profEscalaHero || 1, progresoHero).toFixed(4);
-    if (fondo && y < vh * 1.5) fondo.style.translate = '0 ' + (Math.max(0, y) * M.tokens().distEscena).toFixed(1) + 'px';
+    /* con el escenario sticky no hay paralaje del fondo: ya está quieto */
+    if (fondo && !recorridoEl && y < vh * 1.5) fondo.style.translate = '0 ' + (Math.max(0, y) * M.tokens().distEscena).toFixed(1) + 'px';
     M.emitir('hero', progresoHero);
+    if (recorridoEl) {
+      var r = M.limitar((y - rInicio) / rLargo, 0, 1);
+      if (Math.abs(r - ultimoR) > 1e-4) {
+        ultimoR = r;
+        recorridoEl.style.setProperty('--p-recorrido', r.toFixed(4));
+        M.emitir('recorrido', r);
+      }
+    }
   }
   function pedir() { if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); } }
 
@@ -199,6 +218,9 @@
     fondo = document.querySelector('.hero-fondo');
     telon = document.querySelector('.hero-mascara');
     heroEl = document.querySelector('.hero, .marca-hero');
+    recorridoEl = document.querySelector('.recorrido');
+    ultimoR = -1;
+    medirRecorrido();
     /* Espera un fotograma: las animaciones CSS del HTML nuevo ya existen */
     requestAnimationFrame(function () { recolectar(); escucharScroll(true); pedir(); });
   }
@@ -214,6 +236,7 @@
       if (fondo) fondo.style.translate = '';
       if (telon) telon.style.scale = '';
       if (heroEl) { heroEl.style.removeProperty('--p-hero'); heroEl.classList.remove('hero-con-velo'); }
+      if (recorridoEl) recorridoEl.style.removeProperty('--p-recorrido');
     }
   });
 })();

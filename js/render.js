@@ -84,10 +84,21 @@
       filas.push([t('club.bookings'), '<p' + la(d.reservas.canales) + '>' + esc(L(d.reservas.canales)) + '</p>' +
         enlace(c.reservas, t('club.bookOnline'), 'enlace', '', icono('external-link'))]);
     }
-    if (presente(c.comunidad)) filas.push([t('club.community'), enlace(c.comunidad, t('contact.communityLink'), 'enlace', glifo('whatsapp'))]);
+    /* El club, Contacto y Colaborar van sobre claro (propuesta B): glifos en negro, oficiales */
+    if (presente(c.comunidad)) filas.push([t('club.community'), enlace(c.comunidad, t('contact.communityLink'), 'enlace', glifo('whatsapp', 'negro'))]);
     s.club = {
       html: filas.map(function (f) { return '<div class="dato"><dt>' + esc(f[0]) + '</dt><dd>' + f[1] + '</dd></div>'; }).join(''),
       visible: filas.length > 0
+    };
+
+    /* Recorrido del hero (propuesta B): las instalaciones confirmadas, una
+       frase por tramo del recorrido de cámara (el mismo texto que la ficha) */
+    var hayRecorrido = !!(d.instalaciones && presente(d.instalaciones.items));
+    s.recorrido = {
+      html: hayRecorrido ? d.instalaciones.items.map(function (i) {
+        return '<li class="paso"><p class="paso-texto"' + la(i) + '>' + esc(L(i)) + '</p></li>';
+      }).join('') : '',
+      visible: hayRecorrido
     };
 
     /* Tarifas de pista: cada tramo con sus duraciones y precios, tal cual */
@@ -236,7 +247,7 @@
       var despues = partes[1].match(/^(\S*)([\s\S]*)$/);
       return '<p class="colaborar-contacto"' + la(co.contacto) + '>' + antes[1] + '<span class="sin-corte">' + antes[2] +
         '<a class="enlace" href="https://wa.me/' + esc(c.whatsapp) + '" data-wa="wa.collab" target="_blank" rel="noopener noreferrer">' +
-        '<img class="glifo" src="' + ASSETS + 'marcas/whatsapp-glifo-blanco.svg" width="20" height="20" alt="">' +
+        '<img class="glifo" src="' + ASSETS + 'marcas/whatsapp-glifo-negro.svg" width="20" height="20" alt="">' +
         '<span>' + esc(co.numero) + '</span></a>' + despues[1] + '</span>' + despues[2] + '</p>';
     }
     s['colaborar-titulo'] = { html: hayCol ? H(co.titulo) : '', visible: hayCol };
@@ -264,13 +275,13 @@
 
     /* Contacto */
     var dc = [];
-    if (presente(c.whatsapp)) dc.push(['WhatsApp', enlace('https://wa.me/' + c.whatsapp, c.whatsappDisplay, 'enlace', glifo('whatsapp'))]);
-    if (presente(c.instagram)) dc.push(['Instagram', enlace(c.instagram.url, c.instagram.handle, 'enlace', glifo('instagram'))]);
+    if (presente(c.whatsapp)) dc.push(['WhatsApp', enlace('https://wa.me/' + c.whatsapp, c.whatsappDisplay, 'enlace', glifo('whatsapp', 'negro'))]);
+    if (presente(c.instagram)) dc.push(['Instagram', enlace(c.instagram.url, c.instagram.handle, 'enlace', glifo('instagram', 'negro'))]);
     if (presente(c.direccion)) {
       dc.push([t('contact.address'), '<p class="con-icono">' + icono('map-pin') + '<span>' + esc(c.direccion) + '</span></p>' +
         (presente(c.mapsUrl) ? enlace(c.mapsUrl, t('contact.maps'), 'enlace', '', icono('external-link')) : '')]);
     }
-    if (presente(c.comunidad)) dc.push([t('contact.community'), enlace(c.comunidad, t('contact.communityLink'), 'enlace', glifo('whatsapp'))]);
+    if (presente(c.comunidad)) dc.push([t('contact.community'), enlace(c.comunidad, t('contact.communityLink'), 'enlace', glifo('whatsapp', 'negro'))]);
     s.contacto = {
       html: dc.map(function (f) { return '<div class="dato"><dt>' + esc(f[0]) + '</dt><dd>' + f[1] + '</dd></div>'; }).join(''),
       visible: dc.length > 0
