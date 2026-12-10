@@ -91,16 +91,16 @@ const VERT_MUNDO = /* glsl */`
    salida. Interpolación Catmull-Rom: sin saltos de velocidad. */
 export const RECORRIDO = {
   horizontal: [
-    { pos: [11.5, 26, 20],    mira: [-4.8, 0, 0.4] },
-    { pos: [13.5, 9.5, 12.5], mira: [-1.2, 0.4, -1.5] },
+    { pos: [17, 10.5, 21],     mira: [-3.5, 1.6, -1.5] },
+    { pos: [12.5, 5.5, 12],   mira: [-1.2, 0.6, -2] },
     { pos: [1.4, 1.7, 8.6],   mira: [-0.4, 1.1, -6] },
     { pos: [4.3, 1.25, 2.3],  mira: [-3.2, 0.8, -1.8] },
     { pos: [0.6, 2.3, -13.4], mira: [0, 1.1, 0] },
     { pos: [0, 8.5, -18.5],   mira: [0, 0, 2] }
   ],
   vertical: [
-    { pos: [3.2, 38, 17.5],   mira: [0, 0, 4.8] },
-    { pos: [8.5, 13, 15],     mira: [0, 0, -0.5] },
+    { pos: [5, 17, 31],       mira: [0, -1.8, 2] },
+    { pos: [7.5, 6.5, 15],    mira: [0, 0.6, -1] },
     { pos: [1.1, 1.7, 8.6],   mira: [-0.3, 1.0, -6] },
     { pos: [3.9, 1.3, 2.6],   mira: [-2.6, 0.8, -2.4] },
     { pos: [0.4, 2.4, -14.5], mira: [0, 1.0, 0] },
@@ -199,7 +199,8 @@ export async function crearPista(canvas, opciones) {
         float sol = pow(max(dot(normalize(d.xz + 1e-4), vec2(-0.8, -0.6)), 0.0), 3.0);
         vec3 horiz = mix(uHorizonte, uSol, sol * 0.8) * (1.0 - 0.55 * uNoche);
         vec3 arriba = mix(horiz, uCenit * (1.0 - 0.35 * uNoche), smoothstep(0.0, 0.55, h));
-        vec3 abajo = mix(horiz * 0.45, uSuelo, smoothstep(0.0, 0.12, -h));
+        /* bajo el horizonte, el resplandor se apaga hacia la oscuridad (sin suelo modelado) */
+        vec3 abajo = mix(horiz, uSuelo, pow(smoothstep(0.0, 0.75, -h), 0.55));
         gl_FragColor = vec4(h >= 0.0 ? arriba : abajo, 1.0);
       }`, { uNoche: noche, uCenit: { value: CENIT }, uHorizonte: { value: HORIZONTE }, uSol: { value: SOL }, uSuelo: { value: SUELO } },
       { vertexShader: VERT_MUNDO, transparent: false, depthWrite: false, depthTest: false }));
