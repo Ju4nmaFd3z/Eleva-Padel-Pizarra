@@ -39,6 +39,12 @@ import {
 /* Paleta de las insignias (sRGB, 0-1). Se escribe tal cual: sin gestión de color. */
 function rgb(hex) { return [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255]; }
 const CREMA = rgb(0xEDE4DC), CLARO = rgb(0xDBD2CC), ANILLO = rgb(0xA18572);
+/* Atardecer (propuesta B): colores DERIVADOS de la paleta (PROPUESTA.md).
+   Cénit = tinta #181411 (beige al 16 % sobre negro); horizonte = anillo
+   #A18572 al 62 % sobre tinta = #6D5A4C; resplandor = beige #947E6B al 85 %
+   sobre tinta = #83705F; bajo el horizonte = tinta al 50 % sobre negro =
+   #0C0A09. Sin entorno modelado (ni edificios, ni árboles, ni focos): solo luz. */
+const CENIT = rgb(0x181411), HORIZONTE = rgb(0x6D5A4C), SOL = rgb(0x83705F), SUELO = rgb(0x0C0A09);
 
 /* Medidas (m) */
 const ANCHO = 10, LARGO = 20, MEDIO_A = ANCHO / 2, MEDIO_L = LARGO / 2;
@@ -67,6 +73,49 @@ const CAMARA = {
     baja: { pos: [1.1, 1.7, 8.6], mira: [-0.3, 1.0, -6] }
   }
 };
+
+/* Vértices con la posición en el mundo (cielo y ola de las LED) */
+const VERT_MUNDO = /* glsl */`
+  varying vec2 vUv;
+  varying vec3 vMundo;
+  void main() {
+    vUv = uv;
+    vMundo = (modelMatrix * vec4(position, 1.0)).xyz;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }`;
+
+/* Recorrido de cámara guiado por el scroll (propuesta B): fotogramas clave
+   (posición y punto de mira, m) a intervalos iguales del recorrido 0 → 1:
+   vista general (= la imagen fija) · bajada con las LED encendiéndose ·
+   altura del jugador · junto a la red · desde el fondo (tras el cristal) ·
+   salida. Interpolación Catmull-Rom: sin saltos de velocidad. */
+export const RECORRIDO = {
+  horizontal: [
+    { pos: [11.5, 26, 20],    mira: [-4.8, 0, 0.4] },
+    { pos: [13.5, 9.5, 12.5], mira: [-1.2, 0.4, -1.5] },
+    { pos: [1.4, 1.7, 8.6],   mira: [-0.4, 1.1, -6] },
+    { pos: [4.3, 1.25, 2.3],  mira: [-3.2, 0.8, -1.8] },
+    { pos: [0.6, 2.3, -13.4], mira: [0, 1.1, 0] },
+    { pos: [0, 8.5, -18.5],   mira: [0, 0, 2] }
+  ],
+  vertical: [
+    { pos: [3.2, 38, 17.5],   mira: [0, 0, 4.8] },
+    { pos: [8.5, 13, 15],     mira: [0, 0, -0.5] },
+    { pos: [1.1, 1.7, 8.6],   mira: [-0.3, 1.0, -6] },
+    { pos: [3.9, 1.3, 2.6],   mira: [-2.6, 0.8, -2.4] },
+    { pos: [0.4, 2.4, -14.5], mira: [0, 1.0, 0] },
+    { pos: [0, 10, -21],      mira: [0, 0, 1] }
+  ]
+};
+function catmull(out, ks, campo, r) {
+  const n = ks.length - 1, x = Math.min(n - 1e-6, Math.max(0, r * n)), i = Math.floor(x), t = x - i;
+  const p0 = ks[Math.max(0, i - 1)][campo], p1 = ks[i][campo], p2 = ks[i + 1][campo], p3 = ks[Math.min(n, i + 2)][campo];
+  const t2 = t * t, t3 = t2 * t;
+  for (let k = 0; k < 3; k++) {
+    out[k] = 0.5 * (2 * p1[k] + (p2[k] - p0[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * t3);
+  }
+  return out;
+}
 
 const VERT = /* glsl */`
   varying vec2 vUv;
@@ -133,21 +182,45 @@ export async function crearPista(canvas, opciones) {
   const camara = new PerspectiveCamera(34, 16 / 9, 0.1, 200);
 
   const enc = { value: 0 };               /* encendido de las LED: 0 penumbra, 1 iluminada */
+  const noche = { value: 0 };             /* recorrido: 0 atardecer, 1 anochecido con todas las LED */
+
+  /* ── Cielo de atardecer: un cubo lejano, color según la dirección ── */
+  {
+    const q = Quads(), R = 80;
+    const v = [[-R, -R, -R], [R, -R, -R], [R, R, -R], [-R, R, -R], [-R, -R, R], [R, -R, R], [R, R, R], [-R, R, R]];
+    const cara = (i, j, k, l) => q.add(v[i], v[j], v[k], v[l], 1, 1);
+    cara(0, 1, 2, 3); cara(5, 4, 7, 6); cara(4, 0, 3, 7); cara(1, 5, 6, 2); cara(3, 2, 6, 7); cara(4, 5, 1, 0);
+    const cielo = new Mesh(q.geo(), material(/* glsl */`
+      uniform float uNoche; uniform vec3 uCenit, uHorizonte, uSol, uSuelo;
+      varying vec3 vMundo;
+      void main() {
+        vec3 d = normalize(vMundo - cameraPosition);
+        float h = d.y;
+        float sol = pow(max(dot(normalize(d.xz + 1e-4), vec2(-0.8, -0.6)), 0.0), 3.0);
+        vec3 horiz = mix(uHorizonte, uSol, sol * 0.8) * (1.0 - 0.55 * uNoche);
+        vec3 arriba = mix(horiz, uCenit * (1.0 - 0.35 * uNoche), smoothstep(0.0, 0.55, h));
+        vec3 abajo = mix(horiz * 0.45, uSuelo, smoothstep(0.0, 0.12, -h));
+        gl_FragColor = vec4(h >= 0.0 ? arriba : abajo, 1.0);
+      }`, { uNoche: noche, uCenit: { value: CENIT }, uHorizonte: { value: HORIZONTE }, uSol: { value: SOL }, uSuelo: { value: SUELO } },
+      { vertexShader: VERT_MUNDO, transparent: false, depthWrite: false, depthTest: false }));
+    cielo.renderOrder = -1;
+    escena.add(cielo);
+  }
 
   /* ── Suelo: negro; la luz LED lo levanta hacia el centro ─────── */
   {
     const q = Quads();
     q.add([-MEDIO_A, 0, MEDIO_L], [MEDIO_A, 0, MEDIO_L], [MEDIO_A, 0, -MEDIO_L], [-MEDIO_A, 0, -MEDIO_L], ANCHO, LARGO);
     pista.add(new Mesh(q.geo(), material(/* glsl */`
-      uniform float uEnc;
+      uniform float uEnc; uniform float uNoche;
       varying vec3 vLocal;
       void main() {
         vec2 p = (vLocal.xy - vec2(5.0, 10.0)) / vec2(8.0, 13.0);
         float charco = 1.0 - smoothstep(0.0, 1.0, length(p));
         vec3 penumbra = vec3(0.012, 0.011, 0.010);
-        vec3 luz = mix(vec3(0.030, 0.027, 0.024), vec3(0.105, 0.092, 0.082), charco);
+        vec3 luz = mix(vec3(0.030, 0.027, 0.024), vec3(0.105, 0.092, 0.082), charco) * (0.75 + 0.5 * uNoche);
         gl_FragColor = vec4(mix(penumbra, luz, uEnc), 1.0);
-      }`, { uEnc: enc }, { transparent: false, depthWrite: true })));
+      }`, { uEnc: enc, uNoche: noche }, { transparent: false, depthWrite: true })));
   }
 
   /* ── Líneas de 5 cm ───────────────────────────────────────── */
@@ -278,15 +351,20 @@ export async function crearPista(canvas, opciones) {
       /* banda vertical centrada en el canto, en el plano del cristal */
       q.add([a[0], a[1] - H, a[2]], [b[0], b[1] - H, b[2]], [b[0], b[1] + H, b[2]], [a[0], a[1] + H, a[2]], 1, 2 * H);
     }
+    /* Ola de encendido (recorrido): cada canto pasa de la luz de atardecer
+       (40 %) a la plena con una ola que cruza la pista de fondo a fondo
+       (z = -10 → 10) mientras avanza la noche */
     pista.add(new Mesh(q.geo(), material(/* glsl */`
-      uniform float uEnc; uniform vec3 uColor;
-      varying vec2 vUv;
+      uniform float uEnc; uniform float uNoche; uniform vec3 uColor;
+      varying vec2 vUv; varying vec3 vMundo;
       void main() {
         float d = abs(vUv.y - 0.5) * 2.0;
         float nucleo = 1.0 - smoothstep(0.0, 0.07, d);
         float halo = exp(-d * 5.0) * 0.35;
-        gl_FragColor = vec4(uColor * (nucleo + halo) * uEnc, 1.0);
-      }`, { uEnc: enc, uColor: { value: CREMA } }, { blending: AdditiveBlending })));
+        float frente = mix(-13.0, 13.0, uNoche);
+        float ola = 0.4 + 0.6 * (1.0 - smoothstep(frente - 1.5, frente + 1.5, vMundo.z));
+        gl_FragColor = vec4(uColor * (nucleo + halo) * uEnc * ola, 1.0);
+      }`, { uEnc: enc, uNoche: noche, uColor: { value: CREMA } }, { blending: AdditiveBlending, vertexShader: VERT_MUNDO })));
   }
 
   await ceder();
@@ -311,11 +389,26 @@ export async function crearPista(canvas, opciones) {
   }
 
   /* estado: { progreso 0-1, px/py paralaje -1..1, giro (rad), encendido 0-1 } */
+  const tmp = [0, 0, 0];
+  /* estado: { recorrido 0-1 (propuesta B) o progreso 0-1, noche 0-1 opcional,
+     px/py paralaje -1..1, giro (rad), encendido 0-1 } */
   function pintar(e) {
     const c = CAMARA[modo];
-    const t = suave(Math.min(1, Math.max(0, e.progreso || 0)));
-    pos.fromArray(c.alta.pos).lerp(b.fromArray(c.baja.pos), t);
-    mira.fromArray(c.alta.mira).lerp(a.fromArray(c.baja.mira), t);
+    let t;
+    if (e.recorrido != null) {
+      const r = Math.min(1, Math.max(0, e.recorrido));
+      const ks = RECORRIDO[modo];
+      pos.fromArray(catmull(tmp, ks, 'pos', r));
+      mira.fromArray(catmull(tmp, ks, 'mira', r));
+      /* paralaje amplio arriba, contenido desde la altura del jugador */
+      t = Math.min(1, r * (ks.length - 1) / 2);
+      noche.value = e.noche != null ? e.noche : suave(Math.min(1, Math.max(0, (r - 0.1) / 0.4)));
+    } else {
+      t = suave(Math.min(1, Math.max(0, e.progreso || 0)));
+      pos.fromArray(c.alta.pos).lerp(b.fromArray(c.baja.pos), t);
+      mira.fromArray(c.alta.mira).lerp(a.fromArray(c.baja.mira), t);
+      noche.value = e.noche || 0;
+    }
     /* Paralaje del ratón: más amplio arriba, contenido a la altura del jugador */
     const amp = 1.6 - 1.2 * t;
     pos.x += (e.px || 0) * amp;
