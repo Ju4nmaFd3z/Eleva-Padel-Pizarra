@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 268 160" fill="none" stroke="#181411" font-family="'Barlow Condensed','Arial Narrow',sans-serif" font-size="9" font-weight="600" letter-spacing=".06em">
+  <!-- Plano de la pista con sus cotas (FIP, «Rules of Padel» en vigor desde el 01/01/2026):
+       10 × 20 m, líneas de saque a 6,95 m de la red, central de saque prolongada 0,20 m.
+       Escala: 10 unidades = 1 m. Decorativo (alt=""). -->
+  <rect x="30" y="30" width="200" height="100" stroke-width="1.2"/>
+  <path d="M60.5 30v100M199.5 30v100M58.5 80h143" stroke-width=".8"/>
+  <path d="M130 26v108" stroke-width="2"/>
+  <g stroke-width=".6">
+    <path d="M30 16v8M230 16v8M30 20h200"/>
+    <path d="M242 30h8M242 130h8M246 30v100"/>
+    <path d="M130 140v8M199.5 140v8M130 144h69.5"/>
+  </g>
+  <g fill="#181411" stroke="none" text-anchor="middle">
+    <text x="130" y="13">20 m</text>
+    <text x="258" y="83" transform="rotate(90 258 80)">10 m</text>
+    <text x="164.75" y="157">6,95 m</text>
+  </g>
+</svg>

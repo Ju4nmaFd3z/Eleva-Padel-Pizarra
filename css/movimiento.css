@@ -245,3 +245,21 @@ html.mov .seccion::before, html.mov .seccion::after { animation-play-state: paus
 @keyframes sd-corte-logo { 0% { scale: 1; } 10% { scale: 1.4051; } 20% { scale: 1.9744; } 30% { scale: 2.7742; } 40% { scale: 3.8981; } 50% { scale: 5.4772; } 60% { scale: 7.6961; } 70% { scale: 10.814; } 80% { scale: 15.1949; } 90% { scale: 21.3506; } 100% { scale: 30; } }
 
 @keyframes sd-hero-marca { 0% { scale: 1; } 5% { scale: 1.1161; } 10% { scale: 1.2457; } 15% { scale: 1.3904; } 20% { scale: 1.5518; } 25% { scale: 1.7321; } 30% { scale: 1.9332; } 35% { scale: 2.1577; } 40% { scale: 2.4082; } 45% { scale: 2.6879; } 50% { scale: 3; } 55% { scale: 3.3484; } 60% { scale: 3.7372; } 65% { scale: 4.1712; } 70% { scale: 4.6555; } 75% { scale: 5.1962; } 80% { scale: 5.7995; } 85% { scale: 6.473; } 90% { scale: 7.2247; } 95% { scale: 8.0636; } 100% { scale: 9; } }
+
+/* ── Recorrido de cámara (prototipo de la propuesta C) ──────────────
+   Con JS y movimiento: el bloque mide cinco pantallas y la escena va fija
+   (sticky) bajo la cabecera; js/movimiento/recorrido.js mueve la cámara con
+   el progreso del scroll nativo. Sin WebGL, las vistas renderizadas se
+   relevan con un fundido (solo opacity). Las cotas se ven en el plano. */
+html.mov .recorrido { height: 500svh; }
+html.mov .recorrido-escena {
+  position: sticky; top: var(--alto-cabecera);
+  height: calc(100svh - var(--alto-cabecera)); min-height: 0;
+}
+html.mov .recorrido-vista ~ .recorrido-vista { display: block; }
+html.mov .recorrido-vista { opacity: 0; transition: opacity var(--dur-media) linear; }
+html.mov .recorrido-vista:first-child, html.mov .recorrido-vista.activa { opacity: 1; }
+html.mov .recorrido-vista.activa ~ .recorrido-vista:not(.activa) { opacity: 0; }
+html.mov .recorrido:has(.recorrido-vista.activa:not(:first-child)) .recorrido-vista:first-child { opacity: 0; }
+html.mov .recorrido-vivo .recorrido-vista { display: none !important; }
+.recorrido-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; }

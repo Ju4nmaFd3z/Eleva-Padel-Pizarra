@@ -174,6 +174,19 @@
   </div>
 </section>
 
+<!-- Recorrido de cámara por la pista (prototipo de la propuesta C, js/movimiento/recorrido.js).
+     Decorativo: sin texto. Sin JS o con movimiento reducido, una sola vista: el plano con sus cotas. -->
+<div class="recorrido" aria-hidden="true">
+  <div class="recorrido-escena">
+    <picture class="recorrido-vista"><source type="image/webp" srcset="../assets/img/vista-plano-800.webp 800w, ../assets/img/vista-plano-1600.webp 1600w" sizes="100vw"><img src="../assets/img/vista-plano-1600.jpg" srcset="../assets/img/vista-plano-800.jpg 800w, ../assets/img/vista-plano-1600.jpg 1600w" sizes="100vw" width="1600" height="1000" alt="" loading="lazy" decoding="async"></picture>
+    <picture class="recorrido-vista"><source type="image/webp" srcset="../assets/img/vista-esquina-800.webp 800w, ../assets/img/vista-esquina-1600.webp 1600w" sizes="100vw"><img src="../assets/img/vista-esquina-1600.jpg" srcset="../assets/img/vista-esquina-800.jpg 800w, ../assets/img/vista-esquina-1600.jpg 1600w" sizes="100vw" width="1600" height="1000" alt="" loading="lazy" decoding="async"></picture>
+    <picture class="recorrido-vista"><source type="image/webp" srcset="../assets/img/vista-jugador-800.webp 800w, ../assets/img/vista-jugador-1600.webp 1600w" sizes="100vw"><img src="../assets/img/vista-jugador-1600.jpg" srcset="../assets/img/vista-jugador-800.jpg 800w, ../assets/img/vista-jugador-1600.jpg 1600w" sizes="100vw" width="1600" height="1000" alt="" loading="lazy" decoding="async"></picture>
+    <picture class="recorrido-vista"><source type="image/webp" srcset="../assets/img/vista-red-800.webp 800w, ../assets/img/vista-red-1600.webp 1600w" sizes="100vw"><img src="../assets/img/vista-red-1600.jpg" srcset="../assets/img/vista-red-800.jpg 800w, ../assets/img/vista-red-1600.jpg 1600w" sizes="100vw" width="1600" height="1000" alt="" loading="lazy" decoding="async"></picture>
+    <picture class="recorrido-vista"><source type="image/webp" srcset="../assets/img/vista-fondo-800.webp 800w, ../assets/img/vista-fondo-1600.webp 1600w" sizes="100vw"><img src="../assets/img/vista-fondo-1600.jpg" srcset="../assets/img/vista-fondo-800.jpg 800w, ../assets/img/vista-fondo-1600.jpg 1600w" sizes="100vw" width="1600" height="1000" alt="" loading="lazy" decoding="async"></picture>
+    <img class="recorrido-cotas" src="../assets/img/plano-cotas.svg" width="268" height="160" alt="" loading="lazy" decoding="async">
+  </div>
+</div>
+
 <section id="clases" class="seccion seccion-clases" data-seccion="clases" aria-labelledby="clases-titulo">
   <div class="clases-cabeza">
   <div>
@@ -299,5 +312,6 @@
 <script src="../js/movimiento/puntero.js?v=20261210c" defer></script>
 <script src="../js/movimiento/tacto.js?v=20261210c" defer></script>
 <script src="../js/movimiento/tres-d.js?v=20261210c" defer></script>
+<script src="../js/movimiento/recorrido.js?v=20261210c" defer></script>
 </body>
 </html>

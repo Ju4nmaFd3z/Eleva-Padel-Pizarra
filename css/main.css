@@ -720,7 +720,7 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
   display: grid; grid-template-rows: 1fr auto; gap: 1rem;
   min-height: max(calc(100svh - var(--alto-cabecera)), 32rem);
   padding: 2rem max(var(--margen), env(safe-area-inset-right)) 2.5rem max(var(--margen), env(safe-area-inset-left));
-  background: var(--papel);
+  background: var(--crema);   /* el fondo del render: el plano no deja recuadro */
 }
 /* El plano de la pista (render del tema «dia») detrás del logo, con la
    rejilla: la marca se presenta como un club «de pista» */
