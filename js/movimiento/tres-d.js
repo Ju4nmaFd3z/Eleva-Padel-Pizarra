@@ -44,8 +44,11 @@
   var REPOSO_MS = 400;
   var vertical = window.matchMedia('(max-aspect-ratio: 1/1)');
   var tactil = window.matchMedia('(pointer: coarse)');
-  var objetivo = { progreso: 0, px: 0, py: 0, giro: 0 };
-  var actual = { progreso: 0, px: 0, py: 0, giro: 0, encendido: 0 };
+  /* recorrido (propuesta B): progreso del recorrido de cámara sticky (canal
+     «recorrido» de scroll.js); sin .recorrido en la página se queda en null y
+     la cámara sigue el progreso del hero como antes */
+  var objetivo = { progreso: 0, recorrido: null, px: 0, py: 0, giro: 0 };
+  var actual = { progreso: 0, recorrido: null, px: 0, py: 0, giro: 0, encendido: 0 };
   var velGiro = 0, arrastre = null;
   var porAncla = !!(location.hash && location.hash !== '#inicio' && location.hash.length > 1);
 
@@ -130,6 +133,7 @@
     ultimoT = t;
     var tk = M.tokens(), k = tk.fisicaSuavizado;
     actual.progreso = M.acercar(actual.progreso, objetivo.progreso, k, dt);
+    if (objetivo.recorrido != null) actual.recorrido = actual.recorrido == null ? objetivo.recorrido : M.acercar(actual.recorrido, objetivo.recorrido, k, dt);
     actual.px = M.acercar(actual.px, objetivo.px, k * 0.5, dt);
     actual.py = M.acercar(actual.py, objetivo.py, k * 0.5, dt);
     if (arrastre) {
@@ -143,11 +147,12 @@
     var enc = encendidoCSS();
     actual.encendido = enc;
     var quieto = Math.abs(actual.progreso - objetivo.progreso) < 1e-4 &&
+      (objetivo.recorrido == null || Math.abs(actual.recorrido - objetivo.recorrido) < 1e-4) &&
       Math.abs(actual.px - objetivo.px) < 1e-3 && Math.abs(actual.py - objetivo.py) < 1e-3 &&
       Math.abs(actual.giro) < 1e-4 && Math.abs(velGiro) < 1e-4 && !arrastre && enc >= 1;
     /* en reposo, exactamente en el objetivo: el último fotograma (y su foto)
        es el mismo que se pintará al despertar sin cambios */
-    if (quieto) { actual.progreso = objetivo.progreso; actual.px = objetivo.px; actual.py = objetivo.py; actual.giro = 0; velGiro = 0; }
+    if (quieto) { actual.progreso = objetivo.progreso; actual.recorrido = objetivo.recorrido; actual.px = objetivo.px; actual.py = objetivo.py; actual.giro = 0; velGiro = 0; }
     pista.pintar(actual);
     pintadoDesdeFoto = true;
     M.enMovimiento(hero);
@@ -188,7 +193,21 @@
   }
 
   /* ── Entradas ───────────────────────────────────────────────── */
-  function alProgreso(p) { objetivo.progreso = p; if (activo) despertar(); }
+  /* Solo se despierta si el objetivo cambia: con el escenario sticky el hero
+     sigue en pantalla durante todo el recorrido y scroll.js emite en cada
+     fotograma; sin esto se pintaba la escena en cada fotograma aunque no se
+     moviera (revisión H2). */
+  function alProgreso(p) { if (p === objetivo.progreso) return; objetivo.progreso = p; if (activo) despertar(); }
+  /* La cámara completa su ruta (y el anochecer) en el primer 58 % del
+     recorrido; después la escena queda quieta, se congela en su <img> y las
+     dos últimas frases y la salida suben sobre la imagen fija: la pista 3D
+     viva ocupa en pantalla lo mismo que el hero actual (revisión H2). */
+  var RUTA_HASTA = 0.58;
+  function alRecorrido(r) {
+    var v = Math.min(1, r / RUTA_HASTA);
+    if (v === objetivo.recorrido) return;
+    objetivo.recorrido = v; if (activo) despertar();
+  }
   function alMoverRaton(e) {
     if (e.pointerType !== 'mouse') return;
     var p = M.tokens().profParalajePista;
@@ -260,6 +279,7 @@
       if (!pista) return;
       lista = true;
       actual.progreso = objetivo.progreso;
+      actual.recorrido = objetivo.recorrido;
       actual.encendido = encendidoCSS();
       pista.pintar(actual);
       /* fundido de la imagen fija a la escena viva */
@@ -335,6 +355,7 @@
   }
 
   M.escuchar('hero', alProgreso);
+  M.escuchar('recorrido', alRecorrido);
 
   M.registrar('tres-d', {
     activar: function () {

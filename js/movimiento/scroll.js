@@ -126,6 +126,17 @@
      transparente y deja de pintarse: tinte y velo nunca a la vez) */
   var VELO_DESDE = 0.4;
   var pistas = [], pendiente = false, escuchando = false, fondo = null, telon = null, logoMarca = null, heroEl = null;
+  /* Propuesta B: recorrido de cámara. .recorrido es la sección alta y .hero,
+     dentro, el escenario sticky. Progreso 0 → 1 mientras el escenario está
+     pegado: (scrollY − inicio) / (alto del recorrido − alto del escenario).
+     Se mide al preparar (y en cada resize: reenganchar), no en cada fotograma. */
+  var recorridoEl = null, rInicio = 0, rLargo = 1, ultimoR = -1, contenidoEl = null, ultimaO = -1;
+  function medirRecorrido() {
+    if (!recorridoEl || !heroEl) return;
+    /* el escenario se pega a «top» (bajo la cabecera): empieza ahí, no en el borde del tramo */
+    rInicio = recorridoEl.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(heroEl).top) || 0);
+    rLargo = Math.max(1, recorridoEl.offsetHeight - heroEl.offsetHeight);
+  }
   function rem() { return parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; }
   /* Rangos (0 → 1) de cada tipo */
   var RANGOS = {
@@ -184,8 +195,22 @@
     /* el logo de la marca, sin animación CSS ni will-change: así se vuelve a
        pintar a su tamaño en cada fotograma, nítido (css/movimiento.css) */
     if (logoMarca) logoMarca.style.scale = Math.pow(M.tokens().profEscalaMarca || 1, progresoHero).toFixed(4);
-    if (fondo && y < vh * 1.5) fondo.style.translate = '0 ' + (Math.max(0, y) * M.tokens().distEscena).toFixed(1) + 'px';
+    /* con el escenario sticky no hay paralaje del fondo: ya está quieto */
+    if (fondo && !recorridoEl && y < vh * 1.5) fondo.style.translate = '0 ' + (Math.max(0, y) * M.tokens().distEscena).toFixed(1) + 'px';
     M.emitir('hero', progresoHero);
+    if (recorridoEl) {
+      var r = M.limitar((y - rInicio) / rLargo, 0, 1);
+      if (Math.abs(r - ultimoR) > 1e-4) {
+        ultimoR = r;
+        M.emitir('recorrido', r);
+        /* El titular se funde al abrirse el logo (0,08 → 0,18). Se escribe
+           la opacidad en el propio bloque y solo si cambia: una variable en
+           .recorrido recalculaba el estilo de todo el tramo en cada fotograma
+           (revisión H2: UpdateLayoutTree ×2,5 frente al hero actual). */
+        var o = M.limitar((0.18 - r) / 0.10, 0, 1);
+        if (contenidoEl && Math.abs(o - ultimaO) > 1e-3) { ultimaO = o; contenidoEl.style.opacity = o >= 1 ? '' : o.toFixed(3); }
+      }
+    }
   }
   function pedir() { if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); } }
 
@@ -204,6 +229,10 @@
     telon = document.querySelector('.hero-mascara');
     logoMarca = document.querySelector('.marca-logo');
     heroEl = document.querySelector('.hero, .marca-hero');
+    recorridoEl = document.querySelector('.recorrido');
+    contenidoEl = recorridoEl && recorridoEl.querySelector('.hero-contenido');
+    ultimoR = -1; ultimaO = -1;
+    medirRecorrido();
     /* Espera un fotograma: las animaciones CSS del HTML nuevo ya existen */
     requestAnimationFrame(function () { recolectar(); escucharScroll(true); pedir(); });
   }
@@ -220,6 +249,7 @@
       if (telon) telon.style.scale = '';
       if (logoMarca) logoMarca.style.scale = '';
       if (heroEl) { heroEl.style.removeProperty('--p-hero'); heroEl.classList.remove('hero-con-velo'); }
+      if (contenidoEl) contenidoEl.style.opacity = '';
     }
   });
 })();

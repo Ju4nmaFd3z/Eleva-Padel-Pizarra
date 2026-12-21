@@ -204,15 +204,16 @@ function generar(slug) {
     return `<${tag}${antes.replace(/\shidden\b/g, '')} data-seccion="${id}"${despues.replace(/\shidden\b/g, '')}${s[id].visible ? '' : ' hidden'}>`;
   });
 
-  /* Superficies alternas: entre las secciones visibles, por orden, la
-     primera tinta, la siguiente negro… Así una sección que aparece o
-     desaparece no deja dos del mismo color seguidas. */
+  /* Superficies alternas (propuesta B, claras): entre las secciones visibles,
+     por orden, la primera crema (sin atributo), la siguiente claro… Así una
+     sección que aparece o desaparece no deja dos del mismo color seguidas.
+     Las oscuras (pools) lo son por su clase, no por la alternancia. */
   let orden = 0;
   html = html.replace(/<section\b([^>]*)>/g, (m, attrs) => {
     if (!/\sclass="(?:[^"]*\s)?seccion(?:\s[^"]*)?"/.test(attrs)) return m;
     const limpio = attrs.replace(/\sdata-superficie="[^"]*"/g, '');
-    if (/\shidden\b/.test(limpio) || orden++ % 2) return `<section${limpio}>`;
-    return `<section${limpio.replace(/(\sclass="[^"]*")/, '$1 data-superficie="tinta"')}>`;
+    if (/\shidden\b/.test(limpio) || orden++ % 2 === 0) return `<section${limpio}>`;
+    return `<section${limpio.replace(/(\sclass="[^"]*")/, '$1 data-superficie="claro"')}>`;
   });
   /* El pie sigue la alternancia: si la última sección visible es negra
      (número par de visibles), el pie es tinta y no se pega a ella */

@@ -35,7 +35,7 @@ los para al terminar. Sale con código 0 si todo está bien, 1 si hay fallos y
 | Opción | Qué hace |
 |---|---|
 | `--rapido` | solo los casos marcados como rápidos |
-| `--modulo a,b` | solo esos módulos (`responsive`, `interaccion`, `servidor`, `accesibilidad`, `hero`, `idiomas`, `nitidez`) |
+| `--modulo a,b` | solo esos módulos (`responsive`, `interaccion`, `servidor`, `accesibilidad`, `hero`, `idiomas`, `nitidez`, `recorrido`) |
 | `--pagina a,b` | solo esas páginas (`marca`, `pizarra`, `privacidad`, `404`, `mantenimiento`) |
 | `--caso texto` | casos cuyo id contiene el texto; `--caso "/regex/"` para una expresión |
 | `--lista` | muestra los casos que se ejecutarían y sale |
@@ -140,6 +140,11 @@ que falla.
   diciembre de 2026 daba 1,4-2,1 desde el progreso 0,3; nítido, 0,99-1,14).
   `QA_NITIDEZ_VERBOSO=1` imprime la razón de cada fotograma clave y
   `QA_NITIDEZ_DIR=<carpeta>` guarda fotogramas y referencias.
+
+- **recorrido**: el tramo sticky del hero de /pizarra a 1440, 390, 320 y en
+  apaisado, con movimiento, reducido y sin JS: longitud (con movimiento, no
+  más de 2,5 pantallas), hero pegado bajo la cabecera, cada frase entera en
+  algún punto, sin desbordes ni errores de página.
 
 La espera es siempre por condición (fuentes, imágenes de la pantalla y
 animaciones con fin terminadas), nunca por tiempo fijo, y sin reintentos: si

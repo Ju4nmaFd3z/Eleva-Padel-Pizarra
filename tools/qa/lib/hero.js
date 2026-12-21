@@ -16,8 +16,9 @@
    la REAL (una sonda dentro de la máscara, con todas sus
    transformaciones), más el estado del lienzo 3D.
    comprobar() compara las dos cajas y muestrea la captura:
-   fuera del logo solo puede haber negro; dentro, el tinte o la
-   pista (nunca negro puro mientras hay tinte).
+   fuera del logo solo puede haber el color del telón (negro en
+   rediseno, papel en la propuesta C: se lee del CSS); dentro, el
+   tinte o la pista (nunca el color del telón mientras hay tinte).
    ========================================================= */
 'use strict';
 const { leerPng, pixel } = require('./png');
@@ -78,6 +79,12 @@ function medirEnPagina(rango) {
   };
   const opacidad = parseFloat(cs(masc).opacity);
   const opTinte = parseFloat(cs(document.querySelector('.hero-tinte')).opacity);
+  /* Color del telón ESPERADO, fijado por tema de la pista (no se lee del CSS
+     de la página: un telón mal pintado tiene que fallar). «dia» = papel
+     #F2EFED (propuesta C); cualquier otro, negro, como en rediseno. */
+  const TELONES = { dia: [242, 239, 237], noche: [0, 0, 0] };
+  const tema = hero.getAttribute('data-pista') || 'noche';
+  const colorTelon = TELONES[tema] || TELONES.noche;
   const escalaReal = parseFloat(cs(masc).scale) || 1;
   const lienzo = document.querySelector('.hero-lienzo');
   let lz = null;
@@ -95,6 +102,13 @@ function medirEnPagina(rango) {
     const r = e.getBoundingClientRect();
     if (r.width && r.height) excluir.push({ x: r.left, y: r.top, w: r.width, h: r.height });
   });
+  /* Las frases del recorrido suben por encima del escenario (contenido, no
+     pintado del hero): cada panel con su número, y el degradado de salida */
+  document.querySelectorAll('.paso-texto, .recorrido-salida').forEach(e => {
+    const r = e.getBoundingClientRect();
+    const sobre = e.classList.contains('paso-texto') ? 48 : 0;
+    if (r.width && r.height) excluir.push({ x: r.left, y: r.top - sobre, w: r.width, h: r.height + sobre });
+  });
   const tresD = window.ElevaTresD ? window.ElevaTresD.estado() : null;
   return {
     vw: innerWidth, vh, dpr: devicePixelRatio, scrollY, mov, p, S,
@@ -102,7 +116,7 @@ function medirEnPagina(rango) {
     vv: window.visualViewport ? { x: visualViewport.offsetLeft, y: visualViewport.offsetTop, w: visualViewport.width, h: visualViewport.height, escala: visualViewport.scale } : { x: 0, y: 0, w: innerWidth, h: vh, escala: 1 },
     hero: { x: rh.left, y: rh.top, w: rh.width, h: rh.height },
     real: { x: real.left, y: real.top, lado: real.width, alto: real.height },
-    esperado, escalaReal, opacidad, opTinte,
+    esperado, escalaReal, opacidad, opTinte, telon: colorTelon,
     lienzo: lz, lista: hero.classList.contains('tres-d-lista'),
     /* en reposo, el último fotograma en un <img> y el lienzo fuera (tres-d.js) */
     congelada: hero.classList.contains('tres-d-congelada'),
@@ -146,8 +160,10 @@ function clasificar(x, y, caja, margen) {
   return dentro ? 'dentro' : 'fuera';
 }
 
-const NEGRO = 18;          /* suma R+G+B máxima de «negro» (compresión y suavizado) */
-const CON_TINTE = 45;      /* suma mínima dentro del logo mientras hay tinte (≥ 0,2) */
+const NEGRO = 18;          /* distancia máxima al color del telón (compresión y suavizado); con telón negro, suma R+G+B */
+const CON_TINTE = 45;      /* distancia mínima al color del telón dentro del logo mientras hay tinte (≥ 0,2) */
+/* Además, dentro del logo nunca negro absoluto (suma R+G+B ≤ NEGRO): es el
+   síntoma de las teselas sin pintar. Con telón negro coincide con lo anterior. */
 const MIN_PUNTOS = 3;      /* un punto suelto es suavizado; una tesela perdida da decenas */
 
 /* Compara medida y captura. Devuelve una lista de fallos. */
@@ -189,7 +205,9 @@ function comprobar(m, png, { etiqueta = '', paso = 24, final = false } = {}) {
     const libre = (x, y) => !m.excluir.some(r => x > r.x - 8 && x < r.x + r.w + 8 && y > r.y - 8 && y < r.y + r.h + 8);
     /* el borde inferior del hero (la sección siguiente) y la banda del paralaje quedan fuera */
     const yMax = hy1 - 4;
-    let malosFuera = [], malosDentro = [], nFuera = 0, nDentro = 0;
+    let malosFuera = [], malosDentro = [], negrosDentro = [], nFuera = 0, nDentro = 0;
+    const T = m.telon || [0, 0, 0];
+    const telonNegro = T[0] + T[1] + T[2] <= NEGRO;
     /* margen junto al borde del logo: el suavizado de la máscara crece con la escala */
     const margen = 3 + 0.5 * m.S;
     const comprobarFuera = m.opacidad >= 0.999;
@@ -200,7 +218,8 @@ function comprobar(m, png, { etiqueta = '', paso = 24, final = false } = {}) {
         const c = clasificar(x, y, m.real, margen);
         if (!c) continue;
         const [r, g, b] = px(x, y);
-        const s = r + g + b;
+        const s = Math.abs(r - T[0]) + Math.abs(g - T[1]) + Math.abs(b - T[2]);
+        if (c === 'dentro' && comprobarDentro && !telonNegro && r + g + b <= NEGRO) negrosDentro.push([Math.round(x), Math.round(y), r + g + b]);
         if (c === 'fuera' && comprobarFuera) { nFuera++; if (s > NEGRO) malosFuera.push([Math.round(x), Math.round(y), s]); }
         if (c === 'dentro' && comprobarDentro) { nDentro++; if (s < CON_TINTE) malosDentro.push([Math.round(x), Math.round(y), s]); }
       }
@@ -212,13 +231,16 @@ function comprobar(m, png, { etiqueta = '', paso = 24, final = false } = {}) {
         const x = m.real.x + u * a, y = m.real.y + v * a;
         if (x < hx0 || y < hy0 || x >= hx1 || y >= yMax || !libre(x, y)) continue;
         nDentro++;
-        const s = px(x, y).reduce((t, v) => t + v, 0);
+        const c = px(x, y);
+        const s = Math.abs(c[0] - T[0]) + Math.abs(c[1] - T[1]) + Math.abs(c[2] - T[2]);
         if (s < CON_TINTE) malosDentro.push([Math.round(x), Math.round(y), s]);
+        if (!telonNegro && c[0] + c[1] + c[2] <= NEGRO) negrosDentro.push([Math.round(x), Math.round(y), c[0] + c[1] + c[2]]);
       }
     }
     /* un punto suelto es suavizado del borde; una tesela perdida son varios */
-    if (malosFuera.length >= MIN_PUNTOS) fallo('pista o color fuera del logo', `${malosFuera.length}/${nFuera} puntos no negros; p. ej. ${malosFuera.slice(0, 4).map(v => v.join(',')).join(' · ')}`);
-    if (malosDentro.length >= MIN_PUNTOS) fallo('negro dentro del logo', `${malosDentro.length}/${nDentro} puntos negros; p. ej. ${malosDentro.slice(0, 4).map(v => v.join(',')).join(' · ')}`);
+    if (malosFuera.length >= MIN_PUNTOS) fallo('pista o color fuera del logo', `${malosFuera.length}/${nFuera} puntos que no son el telón; p. ej. ${malosFuera.slice(0, 4).map(v => v.join(',')).join(' · ')}`);
+    if (negrosDentro.length >= MIN_PUNTOS) fallo('negro dentro del logo', `${negrosDentro.length}/${nDentro} puntos negros; p. ej. ${negrosDentro.slice(0, 4).map(v => v.join(',')).join(' · ')}`);
+    if (malosDentro.length >= MIN_PUNTOS) fallo(telonNegro ? 'negro dentro del logo' : 'telón dentro del logo', `${malosDentro.length}/${nDentro} puntos del color del telón; p. ej. ${malosDentro.slice(0, 4).map(v => v.join(',')).join(' · ')}`);
     if (comprobarFuera && nFuera < 20 && yMax - hy0 > 200) fallo('muestreo insuficiente fuera del logo', String(nFuera));
   }
   return f;
