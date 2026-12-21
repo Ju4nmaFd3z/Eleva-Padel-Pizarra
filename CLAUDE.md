@@ -265,7 +265,7 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
   único `node tools/qa/bateria.js` (arranca su servidor local normal y otro con mantenimiento;
   `--rapido`, `--modulo`, `--pagina`, `--caso`, `--lista`, `--puerto`, `--paralelo`). La CSP
   esperada está fijada en `tools/qa/modulos/servidor.js`: cambiarla obliga a tocarla también ahí. Módulos en
-  `tools/qa/modulos/` (responsive, interaccion, servidor, accesibilidad, hero, idiomas), registrados en la
+  `tools/qa/modulos/` (responsive, interaccion, servidor —incluye que lo servido apunte solo a `SITIO`—, accesibilidad, hero, idiomas), registrados en la
   lista `MODULOS` de `bateria.js`; cómo añadir uno en `tools/qa/README.md`.
 - Hooks (`tools/hooks/`): `pre-commit` y `commit-msg` (convención). El `pre-commit` comprueba
   solo lo preparado (el índice), no la copia de trabajo: lo exporta a un temporal

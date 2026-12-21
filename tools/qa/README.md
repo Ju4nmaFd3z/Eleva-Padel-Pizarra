@@ -78,8 +78,10 @@ que falla.
   mantenimiento tienen que ser exactamente esas, sin orígenes externos, comodines,
   eval ni scripts inline), cabeceras de seguridad, URLs limpias, 404,
   excluidos de `.vercelignore` (y `vercel.json` y `middleware.js`, que Vercel
-  no sirve) y el modo mantenimiento (503, `Retry-After`,
-  noindex, clave y cookie).
+  no sirve), el modo mantenimiento (503, `Retry-After`,
+  noindex, clave y cookie) y la URL del sitio (caso `sitio`: canónicas, hreflang,
+  og:url, JSON-LD, `sitemap.xml` y `robots.txt` salen de `SITIO`; ningún
+  `*.vercel.app` ni otro dominio de la marca en lo servido).
 - **accesibilidad**: axe-core, WCAG 2.2 A/AA, infracciones graves y críticas.
 - **idiomas**: en `/`, `/pizarra`, 404 y mantenimiento, a 390 (táctil) y 1280 px,
   EN y NL sin ningún texto, atributo, `<title>`, meta description ni mensaje de
