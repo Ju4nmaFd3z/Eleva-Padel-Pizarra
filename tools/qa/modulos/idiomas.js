@@ -363,7 +363,8 @@ function listaCerrada(pag, nv) {
    el mismo sitio de la vista (±2 px). scrollY sí puede cambiar: si el
    texto de arriba ocupa otra altura en otro idioma, el anclaje del
    scroll del navegador lo compensa. Con ratón (clic) o táctil (toque),
-   y con el teclado. */
+   y con el teclado. En siete posiciones de la página (la última, el
+   punto medio, sigue para el teclado). */
 function sinSaltoScroll(pag, nv, modo) {
   return caso([pag, 'sin-salto-scroll', nv, modo].join(' · '), pag, false, async (entorno, ok, cargarP, f) => {
     const v = vista(nv);
@@ -385,18 +386,22 @@ function sinSaltoScroll(pag, nv, modo) {
     };
     const compara = (antes, despues, que) => ok(antes.i >= 0 && despues.top !== null && Math.abs(despues.top - antes.top) <= 2,
       que + ' mueve lo que se lee', '«' + antes.texto + '» ' + antes.top + ' → ' + despues.top + ' px en la vista (scrollY ' + antes.y + ' → ' + despues.y + ')');
-    await p.evaluate(() => window.scrollTo(0, Math.round((document.documentElement.scrollHeight - innerHeight) / 2)));
-    await p.waitForTimeout(300);
-    await estabilizar(p);
-    for (const l of ['en', 'nl', 'es']) {
-      const antes = await lectura();
-      /* Pulsación real en su sitio: p.click() desplazaría antes la página
-         para «traer» el elemento a la vista */
-      await pulsaEn('.idioma-boton');
-      await pulsaEn('.idioma[data-lang="' + l + '"]');
+    /* Varias posiciones: el salto depende de qué texto queda bajo la
+       cabecera (una sola posición dejó pasar saltos en otras secciones) */
+    for (const fr of [0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 0.5]) {
+      await p.evaluate(fr => window.scrollTo(0, Math.round((document.documentElement.scrollHeight - innerHeight) * fr)), fr);
       await p.waitForTimeout(300);
       await estabilizar(p);
-      compara(antes, await lectura(antes.i), 'cambiar a ' + l + ' con ' + (v.movil ? 'toque' : 'clic'));
+      for (const l of ['en', 'nl', 'es']) {
+        const antes = await lectura();
+        /* Pulsación real en su sitio: p.click() desplazaría antes la página
+           para «traer» el elemento a la vista */
+        await pulsaEn('.idioma-boton');
+        await pulsaEn('.idioma[data-lang="' + l + '"]');
+        await p.waitForTimeout(300);
+        await estabilizar(p);
+        compara(antes, await lectura(antes.i), 'cambiar a ' + l + ' con ' + (v.movil ? 'toque' : 'clic') + ' al ' + Math.round(fr * 100) + ' %');
+      }
     }
     const antes = await lectura();
     await p.evaluate(() => document.querySelector('.idioma-boton').focus({ preventScroll: true }));
