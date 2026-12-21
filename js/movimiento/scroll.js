@@ -132,7 +132,8 @@
   var recorridoEl = null, rInicio = 0, rLargo = 1, ultimoR = -1;
   function medirRecorrido() {
     if (!recorridoEl || !heroEl) return;
-    rInicio = recorridoEl.getBoundingClientRect().top + window.scrollY;
+    /* el escenario se pega a «top» (bajo la cabecera): empieza ahí, no en el borde del tramo */
+    rInicio = recorridoEl.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(heroEl).top) || 0);
     rLargo = Math.max(1, recorridoEl.offsetHeight - heroEl.offsetHeight);
   }
   function rem() { return parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; }

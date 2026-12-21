@@ -25,12 +25,12 @@
      tinta = beige al 16 % sobre negro (aprobada 07/10/2026);
      beige-texto = beige al 65 % sobre negro: rótulos pequeños sobre claro
        (6,0:1 sobre crema, 5,1:1 sobre claro);
-     crema-calida = anillo al 20 % sobre crema; claro-calido = anillo al 15 %
+     crema-calida = anillo al 20 % sobre crema; claro-calido = anillo al 10 %
        sobre claro: extremos de los degradados cálidos de las secciones. */
   --tinta:  #181411;
   --beige-texto:  #605246;
   --crema-calida: #DED1C7;
-  --claro-calido: #D2C6BF;
+  --claro-calido: #D5CAC3;
 
   /* Semánticos, versión clara (por defecto) */
   --texto:        var(--tinta);
