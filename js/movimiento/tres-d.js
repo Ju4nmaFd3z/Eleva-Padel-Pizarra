@@ -198,11 +198,11 @@
      fotograma; sin esto se pintaba la escena en cada fotograma aunque no se
      moviera (revisión H2). */
   function alProgreso(p) { if (p === objetivo.progreso) return; objetivo.progreso = p; if (activo) despertar(); }
-  /* La cámara completa su ruta (y el anochecer) en el primer 62 % del
+  /* La cámara completa su ruta (y el anochecer) en el primer 45 % del
      recorrido; después la escena queda quieta, se congela en su <img> y las
      dos últimas frases y la salida suben sobre la imagen fija: la pista 3D
      viva ocupa en pantalla lo mismo que el hero actual (revisión H2). */
-  var RUTA_HASTA = 0.62;
+  var RUTA_HASTA = 0.45;
   function alRecorrido(r) {
     var v = Math.min(1, r / RUTA_HASTA);
     if (v === objetivo.recorrido) return;
