@@ -8,8 +8,9 @@
    · Con WebGL2 y GPU (mismas condiciones que la pista del hero, tres-d.js)
      se crea la escena de día en un lienzo propio cuando el tramo está a
      una pantalla de distancia, y solo pinta cuando cambia el progreso.
-   · Sin ellas, tres encuadres renderizados (general, red, fondo) se funden
-     con el mismo progreso: el recorrido se entiende igual.
+   · Sin ellas, tres encuadres renderizados (general, red, fondo), opacos,
+     se suceden con una cortinilla (clip-path) en el centro de cada tramo:
+     nunca dos a la vez (sin doble exposición).
    · Sin JS o con movimiento reducido (sin html.mov) no se carga: queda un
      solo encuadre, estático (main.css).
    Riesgo conocido: es un segundo contexto WebGL en la página (el del hero
@@ -45,12 +46,15 @@
     return { pos: mezclar(a.pos, b.pos, t), mira: mezclar(a.mira, b.mira, t), fov: a.fov + (b.fov - a.fov) * t };
   }
 
-  /* Sin WebGL: fundido de los tres encuadres (0 · 0,5 · 1) */
+  /* Sin WebGL: cortinilla entre los tres encuadres. Cada tramo descansa
+     en su encuadre y el siguiente entra de derecha a izquierda en el 40 %
+     central del tramo */
   function fundir(p) {
     var n = cuadros.length - 1;
     cuadros.forEach(function (c, i) {
-      var d = Math.abs(p * n - i);
-      c.style.opacity = String(M.limitar(1 - d, 0, 1).toFixed(3));
+      if (!i) return;
+      var r = suave(M.limitar((p * n - (i - 1) - 0.3) / 0.4, 0, 1));
+      c.style.clipPath = r >= 1 ? 'none' : 'inset(0 0 0 ' + ((1 - r) * 100).toFixed(2) + '%)';
     });
   }
 
@@ -99,7 +103,7 @@
       lienzo.className = 'recorrido-lienzo';
       marco.appendChild(lienzo);
       return mod.crearPista(lienzo, {
-        luz: 'dia', alfa: true,
+        luz: 'tarde', alfa: true,
         suavizado: !tactil.matches && (window.devicePixelRatio || 1) < 2,
         ceder: function () { return new Promise(function (r) { setTimeout(r, 0); }); }
       });
@@ -157,7 +161,7 @@
       window.removeEventListener('resize', medir);
       if (io) io.disconnect();
       quitar();
-      cuadros.forEach(function (c) { c.style.opacity = ''; });
+      cuadros.forEach(function (c) { c.style.clipPath = ''; });
     }
   }, { raiz: '.recorrido' });
 })();

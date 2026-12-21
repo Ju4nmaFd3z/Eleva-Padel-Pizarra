@@ -304,8 +304,9 @@ img.glifo[src*="glifo-blanco"] { filter: var(--s-glifo); }
 /* ── Hero del club: la pista vista a través del logo (OSCURO) ──────
    Misma mecánica que en rediseno (reglas del hero frente a la memoria
    de GPU de CLAUDE.md): una sola máscara, tinte y penumbra planos, nada
-   en capa fuera del movimiento. En A, el tinte del logo pasa del anillo
-   a la crema: el logo se lee luminoso sobre la pista en penumbra. */
+   en capa fuera del movimiento. En A, la pista se ve con la luz de
+   tarde (pista.js, luz «tarde»): suelo beige al sol y LED encendidas;
+   el tinte vuelve al anillo y baja a .2 para no lavarla. */
 .hero {
   --sangrado: 24px;
   --L: min(84vw, 44svh);
@@ -352,7 +353,7 @@ img.glifo[src*="glifo-blanco"] { filter: var(--s-glifo); }
   transform-origin: var(--ox) var(--oy);
 }
 .hero-pulso { transform-origin: var(--ox) var(--oy); }
-.hero-tinte { background: var(--crema); opacity: .32; }
+.hero-tinte { background: var(--anillo); opacity: .2; }
 .hero-velo {
   background: linear-gradient(to top, rgba(0,0,0,.92) 0%, rgba(0,0,0,.72) 34%, rgba(0,0,0,0) 68%);
   opacity: 0;
@@ -393,8 +394,17 @@ img.glifo[src*="glifo-blanco"] { filter: var(--s-glifo); }
   background: var(--crema);
   padding: clamp(1.5rem, 4vw, 3rem) max(var(--margen), calc((100% - var(--ancho)) / 2));
 }
+/* Bordes fundidos con la crema (máscara en los cuatro lados): el render
+   nunca se lee como un rectángulo ni corta su sombra en seco */
+.recorrido-marco, .hueco {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 90%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 90%, transparent);
+  mask-composite: intersect;
+}
 .recorrido-marco { position: relative; aspect-ratio: 4 / 3; max-height: 75svh; margin-inline: auto; }
-.recorrido-cuadro { position: absolute; inset: 0; }
+/* Cada cuadro es opaco (crema): al pasar de uno a otro nunca se ven dos a la vez */
+.recorrido-cuadro { position: absolute; inset: 0; background: var(--crema); }
 .recorrido-cuadro:not(:first-child) { display: none; }
 .recorrido-cuadro img, .recorrido-lienzo {
   position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain;
@@ -425,6 +435,8 @@ main { counter-reset: seccion; }
   color: var(--s-rotulo);
   font: 500 .875rem/1 var(--fuente-texto); letter-spacing: .24em;
 }
+/* Un solo espacio entre el titular y el contenido en todas las secciones */
+.seccion > h2, .pools-intro > h2 { margin-bottom: clamp(2rem, 5vw, 3.5rem); }
 .aviso-iva {
   color: var(--s-suave);
   font: 500 .875rem/1.4 var(--fuente-texto); letter-spacing: .12em; text-transform: uppercase;
@@ -441,7 +453,7 @@ main { counter-reset: seccion; }
 .hueco-clases img { object-fit: cover; object-position: 50% 100%; }
 
 /* ── El club: ficha en filas e imagen ──────────────────────────── */
-.club-cuerpo { display: grid; gap: clamp(1.5rem, 4vw, 3rem); align-items: center; }
+.club-cuerpo { display: grid; gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
 .datos { display: grid; gap: 0; border-bottom: 1px solid var(--s-linea); }
 .dato { padding-block: 1.125rem; border-top: 1px solid var(--s-linea); }
 .dato dd { color: var(--s-texto); font-size: 1.125rem; }
@@ -577,7 +589,9 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 .girada .insignia-cara { transform: rotateY(-180deg); }
 .girada .insignia-dorso { transform: rotateY(0deg); }
 
-/* ── Otros servicios: una frase destacada con filete ────────────── */
+/* ── Otros servicios: una frase destacada con filete y, al lado, la
+   pista desde el fondo (render); en móvil, la imagen debajo ─────── */
+.hueco-servicios { margin-top: clamp(2rem, 5vw, 3rem); }
 #servicios p[data-gen="servicios"] {
   max-width: 34ch; margin: 0; padding-left: clamp(1rem, 3vw, 2rem);
   border-left: 3px solid var(--beige);
@@ -707,8 +721,22 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
   width: var(--L); height: var(--L);
   transform-origin: 50% 24%;
 }
+/* La pista desde arriba, detrás del logo y en su misma celda; los bordes
+   del render se funden con la crema (máscara), nunca un rectángulo */
+.marca-pista {
+  position: relative; z-index: -2; align-self: center; justify-self: center;
+  grid-row: 1; grid-column: 1;
+  width: calc(var(--L) * 1.9); max-width: none; height: auto; aspect-ratio: 4 / 3;
+  margin: calc(var(--L) * -.2125) calc(var(--L) * -.45);   /* ocupa en la rejilla lo mismo que el logo */
+  object-fit: cover;
+  -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent);
+  mask-image: radial-gradient(closest-side, #000 72%, transparent);
+  pointer-events: none;
+}
+.marca-logo { grid-row: 1; grid-column: 1; }
+/* gap: la tilde de «PÁDEL» no toca la «L» de «ELEVA» (line-height .9) */
 .marca-titulo {
-  display: flex; flex-direction: column; margin: 0;
+  display: flex; flex-direction: column; gap: .14em; margin: 0;
   font-size: clamp(4rem, min(32vw, 18svh), 15rem); line-height: .9;
   width: 100%; max-width: var(--ancho); margin-inline: auto;
 }
@@ -781,7 +809,7 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
     grid-template-rows: 1fr; grid-template-columns: minmax(0, 1fr) auto;
     min-height: calc(100svh - var(--alto-cabecera));
   }
-  .marca-logo { grid-row: 1; grid-column: 2; }
+  .marca-logo, .marca-pista { grid-row: 1; grid-column: 2; }
   .marca-titulo { grid-row: 1; grid-column: 1; align-self: end; font-size: min(clamp(3rem, min(15vw, 26svh), 9rem), var(--cabe) / 2.3); }
 }
 
@@ -814,6 +842,14 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
   /* El club: ficha a la izquierda, imagen a la derecha */
   .club-cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
   .club-cuerpo .hueco { order: 2; }
+  /* Otros servicios: frase y render en dos columnas */
+  #servicios { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: clamp(1.5rem, 4vw, 3rem); align-items: center; }
+  #servicios > h2 { grid-column: 1 / -1; }
+  #servicios .hueco-servicios { margin-top: 0; }
+  /* Equipo: el titular a la izquierda y las personas a la derecha, sin
+     dejar media fila vacía */
+  #equipo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
+  #equipo .personas { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; }
   .tarjetas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tramos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tramo:last-child:nth-child(odd) { grid-column: auto; }
@@ -837,7 +873,7 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
     grid-template-rows: 1fr; grid-template-columns: minmax(0, 1fr) auto;
     padding-top: 3rem; padding-inline: max(var(--margen), calc((100% - var(--ancho)) / 2));
   }
-  .marca-logo { grid-row: 1; grid-column: 2; }
+  .marca-logo, .marca-pista { grid-row: 1; grid-column: 2; }
   .marca-titulo { grid-row: 1; grid-column: 1; align-self: end; font-size: min(clamp(5rem, min(15vw, 26svh), 16rem), var(--cabe) / 2.3); }
 }
 

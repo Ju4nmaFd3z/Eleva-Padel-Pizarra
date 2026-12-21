@@ -31,13 +31,15 @@
    dos salgan de la misma escena y el relevo no se note.
 
    Dos luces (opciones.luz):
-   · «noche» (por defecto): la del hero, LED en penumbra que se encienden.
-   · «dia»: luz de día cálida para las imágenes de sección y el recorrido
-     (js/movimiento/recorrido.js, tools/render-pista.js). Fondo
-     transparente (opciones.alfa) o crema; suelo y líneas en tonos de la
-     paleta (el color real del suelo no está confirmado: es un modelo, no
-     una foto); vidrio con reflejo, malla y perfiles en tinta y una sombra
-     suave bajo la pista. Sin LED (de día no se ven).
+   · «noche» (por defecto): LED en penumbra que se encienden.
+   · «tarde» (propuesta A): la última hora de sol, para el hero, las
+     imágenes de sección y el recorrido (tres-d.js, recorrido.js,
+     tools/render-pista.js). Sol bajo y cálido que entra en diagonal y deja
+     la sombra de la pared del fondo y de un lateral sobre el suelo; suelo en
+     beige (el color real del suelo no está confirmado: es un modelo en
+     tonos de la paleta, no una foto), líneas crema, vidrio con reflejos,
+     malla y perfiles en tinta y las LED (confirmadas) ya encendidas en el
+     canto del cristal. Fondo transparente (opciones.alfa) o tinta.
    Cámara: pintar() acepta estado.camara = { pos, mira, fov } y entonces
    ignora el progreso del hero (encuadres de VISTAS).
    ================================================================ */
@@ -51,8 +53,10 @@ import {
 function rgb(hex) { return [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255]; }
 const CREMA = rgb(0xEDE4DC), CLARO = rgb(0xDBD2CC), ANILLO = rgb(0xA18572);
 const BEIGE = rgb(0x947E6B), TINTA = rgb(0x181411);
-/* Suelo de día: claro con un 45 % de beige (derivado; ver PROPUESTA) */
-const ARENA = CLARO.map((v, i) => v * 0.55 + BEIGE[i] * 0.45);
+/* Derivados de la luz de tarde (ver PROPUESTA): cuero = beige 65 % + negro
+   35 % (sombras del suelo); el sol, anillo 40 % + crema 60 % */
+const CUERO = BEIGE.map(v => v * 0.65);
+const SOL = ANILLO.map((v, i) => v * 0.4 + CREMA[i] * 0.6);
 
 /* Encuadres del recorrido de día y de las imágenes de sección (metros).
    Solo la pista: sin puertas ni colocación de las 4 pistas (pregunta 50). */
@@ -61,7 +65,8 @@ export const VISTAS = {
   jugador: { pos: [1.4, 1.7, 8.6], mira: [-0.4, 1.1, -6], fov: 40 },
   red:     { pos: [4.3, 1.5, 2.4], mira: [-3.4, 0.6, -4.2], fov: 42 },
   fondo:   { pos: [2.2, 2.4, -14.5], mira: [-0.4, 0.9, 2], fov: 38 },
-  alta:    { pos: [0, 30, 17], mira: [0, 0, 1], fov: 36 }
+  alta:    { pos: [0, 30, 17], mira: [0, 0, 1], fov: 36 },
+  esquina: { pos: [-19, 8.5, -24], mira: [1.5, -0.6, 1.5], fov: 27 }
 };
 
 /* Medidas (m) */
@@ -141,7 +146,7 @@ function panelFondo(q, z, x0, x1, y0, y1) { q.add([x0, y0, z], [x1, y0, z], [x1,
 export async function crearPista(canvas, opciones) {
   const op = opciones || {};
   const ceder = op.ceder || (() => Promise.resolve());
-  const DIA = op.luz === 'dia';
+  const DIA = op.luz === 'tarde';
   ColorManagement.enabled = false;
 
   const renderer = new WebGLRenderer({
@@ -150,7 +155,7 @@ export async function crearPista(canvas, opciones) {
   });
   renderer.outputColorSpace = LinearSRGBColorSpace;
   if (op.alfa) renderer.setClearColor(0x000000, 0);
-  else renderer.setClearColor(DIA ? 0xEDE4DC : 0x000000, 1);
+  else renderer.setClearColor(DIA ? 0xCFBEB2 : 0x000000, 1);   /* tarde: el cielo de la última hora = SOL (anillo 40 % + crema 60 %) */
   await ceder();
 
   const escena = new Scene();
@@ -170,27 +175,33 @@ export async function crearPista(canvas, opciones) {
       void main() {
         vec2 p = (vLocal.xy - vec2(9.0, 14.0)) / vec2(9.0, 14.0);
         float d = max(abs(p.x), abs(p.y));
-        float a = (1.0 - smoothstep(0.5, 1.0, d)) * 0.28;
+        float a = (1.0 - smoothstep(0.45, 1.0, d)) * 0.5;
         gl_FragColor = vec4(uColor, a);
       }`, { uColor: { value: TINTA } })));
   }
 
-  /* ── Suelo de día: tono de la paleta, el sol entra en diagonal y
-     junto a las paredes el suelo se oscurece un poco ─────────────── */
+  /* ── Suelo de tarde: beige; el sol bajo entra en diagonal (más claro
+     hacia una esquina) y la pared del fondo y el lateral del sol dejan su
+     sombra larga en cuero; las LED suman un velo cálido en el centro ── */
   if (DIA) {
     const q = Quads();
     q.add([-MEDIO_A, 0, MEDIO_L], [MEDIO_A, 0, MEDIO_L], [MEDIO_A, 0, -MEDIO_L], [-MEDIO_A, 0, -MEDIO_L], ANCHO, LARGO);
     pista.add(new Mesh(q.geo(), material(/* glsl */`
-      uniform vec3 uA; uniform vec3 uB;
+      uniform vec3 uBase; uniform vec3 uSol; uniform vec3 uSombra; uniform float uEnc;
       varying vec3 vLocal;
       void main() {
         vec2 n = (vLocal.xy - vec2(5.0, 10.0)) / vec2(5.0, 10.0);
-        float sol = clamp(0.5 + 0.45 * dot(normalize(vec2(1.0, 0.6)), n), 0.0, 1.0);
-        vec3 c = mix(uB, uA, 0.25 + 0.75 * sol);
-        float borde = min(min(vLocal.x, 10.0 - vLocal.x), min(vLocal.y, 20.0 - vLocal.y));
-        c = mix(c * 0.84, c, smoothstep(0.0, 1.6, borde));
+        float sol = clamp(0.5 + 0.5 * dot(normalize(vec2(-0.7, 1.0)), n), 0.0, 1.0);
+        vec3 c = mix(uBase, uSol, smoothstep(0.25, 1.0, sol) * 0.75);
+        /* sombra de la pared del fondo (3 m + malla) y del lateral x = 10 */
+        float sFondo = 1.0 - smoothstep(3.6, 5.2, 20.0 - vLocal.y);
+        float sLado = (1.0 - smoothstep(1.8, 3.0, 10.0 - vLocal.x)) * 0.8;
+        float sombra = max(sFondo, sLado);
+        c = mix(c, uSombra, sombra * 0.78);
+        vec2 p = n * vec2(0.9, 0.7);
+        c += vec3(0.07, 0.055, 0.04) * (1.0 - smoothstep(0.0, 1.0, length(p))) * uEnc;
         gl_FragColor = vec4(c, 1.0);
-      }`, { uA: { value: CLARO }, uB: { value: ARENA } }, { transparent: false, depthWrite: true })));
+      }`, { uBase: { value: BEIGE }, uSol: { value: SOL }, uSombra: { value: CUERO }, uEnc: enc }, { transparent: false, depthWrite: true })));
   }
 
   /* ── Suelo: negro; la luz LED lo levanta hacia el centro ─────── */
@@ -235,17 +246,19 @@ export async function crearPista(canvas, opciones) {
     }
   }
   if (DIA) {
-    /* Vidrio a pleno sol: velo claro, más denso abajo, y reflejos en
-       diagonal que lo delatan como cristal; perfil superior en tinta */
+    /* Vidrio con el sol de tarde: velo cálido (anillo), más denso abajo,
+       y dos reflejos en diagonal en crema que lo delatan como cristal */
     pista.add(new Mesh(cristal.geo(), material(/* glsl */`
       uniform vec3 uColor; uniform vec3 uBrillo;
       varying vec2 vUv; varying vec3 vLocal;
       void main() {
-        float s = fract((vLocal.x * 0.55 + vLocal.y * 0.9) * 0.3);
-        float r = smoothstep(0.0, 0.12, s) * (1.0 - smoothstep(0.12, 0.3, s));
-        float a = 0.16 + 0.12 * (1.0 - vUv.y) + 0.3 * r;
-        gl_FragColor = vec4(mix(uColor, uBrillo, r), a);
-      }`, { uColor: { value: CLARO }, uBrillo: { value: CREMA } })));
+        float s = fract((vLocal.x * 0.55 + vLocal.y * 0.9) * 0.22);
+        float r = smoothstep(0.0, 0.06, s) * (1.0 - smoothstep(0.06, 0.2, s));
+        float r2 = smoothstep(0.32, 0.35, s) * (1.0 - smoothstep(0.35, 0.4, s));
+        float b = max(r, r2 * 0.7);
+        float a = 0.2 + 0.16 * (1.0 - vUv.y) + 0.5 * b;
+        gl_FragColor = vec4(mix(uColor, uBrillo, b), a);
+      }`, { uColor: { value: ANILLO }, uBrillo: { value: CREMA } })));
   } else {
     pista.add(new Mesh(cristal.geo(), material(/* glsl */`
       uniform float uEnc; uniform vec3 uColor;
@@ -281,7 +294,7 @@ export async function crearPista(canvas, opciones) {
       gl_FragColor = vec4(uColor, a * uAlfa * (0.35 + 0.65 * uEnc));
     }`;
   pista.add(new Mesh(malla.geo(), material(RETICULA,
-    { uEnc: DIA ? { value: 1 } : enc, uColor: { value: DIA ? TINTA : ANILLO }, uCelda: { value: 0.1 }, uAlfa: { value: DIA ? 0.55 : 0.75 } })));
+    { uEnc: DIA ? { value: 1 } : enc, uColor: { value: DIA ? (op.alfa ? TINTA : ANILLO) : ANILLO }, uCelda: { value: 0.1 }, uAlfa: { value: DIA ? 0.75 : 0.75 } })));
 
   await ceder();
 
@@ -298,7 +311,7 @@ export async function crearPista(canvas, opciones) {
     const p = g.getAttribute('position'), l = g.getAttribute('local');
     for (let i = 0; i < p.count; i++) l.setXYZ(i, p.getX(i) + MEDIO_A, p.getY(i), 0);
     pista.add(new Mesh(g, material(RETICULA,
-      { uEnc: DIA ? { value: 1 } : enc, uColor: { value: DIA ? TINTA : CLARO }, uCelda: { value: 0.045 }, uAlfa: { value: DIA ? 0.5 : 0.4 } })));
+      { uEnc: DIA ? { value: 1 } : enc, uColor: { value: DIA ? (op.alfa ? TINTA : CLARO) : CLARO }, uCelda: { value: 0.045 }, uAlfa: { value: DIA ? 0.7 : 0.4 } })));
   }
 
   /* ── Bordes finos: cristal y malla en color anillo ────────── */
@@ -323,7 +336,7 @@ export async function crearPista(canvas, opciones) {
     pista.add(new LineSegments(g, material(/* glsl */`
       uniform float uEnc; uniform vec3 uColor;
       void main() { gl_FragColor = vec4(uColor, 0.45 + 0.4 * uEnc); }`,
-      { uEnc: DIA ? { value: 0.6 } : enc, uColor: { value: DIA ? TINTA : ANILLO } })));
+      { uEnc: DIA ? { value: 0.9 } : enc, uColor: { value: DIA ? (op.alfa ? TINTA : ANILLO) : ANILLO } })));
   }
 
   /* ── Cinta superior de la red y verticales de sus extremos ── */
@@ -341,10 +354,10 @@ export async function crearPista(canvas, opciones) {
     pista.add(new LineSegments(g, material(/* glsl */`
       uniform float uEnc; uniform vec3 uColor;
       void main() { gl_FragColor = vec4(uColor, 0.5 + 0.5 * uEnc); }`,
-      { uEnc: DIA ? { value: 0.6 } : enc, uColor: { value: DIA ? TINTA : CREMA } })));
+      { uEnc: DIA ? { value: 0.9 } : enc, uColor: { value: DIA ? (op.alfa ? TINTA : CREMA) : CREMA } })));
   }
 
-  /* ── Brillo LED en el canto superior del cristal (de noche) ── */
+  /* ── Brillo LED en el canto superior del cristal ───────────── */
   if (!DIA) {
     const q = Quads(), H = 0.35;
     for (const [a, b] of cantos) {
@@ -360,6 +373,20 @@ export async function crearPista(canvas, opciones) {
         float halo = exp(-d * 5.0) * 0.35;
         gl_FragColor = vec4(uColor * (nucleo + halo) * uEnc, 1.0);
       }`, { uEnc: enc, uColor: { value: CREMA } }, { blending: AdditiveBlending })));
+  } else {
+    /* De tarde, mezcla normal (sirve con fondo transparente): núcleo crema
+       y halo cálido */
+    const q = Quads(), H = 0.3;
+    for (const [a, b] of cantos) q.add([a[0], a[1] - H, a[2]], [b[0], b[1] - H, b[2]], [b[0], b[1] + H, b[2]], [a[0], a[1] + H, a[2]], 1, 2 * H);
+    pista.add(new Mesh(q.geo(), material(/* glsl */`
+      uniform float uEnc; uniform vec3 uColor; uniform vec3 uHalo;
+      varying vec2 vUv;
+      void main() {
+        float d = abs(vUv.y - 0.5) * 2.0;
+        float nucleo = 1.0 - smoothstep(0.0, 0.09, d);
+        float halo = exp(-d * 4.0) * 0.55;
+        gl_FragColor = vec4(mix(uHalo, uColor, nucleo), max(nucleo, halo) * uEnc);
+      }`, { uEnc: enc, uColor: { value: CREMA }, uHalo: { value: SOL } })));
   }
 
   await ceder();

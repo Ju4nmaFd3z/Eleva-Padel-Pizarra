@@ -247,7 +247,7 @@
       lienzo.addEventListener('webglcontextrestored', alRecuperarContexto);
       /* MSAA solo con densidad baja: con 2 o más la densidad ya suaviza los
          bordes, y el búfer multimuestra multiplica por 4 la memoria de GPU */
-      return mod.crearPista(lienzo, { suavizado: !tactil.matches && (window.devicePixelRatio || 1) < 2, ceder: ceder });
+      return mod.crearPista(lienzo, { luz: 'tarde', suavizado: !tactil.matches && (window.devicePixelRatio || 1) < 2, ceder: ceder });
     }).then(function (p) {
       if (!activo || !lienzo) { try { p.destruir(); } catch (e) { /* no-op */ } throw new Error('desactivado'); }
       pista = p;

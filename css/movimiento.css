@@ -62,7 +62,7 @@
    de GPU de cualquier equipo (tools/qa/modulos/hero.js, «gpu-justa»). */
 html.mov :is(.hero, .marca-hero) { --p-hero: 0; }
 html.mov .hero-mascara { opacity: clamp(0, (.92 - var(--p-hero)) / .37, 1); }
-html.mov .hero-tinte   { opacity: calc(.32 * clamp(0, (.4 - var(--p-hero)) / .32, 1)); }
+html.mov .hero-tinte   { opacity: calc(.2 * clamp(0, (.4 - var(--p-hero)) / .32, 1)); }
 html.mov .hero-velo    { opacity: clamp(0, (var(--p-hero) - .4) / .6, 1); }   /* .4 = VELO_DESDE de scroll.js */
 /* Mientras es transparente, el velo no se pinta (scroll.js marca .hero-con-velo):
    una capa de pantalla completa menos en movimiento */
@@ -183,15 +183,17 @@ html.mov .politica .bloque::after {
 /* ── Recorrido de día (prototipo): tramo alto con la vista fija ──────
    Con movimiento, 280 svh de scroll nativo (sin pin ni secuestro: es
    position: sticky) en los que recorrido.js mueve la cámara de la pista
-   o, sin WebGL, funde tres encuadres renderizados. */
+   o, sin WebGL, pasa de un encuadre renderizado al siguiente con una
+   cortinilla (clip-path, de derecha a izquierda): nunca dos a la vez. */
 html.mov .recorrido { height: 280svh; padding: 0; }
 html.mov .recorrido-marco {
   position: sticky; top: var(--alto-cabecera);
   width: 100%; max-height: none; aspect-ratio: auto;
   height: calc(100svh - var(--alto-cabecera));
 }
-html.mov .recorrido-cuadro { display: block; opacity: 0; }
-html.mov .recorrido-cuadro:first-child { opacity: 1; }
+html.mov .recorrido-cuadro { display: block; clip-path: inset(0 0 0 100%); }
+html.mov .recorrido-cuadro:first-child { clip-path: none; }
+html.mov .recorrido-cuadro img { object-fit: cover; }
 html.mov .recorrido-lienzo { opacity: 0; transition: opacity var(--dur-corta) linear; }
 html.mov .recorrido-vivo .recorrido-lienzo { opacity: 1; }
 html.mov .recorrido-vivo .recorrido-cuadro { visibility: hidden; transition: visibility 0s var(--dur-corta); }
