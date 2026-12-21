@@ -79,9 +79,41 @@
   /* Cambia TODO al idioma: lang, <title> y metas, textos y atributos de la
      interfaz, zonas del club, WhatsApp, avisos y mensajes del formulario.
      Mismo orden siempre; volver al idioma anterior deja el DOM igual. */
+  /* Lo que se está leyendo: el primer texto bajo la cabecera, por su orden
+     en la página. Las zonas del club se vuelven a pintar enteras al cambiar
+     de idioma: si ese texto está dentro de una, el anclaje del navegador lo
+     pierde y lo de encima que crece o mengua lo desplaza. Cada idioma tiene
+     la misma estructura, así que el mismo orden señala el mismo texto. */
+  var LECTURA = 'main h2, main h3, main h4, main p, main li, main dt, main dd';
+  /* Posición en la página sin transformaciones: las del movimiento se
+     vuelven a calcular después y no cuentan como salto */
+  function alturaEnPagina(e) {
+    var y = 0;
+    for (; e; e = e.offsetParent) y += e.offsetTop;
+    return y;
+  }
+  function puntoDeLectura() {
+    var cab = $('header');
+    var bajo = cab ? cab.getBoundingClientRect().bottom : 0;
+    var todos = $$(LECTURA);
+    for (var i = 0; i < todos.length; i++) {
+      var b = todos[i].getBoundingClientRect();
+      if (b.height > 0 && b.top >= bajo) return { i: i, y: alturaEnPagina(todos[i]), scroll: window.scrollY };
+    }
+    return null;
+  }
+  function volverAlPunto(pl) {
+    if (!pl) return;
+    var e = $$(LECTURA)[pl.i];
+    if (!e) return;
+    var destino = pl.scroll + alturaEnPagina(e) - pl.y;
+    if (Math.abs(destino - window.scrollY) >= 1) window.scrollTo({ top: destino, behavior: 'instant' });
+  }
+
   function aplicarIdioma(lang) {
     if (I.idiomas.indexOf(lang) < 0) lang = ES;
     var cambia = lang !== currentLang;
+    var pl = cambia && currentLang && window.scrollY > 0 ? puntoDeLectura() : null;
     currentLang = lang;
     document.documentElement.setAttribute('lang', lang);
 
@@ -115,6 +147,7 @@
     renderEventos();
     limpiarValidacion();
     I.listo();
+    volverAlPunto(pl);
     document.dispatchEvent(new CustomEvent('eleva:idioma', { detail: { lang: lang } }));
   }
 
