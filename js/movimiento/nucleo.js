@@ -51,7 +51,7 @@
       distPulso: num('--dist-pulso'), distEscena: num('--dist-escena'),
       profPerspectiva: num('--prof-perspectiva'), profInclinacion: num('--prof-inclinacion'),
       profAbanico: num('--prof-abanico'),
-      profEscalaHero: num('--prof-escala-hero'), profEscalaCorte: num('--prof-escala-corte'),
+      profEscalaHero: num('--prof-escala-hero'), profEscalaMarca: num('--prof-escala-marca'), profEscalaCorte: num('--prof-escala-corte'),
       profGiroPista: num('--prof-giro-pista'), profParalajePista: num('--prof-paralaje-pista'),
       fisicaSuavizado: num('--fisica-suavizado'), fisicaRigidez: num('--fisica-rigidez'),
       fisicaAmortiguacion: num('--fisica-amortiguacion'),

@@ -95,7 +95,17 @@ html.mov .hero :is(.hero-linea, .hero-lugar, .botones) { will-change: transform;
 }
 
 /* ── Web de la marca: el logo se abre hacia el club ───────────────── */
-html.mov .marca-logo { animation: sd-hero-marca 1s linear both, sd-hero-abre 1s linear both; will-change: transform; }
+/* El mismo progreso del hero (--p-hero, que escribe scroll.js) mueve el logo:
+   su escala (--prof-escala-marca ^ progreso, desde el vértice) la escribe
+   scroll.js y la opacidad sale de aquí (se funde entre 0,55 y 0,92).
+   Sin animación CSS y sin will-change, a propósito: los dos hacen del logo
+   una capa compuesta cuyo mapa de bits se rasteriza a la escala de partida y
+   se estira con el scroll (pixelado: bordes hasta 5,5 veces más anchos que
+   los del SVG a ese tamaño, medido en los fotogramas del compositor). Así el
+   SVG se vuelve a pintar a su tamaño en cada fotograma y está nítido siempre,
+   y es una capa compuesta menos (memoria de GPU). Prueba: módulo «nitidez»
+   de tools/qa. */
+html.mov .marca-logo { opacity: clamp(0, (.92 - var(--p-hero)) / .37, 1); }
 
 /* ── Cortes de sección ───────────────────────────────────────────────
    Solo en las secciones de tinta. Las negras entran tal cual: su telón
@@ -223,16 +233,15 @@ html.mov .iman {
 /* ── Línea de tiempo movida por JS ──────────────────────────────────
    En pausa en el primer fotograma (igual al estado estático); scroll.js
    mueve su currentTime. */
-html.mov :is(.marca-logo, .insignia, .precio-cifra, .cin > span > span),
+html.mov :is(.insignia, .precio-cifra, .cin > span > span),
 html.mov .politica .bloque::before, html.mov .politica .bloque::after,
 html.mov .seccion::before, html.mov .seccion::after { animation-play-state: paused; }
 
 /* ── Keyframes ──────────────────────────────────────────────────────
    Zoom exponencial (escala = S^t) en pasos: S = --prof-escala-corte (30)
-   en los cortes y 9 en la marca (el del hero lo calcula scroll.js).
-   Cada keyframe i de n (n = 10 en sd-corte-logo, 20 en sd-hero-marca) va
-   en el i/n·100 % con scale = S^(i/n), redondeada a 4 decimales. */
-@keyframes sd-hero-abre  { 0%, 55% { opacity: 1; } 92%, 100% { opacity: 0; } }
+   en los cortes (los de los heroes los calcula scroll.js). Cada keyframe
+   i de n (n = 10 en sd-corte-logo) va en el i/n·100 % con scale = S^(i/n),
+   redondeada a 4 decimales. */
 @keyframes sd-corte-telon { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes sd-abanico {
   from { transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--rot, 0deg)) scale(var(--esc, .72)); }
@@ -244,4 +253,3 @@ html.mov .seccion::before, html.mov .seccion::after { animation-play-state: paus
 @keyframes sd-tracking { from { translate: calc(var(--k, 0) * var(--dist-tracking)) 0; } to { translate: 0 0; } }
 @keyframes sd-corte-logo { 0% { scale: 1; } 10% { scale: 1.4051; } 20% { scale: 1.9744; } 30% { scale: 2.7742; } 40% { scale: 3.8981; } 50% { scale: 5.4772; } 60% { scale: 7.6961; } 70% { scale: 10.814; } 80% { scale: 15.1949; } 90% { scale: 21.3506; } 100% { scale: 30; } }
 
-@keyframes sd-hero-marca { 0% { scale: 1; } 5% { scale: 1.1161; } 10% { scale: 1.2457; } 15% { scale: 1.3904; } 20% { scale: 1.5518; } 25% { scale: 1.7321; } 30% { scale: 1.9332; } 35% { scale: 2.1577; } 40% { scale: 2.4082; } 45% { scale: 2.6879; } 50% { scale: 3; } 55% { scale: 3.3484; } 60% { scale: 3.7372; } 65% { scale: 4.1712; } 70% { scale: 4.6555; } 75% { scale: 5.1962; } 80% { scale: 5.7995; } 85% { scale: 6.473; } 90% { scale: 7.2247; } 95% { scale: 8.0636; } 100% { scale: 9; } }

@@ -11,7 +11,8 @@
      de posiciones y escritura de tiempos);
    · publica el progreso del hero (canal «hero», 0 → 1) para la cámara 3D,
      escala el telón del logo (--prof-escala-hero ^ progreso, desde el
-     vértice: transform-origin del CSS) y desplaza el fondo del hero con un
+     vértice: transform-origin del CSS), el logo de la web de la marca
+     (--prof-escala-marca ^ progreso) y desplaza el fondo del hero con un
      paralaje suave (solo transform). El progreso sale solo de scrollY y del
      alto de la ventana: no se mide nada de la maquetación, así que no
      depende de fuentes ni imágenes y se recalcula igual tras un cambio de
@@ -124,7 +125,7 @@
      (el mismo .4 de .hero-velo en css/movimiento.css; desde ahí el tinte ya es
      transparente y deja de pintarse: tinte y velo nunca a la vez) */
   var VELO_DESDE = 0.4;
-  var pistas = [], pendiente = false, escuchando = false, fondo = null, telon = null, heroEl = null;
+  var pistas = [], pendiente = false, escuchando = false, fondo = null, telon = null, logoMarca = null, heroEl = null;
   function rem() { return parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; }
   /* Rangos (0 → 1) de cada tipo */
   var RANGOS = {
@@ -180,6 +181,9 @@
       heroEl.classList.toggle('hero-con-velo', progresoHero > VELO_DESDE);
     }
     if (telon) telon.style.scale = Math.pow(M.tokens().profEscalaHero || 1, progresoHero).toFixed(4);
+    /* el logo de la marca, sin animación CSS ni will-change: así se vuelve a
+       pintar a su tamaño en cada fotograma, nítido (css/movimiento.css) */
+    if (logoMarca) logoMarca.style.scale = Math.pow(M.tokens().profEscalaMarca || 1, progresoHero).toFixed(4);
     if (fondo && y < vh * 1.5) fondo.style.translate = '0 ' + (Math.max(0, y) * M.tokens().distEscena).toFixed(1) + 'px';
     M.emitir('hero', progresoHero);
   }
@@ -198,6 +202,7 @@
     tarjetas();
     fondo = document.querySelector('.hero-fondo');
     telon = document.querySelector('.hero-mascara');
+    logoMarca = document.querySelector('.marca-logo');
     heroEl = document.querySelector('.hero, .marca-hero');
     /* Espera un fotograma: las animaciones CSS del HTML nuevo ya existen */
     requestAnimationFrame(function () { recolectar(); escucharScroll(true); pedir(); });
@@ -213,6 +218,7 @@
       if (ioTarjetas) ioTarjetas.disconnect();
       if (fondo) fondo.style.translate = '';
       if (telon) telon.style.scale = '';
+      if (logoMarca) logoMarca.style.scale = '';
       if (heroEl) { heroEl.style.removeProperty('--p-hero'); heroEl.classList.remove('hero-con-velo'); }
     }
   });

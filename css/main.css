@@ -65,6 +65,7 @@
   --prof-inclinacion: 9deg;  /* inclinación máxima de las insignias */
   --prof-abanico:     8deg;  /* giro entre insignias del abanico */
   --prof-escala-hero:  24;   /* zoom final del logo del hero */
+  --prof-escala-marca:  9;   /* zoom final del logo de la web de la marca */
   --prof-escala-corte: 30;   /* zoom final del corte de sección */
   --prof-giro-pista:  12;    /* grados al arrastrar la pista en táctil */
   --prof-paralaje-pista: 1;  /* metros de paralaje de la cámara con el ratón */
