@@ -723,39 +723,47 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 }
 
 /* ── Web de la marca ──────────────────────────────────────────── */
+/* El plano de la pista (render del tema «dia») en un hueco 16:10 con marcas
+   de corte, como los de las secciones, y el logo estampado sobre la pista:
+   la marca se presenta como un club «de pista». El render se amplía al 150 %
+   para que la pista llene el hueco (el logo cae entero sobre el suelo) y su
+   fondo es el crema del hueco: sin recuadros ni costuras. */
 .marca-hero {
-  --L: min(80vw, 42svh);
   position: relative; isolation: isolate; overflow: clip;
-  display: grid; grid-template-rows: 1fr auto; gap: 1rem;
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: center;
+  gap: clamp(1.5rem, 4vw, 3rem);
   min-height: max(calc(100svh - var(--alto-cabecera)), 32rem);
   padding: 2rem max(var(--margen), env(safe-area-inset-right)) 2.5rem max(var(--margen), env(safe-area-inset-left));
-  background: var(--crema);   /* el fondo del render: el plano no deja recuadro */
+  background: var(--papel);
 }
-/* El plano de la pista (render del tema «dia») detrás del logo, con la
-   rejilla: la marca se presenta como un club «de pista» */
 .marca-plano {
-  position: absolute; inset: 0; z-index: -2; pointer-events: none;
-  background:
-    linear-gradient(var(--trazo), var(--trazo)) 50% 0 / 1px 100% no-repeat,
-    linear-gradient(var(--trazo), var(--trazo)) 0 50% / 100% 1px no-repeat;
+  grid-row: 1; grid-column: 1; position: relative; z-index: 0;
+  width: 100%; max-width: var(--ancho); margin-inline: auto;
+  aspect-ratio: 16 / 10; overflow: hidden;
+  background: var(--crema); border: 1px solid var(--trazo-fuerte);
 }
-.marca-plano img { position: absolute; left: 50%; top: 38%; width: min(150vw, 70rem); max-width: none; translate: -50% -50%; opacity: .9; }
+.marca-plano::before, .marca-plano::after {
+  content: ''; position: absolute; z-index: 1; width: .75rem; height: .75rem;
+  border: 0 solid var(--negro);
+}
+.marca-plano::before { top: .625rem; left: .625rem; border-width: 1px 0 0 1px; }
+.marca-plano::after { right: .625rem; bottom: .625rem; border-width: 0 1px 1px 0; }
+.marca-plano picture { display: contents; }
+.marca-plano img { position: absolute; left: 50%; top: 50%; width: 150%; max-width: none; height: auto; translate: -50% -50%; }
 .marca-logo {
-  position: relative; z-index: -1; align-self: center; justify-self: center;
+  grid-row: 1; grid-column: 1; position: relative; z-index: 1;
+  align-self: center; justify-self: center;
+  /* 72 % del alto del hueco (el trazo del SVG ocupa unos 6/10 de su caja): cae entero en el suelo de la pista, que llena el 69 % del alto con el render al 150 % */
   width: var(--L); height: var(--L);
+  --L: calc(min(100vw - 2 * var(--margen), var(--ancho)) * .625 * .72);
   transform-origin: 50% 24%;
 }
 .marca-titulo {
   display: flex; flex-direction: column; margin: 0;
-  font-size: clamp(4rem, min(32vw, 18svh), 15rem); line-height: .86;
+  font-size: clamp(4rem, min(30vw, 16svh), 15rem); line-height: .86;
   width: 100%; max-width: var(--ancho); margin-inline: auto;
 }
 .marca-titulo .hero-linea:last-child { color: var(--beige-texto); }
-@media (min-width: 40rem) {
-  .marca-titulo {
-    --cabe: calc(min(100vw - max(var(--margen), env(safe-area-inset-left)) - max(var(--margen), env(safe-area-inset-right)), var(--ancho)) - var(--L) - 2.25rem);
-  }
-}
 .clubes { display: grid; gap: 1.5rem; margin-top: 2rem; }
 .club {
   position: relative; display: grid; isolation: isolate; overflow: hidden;
@@ -815,12 +823,13 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
   .hero-titulo { font-size: clamp(2.75rem, min(12vw, 17svh), 9rem); }
   .hero-contenido { max-width: 55%; margin-inline: 0; }
   .marca-hero {
-    --L: min(calc((100svh - var(--alto-cabecera)) * .75), 42vw);
-    grid-template-rows: 1fr; grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: end;
     min-height: calc(100svh - var(--alto-cabecera));
   }
-  .marca-logo { grid-row: 1; grid-column: 2; }
-  .marca-titulo { grid-row: 1; grid-column: 1; align-self: end; font-size: min(clamp(3rem, min(15vw, 26svh), 9rem), var(--cabe) / 2.3); }
+  .marca-plano, .marca-logo { grid-column: 2; }
+  .marca-plano { align-self: center; }
+  .marca-logo { --L: calc(55vw * .625 * .72); align-self: center; }
+  .marca-titulo { grid-row: 1; grid-column: 1; font-size: clamp(3rem, min(12vw, 24svh), 8rem); }
 }
 
 /* ── 64rem: escritorio y tablets grandes ──────────────────────── */
@@ -881,14 +890,18 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
   .contacto .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; }
   .pie-columnas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .marca .logo { margin-right: auto; }
+  /* Dos columnas dentro de la columna de contenido: título | hueco; el hueco
+     nunca invade el título (a 2560 el render pisaba «ELEVA») */
   .marca-hero {
-    --L: min(calc((100svh - var(--alto-cabecera)) * .75), 42vw, var(--ancho) / 2);
-    grid-template-rows: 1fr; grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: end;
+    column-gap: clamp(2rem, 4vw, 4rem);
     padding-top: 3rem; padding-inline: max(var(--margen), calc((100% - var(--ancho)) / 2));
   }
-  .marca-plano img { left: auto; right: max(var(--margen), calc((100% - var(--ancho)) / 2)); top: 50%; translate: 18% -50%; width: min(78vw, 96rem); }
-  .marca-logo { grid-row: 1; grid-column: 2; }
-  .marca-titulo { grid-row: 1; grid-column: 1; align-self: end; font-size: min(clamp(5rem, min(15vw, 26svh), 16rem), var(--cabe) / 2.3); }
+  .marca-plano, .marca-logo { grid-column: 2; }
+  .marca-plano { align-self: center; }
+  /* ancho del hueco = 1,2/2 de la columna de contenido menos el hueco entre columnas */
+  .marca-logo { align-self: center; --L: calc((min(100vw - 2 * var(--margen), var(--ancho)) - clamp(2rem, 4vw, 4rem)) * .6 * .625 * .72); }
+  .marca-titulo { grid-row: 1; grid-column: 1; font-size: clamp(4.5rem, min(11vw, 24svh), 10rem); }
 }
 
 /* ── 80rem: el menú recupera su espaciado amplio ─────────────── */
