@@ -228,7 +228,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .logo img { width: var(--tam-logo); height: var(--tam-logo); }
 .logo-nombre {
   font: 600 clamp(1rem, 4.5vw, 1.25rem)/1 var(--fuente-titulos);
-  text-transform: uppercase; letter-spacing: .03em;
+  text-transform: uppercase; letter-spacing: .03em; white-space: nowrap;
 }
 @media (max-width: 25.49rem) {
   body:not(.marca) .logo-nombre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -806,10 +806,17 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
     --ox: calc(100% - var(--sangrado) - 3vw - var(--L) / 2);
     --oy: calc(50% - var(--L) * .26);
     height: calc(100svh - var(--alto-cabecera));
-    padding-top: 2rem;
+    padding-top: 1rem; padding-bottom: 1.25rem;
   }
-  .hero-titulo { font-size: clamp(2.75rem, min(12vw, 17svh), 9rem); }
-  .hero-contenido { max-width: 55%; margin-inline: 0; }
+  /* El escenario pegado tiene la altura de la pantalla: en apaisado bajo,
+     el titular se mide por la altura para que quepa entero con los botones */
+  .hero-titulo { font-size: clamp(2rem, min(12vw, 12svh), 9rem); margin-bottom: .5rem; }
+  .hero-lugar { margin-bottom: 1rem; }
+  .hero-contenido { max-width: 62%; margin-inline: 0; }
+  .hero-contenido .botones { flex-direction: row; flex-wrap: wrap; align-items: normal; }
+}
+@media (min-aspect-ratio: 1/1) and (max-width: 39.99rem) {
+  .hero-contenido { max-width: 72%; }
   .paso-texto { font-size: clamp(2rem, 11svh, 4rem); }
   .marca-hero {
     --L: min(calc((100svh - var(--alto-cabecera)) * .75), 42vw);
@@ -875,11 +882,13 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
   .marca-logo { grid-row: 1; grid-column: 2; }
   .marca-titulo { grid-row: 1; grid-column: 1; align-self: end; font-size: min(clamp(5rem, min(15vw, 26svh), 16rem), var(--cabe) / 2.3); }
 }
-/* Entre 1024 y 1279 px la cabecera lleva siete enlaces, Reservar e idioma:
-   el nombre del club junto al logo se oculta a la vista (queda en el
-   aria-label del enlace, como por debajo de 25,5rem) */
+/* Entre 1024 y 1279 px la cabecera lleva ocho enlaces, Reservar, idioma y el
+   nombre del club: se aprietan los huecos y el cuerpo del menú (medido en ES,
+   EN y NL con herramientas/cabecera.js: el nombre no toca el menú) */
 @media (min-width: 64rem) and (max-width: 79.99rem) {
-  body:not(.marca) .logo-nombre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .cabecera { gap: 1rem; }
+  .menu ul { gap: 0 .75rem; }
+  .menu a { font-size: .9375rem; }
 }
 
 /* ── 90rem: pantallas grandes ─────────────────────────────────── */
