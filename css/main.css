@@ -792,7 +792,12 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 
 /* ── 40rem ────────────────────────────────────────────────────── */
 @media (min-width: 40rem) {
+  /* las dos de precio, juntas y a la misma altura; «Otras opciones» (sin
+     precio, tres líneas) en una franja debajo, con su lista en columnas:
+     en la columna del medio se quedaba media tarjeta vacía */
   .tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tarjetas > .tarjeta:not(.tarjeta-precio) { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0 2rem; align-items: start; }
+  .tarjetas > .tarjeta:not(.tarjeta-precio) .lista { margin: 0; }
   .hero-contenido .botones { flex-direction: row; align-items: normal; }
   .horario { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .insignias { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -870,8 +875,9 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
   }
   .hero-titulo { font-size: clamp(4rem, min(12.5vw, 19svh), 15rem); }
   .club-cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; gap: clamp(2.5rem, 5vw, 5rem); }
-  .clases-cabeza { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: end; gap: clamp(2.5rem, 5vw, 5rem); }
-  .tarjetas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* título centrado frente a la imagen (abajo dejaba un hueco arriba a la
+     izquierda) y tarjetas a su altura: «Otras opciones» no se estira vacía */
+  .clases-cabeza { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: clamp(2.5rem, 5vw, 5rem); }
   .tramo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .seccion-pools {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
