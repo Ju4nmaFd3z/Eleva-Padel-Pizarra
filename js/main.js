@@ -76,12 +76,32 @@
     document.dispatchEvent(new CustomEvent('eleva:repintado', { detail: { lang: currentLang } }));
   }
 
+  /* Lo que se está leyendo: el primer bloque de texto bajo la cabecera
+     (por su índice en el DOM, igual en los tres idiomas: las zonas del club
+     se vuelven a pintar y sus elementos son nuevos). El anclaje del scroll
+     del navegador no basta: puede elegir un texto tapado por la cabecera
+     sticky y, si ocupa más líneas en otro idioma, lo de debajo se mueve. */
+  var LECTURA = 'main h2, main h3, main h4, main p, main li, main dt, main dd';
+  function lectura(i) {
+    var todos = $$(LECTURA), cab = $('header');
+    var bajo = cab ? cab.getBoundingClientRect().bottom : 0;
+    if (i == null) for (i = 0; i < todos.length; i++) {
+      var b = todos[i].getBoundingClientRect();
+      if (b.height > 0 && b.top >= bajo) break;
+    }
+    var e = todos[i];
+    return e ? { i: i, top: e.getBoundingClientRect().top } : null;
+  }
+
   /* Cambia TODO al idioma: lang, <title> y metas, textos y atributos de la
      interfaz, zonas del club, WhatsApp, avisos y mensajes del formulario.
      Mismo orden siempre; volver al idioma anterior deja el DOM igual. */
   function aplicarIdioma(lang) {
     if (I.idiomas.indexOf(lang) < 0) lang = ES;
     var cambia = lang !== currentLang;
+    var raiz = document.documentElement;
+    var antes = cambia && window.scrollY > 0 ? lectura() : null;
+    if (antes) raiz.style.overflowAnchor = 'none';
     currentLang = lang;
     document.documentElement.setAttribute('lang', lang);
 
@@ -114,6 +134,11 @@
     applyWaLinks();
     renderEventos();
     limpiarValidacion();
+    if (antes) {
+      var ahora = lectura(antes.i);
+      if (ahora && Math.abs(ahora.top - antes.top) >= 1) window.scrollTo({ top: window.scrollY + ahora.top - antes.top, behavior: 'instant' });
+      raiz.style.overflowAnchor = '';
+    }
     I.listo();
     document.dispatchEvent(new CustomEvent('eleva:idioma', { detail: { lang: lang } }));
   }
