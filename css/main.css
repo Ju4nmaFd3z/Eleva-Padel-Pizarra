@@ -346,7 +346,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .hero-pulso { transform-origin: var(--ox) var(--oy); }
 /* Tinte: tinta translúcida sobre la escena, solo visible por el hueco: el
    logo se lee con fuerza sobre el papel */
-.hero-tinte { background: var(--tinta); opacity: .18; }
+.hero-tinte { background: var(--tinta); opacity: .32; }
 .hero-velo {
   background: linear-gradient(to top, rgba(242,239,237,.96) 0%, rgba(242,239,237,.82) 36%, rgba(242,239,237,0) 70%);
   opacity: 0;
