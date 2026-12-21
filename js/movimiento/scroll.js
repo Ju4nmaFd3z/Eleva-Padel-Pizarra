@@ -129,7 +129,7 @@
      dentro, el escenario sticky. Progreso 0 → 1 mientras el escenario está
      pegado: (scrollY − inicio) / (alto del recorrido − alto del escenario).
      Se mide al preparar (y en cada resize: reenganchar), no en cada fotograma. */
-  var recorridoEl = null, rInicio = 0, rLargo = 1, ultimoR = -1;
+  var recorridoEl = null, rInicio = 0, rLargo = 1, ultimoR = -1, contenidoEl = null, ultimaO = -1;
   function medirRecorrido() {
     if (!recorridoEl || !heroEl) return;
     /* el escenario se pega a «top» (bajo la cabecera): empieza ahí, no en el borde del tramo */
@@ -198,8 +198,13 @@
       var r = M.limitar((y - rInicio) / rLargo, 0, 1);
       if (Math.abs(r - ultimoR) > 1e-4) {
         ultimoR = r;
-        recorridoEl.style.setProperty('--p-recorrido', r.toFixed(4));
         M.emitir('recorrido', r);
+        /* El titular se funde al abrirse el logo (0,06 → 0,14). Se escribe
+           la opacidad en el propio bloque y solo si cambia: una variable en
+           .recorrido recalculaba el estilo de todo el tramo en cada fotograma
+           (revisión H2: UpdateLayoutTree ×2,5 frente al hero actual). */
+        var o = M.limitar((0.14 - r) / 0.08, 0, 1);
+        if (contenidoEl && Math.abs(o - ultimaO) > 1e-3) { ultimaO = o; contenidoEl.style.opacity = o >= 1 ? '' : o.toFixed(3); }
       }
     }
   }
@@ -220,7 +225,8 @@
     telon = document.querySelector('.hero-mascara');
     heroEl = document.querySelector('.hero, .marca-hero');
     recorridoEl = document.querySelector('.recorrido');
-    ultimoR = -1;
+    contenidoEl = recorridoEl && recorridoEl.querySelector('.hero-contenido');
+    ultimoR = -1; ultimaO = -1;
     medirRecorrido();
     /* Espera un fotograma: las animaciones CSS del HTML nuevo ya existen */
     requestAnimationFrame(function () { recolectar(); escucharScroll(true); pedir(); });
@@ -237,7 +243,7 @@
       if (fondo) fondo.style.translate = '';
       if (telon) telon.style.scale = '';
       if (heroEl) { heroEl.style.removeProperty('--p-hero'); heroEl.classList.remove('hero-con-velo'); }
-      if (recorridoEl) recorridoEl.style.removeProperty('--p-recorrido');
+      if (contenidoEl) contenidoEl.style.opacity = '';
     }
   });
 })();
