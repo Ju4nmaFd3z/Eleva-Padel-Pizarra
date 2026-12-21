@@ -35,7 +35,7 @@ los para al terminar. Sale con código 0 si todo está bien, 1 si hay fallos y
 | Opción | Qué hace |
 |---|---|
 | `--rapido` | solo los casos marcados como rápidos |
-| `--modulo a,b` | solo esos módulos (`responsive`, `interaccion`, `servidor`, `accesibilidad`, `hero`, `idiomas`) |
+| `--modulo a,b` | solo esos módulos (`responsive`, `interaccion`, `servidor`, `accesibilidad`, `hero`, `idiomas`, `nitidez`) |
 | `--pagina a,b` | solo esas páginas (`marca`, `pizarra`, `privacidad`, `404`, `mantenimiento`) |
 | `--caso texto` | casos cuyo id contiene el texto; `--caso "/regex/"` para una expresión |
 | `--lista` | muestra los casos que se ejecutarían y sale |
@@ -128,6 +128,18 @@ que falla.
   salen de una semilla por repetición (aparece en el fallo). Una repetición
   por caso; la QA final, 50:
   `QA_HERO_REP=50 node tools/qa/bateria.js --modulo hero` (más de una hora; la batería entera así, unos 5700 s).
+- **nitidez**: el logo nítido mientras crece con el scroll, en el hero de `/`
+  y en el telón del hero de /pizarra, a 1280 con densidad 1 y 2 y a 390 con
+  densidad 3. Una captura normal no sirve: pide un fotograma nuevo y el
+  compositor vuelve a rasterizar, así que una capa estirada sale nítida. Graba
+  los fotogramas reales del compositor (CDP `Page.startScreencast`) mientras
+  la rueda baja por el hero y, en los progresos 0,1 a 0,5, compara la zona del
+  vértice interior del logo con la misma zona capturada en reposo con el mismo
+  scroll (`lib/nitidez.js`): ancho medio de los bordes, fila a fila. Falla por
+  encima de 1,35 veces el ancho nítido (umbral medido: el logo pixelado de
+  diciembre de 2026 daba 1,4-2,1 desde el progreso 0,3; nítido, 0,99-1,14).
+  `QA_NITIDEZ_VERBOSO=1` imprime la razón de cada fotograma clave y
+  `QA_NITIDEZ_DIR=<carpeta>` guarda fotogramas y referencias.
 
 La espera es siempre por condición (fuentes, imágenes de la pantalla y
 animaciones con fin terminadas), nunca por tiempo fijo, y sin reintentos: si

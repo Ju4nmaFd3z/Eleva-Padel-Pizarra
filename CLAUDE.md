@@ -206,7 +206,8 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
   El logo que crece con el scroll (`.marca-logo` de `/`, `scale` desde `scroll.js` con
   `--prof-escala-marca`) no va en capa compuesta fija (ni `will-change` ni animación CSS en
   pausa): el compositor la rasteriza a la escala de partida y la estira, pixelada (diciembre de
-  2026); sin capa se vuelve a pintar nítido en cada fotograma. Una captura normal no lo ve.
+  2026); sin capa se vuelve a pintar nítido en cada fotograma. Una captura normal no lo ve:
+  prueba, módulo `nitidez` de `tools/qa` (fotogramas reales del compositor).
 - **Superficies y cortes** (propuesta M1 «Sin destello», 24/11/2026): `generar.js` alterna
   tinta y negro entre las secciones visibles (la primera tras el hero, tinta) y el pie sigue
   la alternancia (tinta si la última sección visible es negra). Solo las secciones de tinta
@@ -269,7 +270,7 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
   único `node tools/qa/bateria.js` (arranca su servidor local normal y otro con mantenimiento;
   `--rapido`, `--modulo`, `--pagina`, `--caso`, `--lista`, `--puerto`, `--paralelo`). La CSP
   esperada está fijada en `tools/qa/modulos/servidor.js`: cambiarla obliga a tocarla también ahí. Módulos en
-  `tools/qa/modulos/` (responsive, interaccion, servidor —incluye que lo servido apunte solo a `SITIO`—, accesibilidad, hero, idiomas), registrados en la
+  `tools/qa/modulos/` (responsive, interaccion, servidor —incluye que lo servido apunte solo a `SITIO`—, accesibilidad, hero, idiomas, nitidez —el logo nítido en movimiento—), registrados en la
   lista `MODULOS` de `bateria.js`; cómo añadir uno en `tools/qa/README.md`.
 - Hooks (`tools/hooks/`): `pre-commit` y `commit-msg` (convención). El `pre-commit` comprueba
   solo lo preparado (el índice), no la copia de trabajo: lo exporta a un temporal
