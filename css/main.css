@@ -817,19 +817,27 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 /* ── 64rem: escritorio y tablets grandes ──────────────────────── */
 @media (min-width: 64rem) {
   .politica .lista li:has(.norma-rotulo) { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); }
-  .cabecera { display: flex; align-items: center; gap: 1.25rem; min-height: var(--alto-cabecera); }
+  /* Cabecera alineada con la columna de contenido (no con los bordes de la
+     ventana) y nombre del club siempre en una línea: entre 64 y 80rem el menú
+     aprieta hueco y espaciado para que quede aire (≥ 18 px medidos con
+     herramientas/cabecera.js en ES, EN y NL) */
+  .cabecera {
+    display: flex; align-items: center; gap: 1rem; min-height: var(--alto-cabecera);
+    padding-inline: max(var(--margen), calc((100% - var(--ancho)) / 2));
+  }
   .cabecera-barra { display: contents; }
-  .logo { order: 1; margin-right: 0; }
+  .logo { order: 1; margin-right: 0; flex-shrink: 0; }
+  .logo-nombre { white-space: nowrap; }
   .menu {
     order: 2; flex: 1;
     display: flex; align-items: center; justify-content: flex-end;
     position: static; padding: 0; overflow: visible; background: none;
   }
-  .menu ul { flex-direction: row; gap: 0 1.125rem; margin: 0; }
+  .menu ul { flex-direction: row; gap: 0 .5rem; margin: 0; }
   .menu li { border: 0; }
   .menu a {
     min-height: 44px; white-space: nowrap;
-    font: 500 .8125rem/1.2 var(--fuente-texto); letter-spacing: .12em; text-transform: uppercase;
+    font: 500 .75rem/1.2 var(--fuente-texto); letter-spacing: .04em; text-transform: uppercase;
   }
   .boton-reservar { order: 3; padding-inline: 1rem; }
   .idioma-selector { order: 4; }
@@ -872,6 +880,13 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
   .marca-plano img { left: auto; right: max(var(--margen), calc((100% - var(--ancho)) / 2)); top: 50%; translate: 18% -50%; width: min(78vw, 96rem); }
   .marca-logo { grid-row: 1; grid-column: 2; }
   .marca-titulo { grid-row: 1; grid-column: 1; align-self: end; font-size: min(clamp(5rem, min(15vw, 26svh), 16rem), var(--cabe) / 2.3); }
+}
+
+/* ── 80rem: el menú recupera su espaciado amplio ─────────────── */
+@media (min-width: 80rem) {
+  .cabecera { gap: 1.25rem; }
+  .menu ul { gap: 0 1.125rem; }
+  .menu a { font-size: .8125rem; letter-spacing: .12em; }
 }
 
 /* ── 90rem: pantallas grandes ─────────────────────────────────── */
