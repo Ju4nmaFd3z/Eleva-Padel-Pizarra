@@ -400,10 +400,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
     linear-gradient(var(--trazo), var(--trazo));
   background-repeat: no-repeat;
   background-size: 100% 1px, 1px 100%, 1px 100%;
+  /* las dos líneas, un poco por fuera de la columna (la mitad del margen,
+     hasta 1rem): el texto que llena la línea no toca el filete (a 320 px lo tocaba) */
+  --fuga: min(var(--margen) / 2, 1rem);
   background-position:
     0 0,
-    calc(max(var(--margen), (100% - var(--ancho)) / 2) - 1px) 0,
-    calc(100% - max(var(--margen), (100% - var(--ancho)) / 2)) 0;
+    calc(max(var(--margen), (100% - var(--ancho)) / 2) - var(--fuga) - 1px) 0,
+    calc(100% - max(var(--margen), (100% - var(--ancho)) / 2) + var(--fuga)) 0;
   counter-increment: seccion;
   color: var(--texto);
 }
@@ -626,12 +629,15 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 .persona h3 { margin-top: .75rem; margin-bottom: .25rem; }
 .persona-rol { color: var(--suave); margin-bottom: .25rem; }
 .persona-foto { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border: 1px solid var(--trazo-fuerte); }
+/* Sin foto: el hueco 4:5 no queda con una letra sola; lleva el render de la
+   pista desde el fondo (mismo material que el resto de huecos) y la inicial
+   como rótulo en una esquina, sobre papel */
 .persona-inicial {
-  display: flex; align-items: center; justify-content: center;
-  background: var(--crema);
-  color: var(--beige-texto); font: 600 4rem/1 var(--fuente-titulos);
+  position: relative;
+  display: flex; align-items: flex-end; justify-content: flex-start; padding: .625rem;
+  background: var(--crema) image-set(url('../assets/img/vista-fondo-800.webp') type('image/webp'), url('../assets/img/vista-fondo-800.jpg') type('image/jpeg')) 50% 50% / cover no-repeat;
+  color: var(--negro); font: 600 1.75rem/1 var(--fuente-titulos);
 }
-.seccion[data-superficie="tinta"] .persona-inicial { background: var(--papel); }
 
 /* ── Colaborar con el club ─────────────────────────────────────── */
 .seccion-colaborar h2 { font-size: clamp(2.25rem, 11vw, 5.5rem); }
@@ -640,8 +646,8 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 .colaborar-intro { font-size: clamp(1.125rem, 2.2vw, 1.375rem); }
 .colaborar h3 { margin-top: 2rem; margin-bottom: .75rem; }
 .colaborar-opciones { margin-bottom: 2rem; border-top: 2px solid var(--titulo); counter-reset: opcion; }
-.colaborar-opciones li { display: flex; gap: 1rem; padding-block: 1rem; border-bottom: 1px solid var(--trazo-fuerte); color: var(--titulo); font-weight: 500; counter-increment: opcion; }
-.colaborar-opciones li::before { content: counter(opcion, decimal-leading-zero); color: var(--suave); font: 600 1.125rem/1.4 var(--fuente-titulos); letter-spacing: .06em; }
+.colaborar-opciones li { display: flex; align-items: baseline; gap: 1rem; padding-block: 1rem; border-bottom: 1px solid var(--trazo-fuerte); color: var(--titulo); font-weight: 500; counter-increment: opcion; }
+.colaborar-opciones li::before { content: counter(opcion, decimal-leading-zero); flex: 0 0 1.5rem; color: var(--suave); font: 600 1.125rem/1.4 var(--fuente-titulos); letter-spacing: .06em; font-variant-numeric: tabular-nums; }
 .colaborar .colaborar-disponible { padding: 1rem 1.25rem; border-left: 3px solid var(--negro); background: var(--crema); }
 .seccion[data-superficie="tinta"] .colaborar .colaborar-disponible { background: var(--papel); }
 .colaborar .colaborar-pregunta {
@@ -710,7 +716,10 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 .recorrido-vista ~ .recorrido-vista { display: none; }
 .recorrido-cotas {
   position: absolute; left: var(--borde); bottom: 1.25rem; z-index: 2;
-  width: min(24rem, 62vw); height: auto; pointer-events: none;
+  /* sobre una ficha de papel: las cotas no se mezclan con las líneas del render;
+     a 17rem el texto mide unos 12 px */
+  width: clamp(17rem, 30vw, 24rem); height: auto; pointer-events: none;
+  padding: .5rem .625rem; background: var(--papel); border: 1px solid var(--trazo-fuerte); box-sizing: border-box;
 }
 
 /* ── Web de la marca ──────────────────────────────────────────── */
