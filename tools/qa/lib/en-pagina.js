@@ -317,6 +317,24 @@ function revisarCabecera(opc) {
   const piezas = [];
   const anade = (sel, nombre) => document.querySelectorAll(sel).forEach(e => { if (vis(e)) piezas.push({ nombre: nombre || sel, r: e.getBoundingClientRect() }); });
   anade('.cabecera .logo', 'logo');
+  /* El nombre del club puede partirse y salirse de la caja del enlace del
+     logo (texto que desborda): cuenta lo que ocupa su texto, no su caja */
+  const nombre = document.querySelector('.cabecera .logo-nombre');
+  if (nombre && piezas.length && vis(nombre)) {
+    const g = document.createRange(); g.selectNodeContents(nombre);
+    const rs = [...g.getClientRects()].filter(r => r.width > 0);
+    if (rs.length) {
+      const l = piezas[piezas.length - 1];
+      const u = { left: Math.min(l.r.left, ...rs.map(r => r.left)), right: Math.max(l.r.right, ...rs.map(r => r.right)), top: Math.min(l.r.top, ...rs.map(r => r.top)), bottom: Math.max(l.r.bottom, ...rs.map(r => r.bottom)) };
+      l.r = u;
+      const lineas = new Set(rs.map(r => Math.round(r.top))).size;
+      /* En móvil el nombre va a propósito en dos líneas junto al logo; con el
+         menú en línea (escritorio) tiene que caber en una: si se parte, es que
+         el menú lo está apretando */
+      const max = menuEnLinea ? 1 : 2;
+      if (lineas > max) salida.push({ tipo: 'cabecera-nombre-partido', clave: 'logo-nombre', detalle: lineas + ' líneas a ' + W + ' px (máximo ' + max + ')' });
+    }
+  }
   if (menuEnLinea) document.querySelectorAll('.cabecera .menu a').forEach(e => { if (vis(e)) piezas.push({ nombre: 'menú «' + e.textContent.trim() + '»', r: e.getBoundingClientRect() }); });
   anade('.cabecera .boton-reservar', 'Reservar');
   anade('.cabecera .idioma-boton', 'idioma');

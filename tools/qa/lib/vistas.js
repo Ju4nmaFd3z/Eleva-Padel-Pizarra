@@ -24,6 +24,8 @@ const VISTAS = [
   { nombre: '1024x1366', ancho: 1024, alto: 1366, movil: true, dpr: 2 },
   { nombre: '1366x1024', ancho: 1366, alto: 1024, movil: true, dpr: 2 },
   { nombre: '1024x768', ancho: 1024, alto: 768, movil: false, dpr: 1 },
+  { nombre: '1100x800', ancho: 1100, alto: 800, movil: false, dpr: 1 },
+  { nombre: '1180x800', ancho: 1180, alto: 800, movil: false, dpr: 1 },
   { nombre: '1280x800', ancho: 1280, alto: 800, movil: false, dpr: 1 },
   { nombre: '1440x900', ancho: 1440, alto: 900, movil: false, dpr: 1 },
   { nombre: '1920x1080', ancho: 1920, alto: 1080, movil: false, dpr: 1 },

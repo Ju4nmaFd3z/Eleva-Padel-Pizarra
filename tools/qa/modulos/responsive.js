@@ -21,7 +21,9 @@ const { revisarVista, revisarCabecera, revisarRetirados } = require('../lib/en-p
 const objetivos = (v, modo) => Object.assign(v.movil ? { minObjetivo: 44, espaciado: false } : { minObjetivo: 24, espaciado: true }, { anchoVista: v.ancho, sinJs: modo === 'sinjs' });
 
 /* Tamaños con cobertura extra (idiomas y modos) */
-const EXTRA_IDIOMAS = ['320x640', '390x844', '1440x900'];
+/* 1024-1180: tramo justo de la cabecera de escritorio (menú en línea con
+   «Colaborar» y el nombre del club): se prueba en los tres idiomas */
+const EXTRA_IDIOMAS = ['320x640', '390x844', '1024x768', '1100x800', '1180x800', '1440x900'];
 const EXTRA_MODOS = ['390x844', '1440x900'];
 const SINJS_ESTRECHAS = ['320x640', '414x896', 'zoom200'];
 const RAPIDAS = ['320x640', '390x844', '844x390-apaisado', '1440x900', 'zoom200'];
