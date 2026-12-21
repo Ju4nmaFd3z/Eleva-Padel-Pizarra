@@ -186,6 +186,13 @@ try {
   const { SITIO } = require('./sitio.js');
   const escapar = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const reSitio = new RegExp(escapar(SITIO.replace(/^https?:\/\//, '')) + '|[a-z0-9-]+\\.vercel\\.app', 'gi');
+  /* Dominios de la marca que no son SITIO (el anterior tras cambiar de dominio, o el .es
+     escrito a mano): cualquier nombre de dominio que contenga «eleva» y «padel» (con o sin
+     guion), más los que liste ANTERIORES en tools/sitio.js (opcional). Los *.vercel.app ya
+     los marca reSitio. */
+  const hostSitio = SITIO.replace(/^https?:\/\//, '').replace(/[/:].*$/, '').toLowerCase();
+  const anteriores = (require('./sitio.js').ANTERIORES || []).map(d => escapar(d.replace(/^https?:\/\//, '').replace(/[/:].*$/, '')));
+  const reOtros = new RegExp('\\b(?:[a-z0-9-]+\\.)*eleva-?padel[a-z0-9-]*(?:\\.[a-z0-9-]+)*\\.[a-z]{2,}\\b' + anteriores.map(d => '|\\b' + d + '\\b').join(''), 'gi');
   const GENERADOS = ['sitemap.xml', 'robots.txt', 'tools/sitio.js'];
   const { execFileSync } = require('child_process');
   let versionados = [];
@@ -203,6 +210,9 @@ try {
     s.split('\n').forEach((l, i) => {
       const m = l.match(reSitio);
       if (m) errores.push(`${r}:${i + 1}: URL del sitio escrita a mano («${m[0]}»): sale de SITIO en tools/sitio.js (data-sitio="/ruta" en <link>/<meta>, o tools/generar.js)`);
+      for (const d of l.match(reOtros) || []) {
+        if (d.toLowerCase() !== hostSitio && !/\.vercel\.app$/i.test(d)) errores.push(`${r}:${i + 1}: dominio que no es el de SITIO («${d}»): ¿resto de un dominio anterior? La URL del sitio sale solo de SITIO en tools/sitio.js`);
+      }
     });
   }
 }

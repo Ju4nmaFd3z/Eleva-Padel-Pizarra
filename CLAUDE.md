@@ -26,7 +26,9 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
   con `node tools/generar.js`, las canónicas, hreflang, og:url y og:image (`<link>`/`<meta>` con
   `data-sitio="/ruta"`), el JSON-LD de `/` y de cada club, `sitemap.xml` (`/` y cada club, sin
   `lastmod`) y su línea en `robots.txt`. `validar.js` falla si la URL del sitio o la de
-  `*.vercel.app` aparece escrita a mano en otro archivo versionado (salvo los `.md`).
+  `*.vercel.app` aparece escrita a mano en otro archivo versionado (salvo los `.md`), y también
+  si aparece cualquier otro dominio de la marca (con «eleva» y «padel») o uno de `ANTERIORES`
+  (lista opcional de `tools/sitio.js`).
 - **El dominio tiene que servir HTTPS antes de llevar esto a `main` y antes de quitar el
   mantenimiento**: si no, las canónicas y el sitemap apuntan a un dominio muerto. A 24/11/2026
   `elevapadel.com` no resolvía en DNS. Plan (compra o propiedad, alta en Vercel, `www` con 301 al
@@ -257,7 +259,7 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
 - `tools/validar.js`: pendientes, fechas de verificación (aviso desde el día 90; `--dias N`, desde el día N) (y que todo bloque que caduca
   publicado lleve `verificado` y `fuente`), eventos, i18n (regla 11: huellas, pendientes,
   textos sin clave, claves sin uso, nombres propios), cache-buster, scripts inline, todo lo
-  generado al día (también `sitemap.xml` y `robots.txt`) y la URL del sitio solo desde `SITIO`. `tools/i18n.js`: huella, neutros, `estado` y `exportar`.
+  generado al día (también `sitemap.xml` y `robots.txt`) y la URL del sitio solo desde `SITIO` (ni escrita a mano ni otro dominio de la marca). `tools/i18n.js`: huella, neutros, `estado` y `exportar`.
 - `tools/qa/`: batería permanente (Playwright 1.63.0 + axe-core 4.13.0, versiones exactas, con
   su propio `package.json`; `npm ci` dentro de `tools/qa`, nunca en la raíz). Punto de entrada
   único `node tools/qa/bateria.js` (arranca su servidor local normal y otro con mantenimiento;
