@@ -47,6 +47,14 @@
   --fuente-titulos: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --fuente-texto:   'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
+  /* Escala de espaciado (DISENO.md): la usan todos los apartados */
+  --esp-1: .5rem; --esp-2: .75rem; --esp-3: 1rem; --esp-4: 1.5rem; --esp-5: 2rem; --esp-6: 2.5rem;
+  --esp-bloque: clamp(3rem, 8vw, 5rem);     /* entre partes de un apartado */
+  --esp-seccion: clamp(4rem, 11vw, 8rem);   /* arriba y abajo de cada apartado */
+  /* Rótulos pequeños: un solo tratamiento */
+  --rotulo-fuente: 500 .875rem/1.3 var(--fuente-texto);
+  --rotulo-espacio: .12em;
+
   --margen: clamp(1rem, 4vw, 3rem);
   --ancho:  72rem;
   --alto-cabecera: 4.5rem;
@@ -206,8 +214,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .dato dt, .pie-titulo {
   margin-bottom: .375rem;
   color: var(--rotulo);
-  font: 500 .875rem/1.3 var(--fuente-texto);
-  letter-spacing: .12em; text-transform: uppercase;
+  font: var(--rotulo-fuente);
+  letter-spacing: var(--rotulo-espacio); text-transform: uppercase;
 }
 
 /* ── Cabecera (oscura: el logo oficial va siempre sobre negro) ───── */
@@ -439,13 +447,15 @@ main { counter-reset: seccion; }
   --fondo: var(--crema);
   --fondo-fin: var(--crema-calida);
   position: relative; isolation: isolate; overflow: clip;
-  padding-block: clamp(4rem, 11vw, 8rem);
+  padding-block: var(--esp-seccion);
   padding-inline: max(var(--margen), calc((100% - var(--ancho)) / 2), env(safe-area-inset-left));
   background: linear-gradient(to bottom, var(--fondo) 55%, var(--fondo-fin));
   counter-increment: seccion;
 }
 .seccion[data-superficie="claro"] { --fondo: var(--claro); --fondo-fin: var(--claro-calido); }
-.seccion.seccion-pools { --fondo: var(--tinta); --fondo-fin: var(--negro); }
+/* 03, propuesta A: negro con halo beige al 16 % tras las insignias
+   (el fondo, en «Transiciones entre claro y oscuro») */
+.seccion.seccion-pools { --fondo: var(--negro); --fondo-fin: var(--negro); }
 .seccion > h2, .pools-intro > h2 { display: flex; flex-direction: column; gap: 1.25rem; margin-bottom: 1.75rem; }
 .seccion > h2::before, .pools-intro > h2::before {
   content: counter(seccion, decimal-leading-zero) / "";
@@ -460,7 +470,6 @@ main { counter-reset: seccion; }
 /* ── Huecos de imagen: proporción fija; hoy, render de la propia pista ── */
 .hueco { position: relative; margin: 0; overflow: hidden; background: var(--tinta); }
 .hueco img { width: 100%; height: 100%; object-fit: cover; }
-.hueco-4x3 { aspect-ratio: 4 / 3; }
 .hueco-16x10 { aspect-ratio: 16 / 10; }
 /* filete LED en el borde inferior: el mismo canto que las tarjetas */
 .hueco::after {
@@ -468,63 +477,55 @@ main { counter-reset: seccion; }
   background: linear-gradient(to right, var(--beige), var(--crema) 50%, var(--beige));
 }
 
-/* ── El club: ficha en filas e imagen ──────────────────────────── */
-.club-cuerpo { display: grid; gap: 2.5rem; }
-.club-ficha .datos { gap: 0; }
-.club-ficha .dato { padding-block: 1.25rem; border-top: 1px solid var(--linea); }
-.club-ficha .dato:last-child { border-bottom: 1px solid var(--linea); }
+/* ── 01 El club: ficha técnica en filas, imagen y tabla de tarifas ──
+   (composición de la propuesta C sobre el sistema común) */
+.club-cuerpo { display: grid; gap: var(--esp-6); }
+.club-ficha .datos { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 2px solid var(--titulo); }
+.club-ficha .dato { padding-block: 1.25rem; border-bottom: 1px solid var(--linea); }
 .club-ficha .dato dd { font-size: 1.125rem; }
-.club-ficha .dato dd li { font: 600 clamp(1.5rem, 5vw, 2rem)/1.15 var(--fuente-titulos); text-transform: uppercase; }
+.club-ficha .dato dd li { font: 600 1.5rem/1.25 var(--fuente-titulos); letter-spacing: .02em; text-transform: uppercase; }
 
-/* ── Tarifas de pista: tabla de precios en «cristal claro» ───────── */
-.tarifas { margin-top: clamp(3rem, 8vw, 5rem); }
-.tarifas h3 { margin-bottom: .5rem; font-size: clamp(2.25rem, 8vw, 3.5rem); }
-.tramos { display: grid; gap: 1rem; margin-top: 1.5rem; }
-.tramo, .tarjeta {
-  position: relative; overflow: hidden; isolation: isolate;
-  padding: 1.75rem 1.5rem 1.5rem;
-  background: linear-gradient(165deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .12) 55%, rgba(255, 255, 255, 0));
-  border: 1px solid var(--linea);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 18px 40px -28px rgba(24, 20, 17, .35);
-}
-/* Canto LED (encendido): anillo con su brillo cálido */
-.tramo::before, .tarjeta::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; pointer-events: none;
-  background: linear-gradient(to right, var(--beige), var(--anillo) 50%, var(--beige));
-  box-shadow: 0 0 16px 1px var(--led-brillo);
-  transform-origin: left center;
-}
-.tramo h4 {
-  margin: 0 0 1.25rem; color: var(--titulo);
-  font: 500 1.125rem/1.35 var(--fuente-texto);
-}
-.tarifa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-.tarifa > div { padding-top: .75rem; border-top: 1px solid var(--linea); }
-.tarifa dt { color: var(--rotulo); font: 500 .875rem/1.3 var(--fuente-texto); letter-spacing: .12em; text-transform: uppercase; }
-.tarifa dd { margin-top: .25rem; color: var(--titulo); font: 600 clamp(3rem, 13vw, 4.5rem)/1 var(--fuente-titulos); white-space: nowrap; }
+.tarifas { margin-top: var(--esp-bloque); }
+.tarifas h3 { margin-bottom: var(--esp-1); font-size: clamp(2rem, 7vw, 3.25rem); }
+.tramos { display: grid; margin-top: var(--esp-4); border-top: 2px solid var(--titulo); }
+.tramo { display: grid; gap: var(--esp-3); padding-block: var(--esp-4); border-bottom: 1px solid var(--linea); }
+.tramo h4 { margin: 0; color: var(--titulo); font: 500 1.125rem/1.35 var(--fuente-texto); }
+.tarifa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-3); }
+.tarifa > div { padding-left: var(--esp-3); border-left: 1px solid var(--linea); }
+.tarifa dt { color: var(--rotulo); font: var(--rotulo-fuente); letter-spacing: var(--rotulo-espacio); text-transform: uppercase; }
+.tarifa dd { margin-top: .25rem; color: var(--titulo); font: 600 clamp(2.5rem, 11vw, 3.75rem)/1 var(--fuente-titulos); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .lista { list-style: disc; padding-left: 1.25rem; }
 .lista li { margin-bottom: .375rem; }
 .lista li::marker { color: var(--rotulo); }
 
-/* ── Clases: imagen a lo ancho y tarjetas con el precio grande ───── */
-.clases-imagen { margin-block: 2rem; }
-.tarjetas { display: grid; gap: 1rem; margin-block: 2rem; }
-.tarjeta { padding: 2rem 1.5rem 1.75rem; }
-.tarjeta-titulo { font-size: 1.625rem; letter-spacing: .02em; }
+/* ── 02 Clases: imagen a lo ancho y columnas con filete y cifra grande ──
+   (composición de la propuesta A; sin caja: el filete superior es el que
+   recibe la luz, css/movimiento.css) */
+.clases-imagen { margin-bottom: var(--esp-6); }
+@media (min-width: 40rem) { .clases-imagen { aspect-ratio: 1600 / 740; } }
+.tarjetas { display: grid; margin-block: var(--esp-5); }
+.tarjeta { position: relative; overflow: hidden; padding: var(--esp-5) 0 var(--esp-4); border-bottom: 1px solid var(--linea); }
+.tarjeta::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; pointer-events: none;
+  background: linear-gradient(to right, var(--beige), var(--anillo) 50%, var(--beige));
+  box-shadow: 0 0 16px 1px var(--led-brillo);
+  transform-origin: left center;
+}
+.tarjeta-titulo { font-size: clamp(1.5rem, 4vw, 1.875rem); letter-spacing: .02em; }
 .precio {
   display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .375rem;
-  max-width: none; margin: .5rem 0 1.25rem; color: var(--titulo);
+  max-width: none; margin: var(--esp-1) 0 1.25rem; color: var(--titulo);
   font: 600 clamp(2rem, 8vw, 3rem)/1 var(--fuente-titulos);
 }
 .precio-cifra {
   display: inline-block; white-space: nowrap;
-  font-size: clamp(5.5rem, 26vw, 8.5rem); line-height: .8; letter-spacing: -.02em;
+  font-size: clamp(6rem, 28vw, 10rem); line-height: .8; letter-spacing: -.02em;
   transform-origin: 0 100%;
 }
 .precio .precio-unidad {
-  flex-basis: 100%; margin-top: .5rem;
-  font: 500 .875rem/1.3 var(--fuente-texto); letter-spacing: .14em; text-transform: uppercase; color: var(--rotulo);
+  flex-basis: 100%; margin-top: var(--esp-2);
+  color: var(--rotulo); font: var(--rotulo-fuente); letter-spacing: var(--rotulo-espacio); text-transform: uppercase;
 }
 .cin { display: inline-block; }
 .cin > span { display: inline-block; }
@@ -575,7 +576,7 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem;
   padding: 12%;
   transform: rotateY(180deg);
-  background: var(--negro);
+  background: var(--tinta);
 }
 .insignia-pieza::after {
   content: ""; position: absolute; inset: -6px; border-radius: 50%; pointer-events: none;
@@ -602,13 +603,39 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 /* ── Otros servicios: una banda de frase grande ─────────────────── */
 #servicios p { font: 500 clamp(1.375rem, 3.4vw, 2.25rem)/1.3 var(--fuente-texto); color: var(--titulo); max-width: 32ch; }
 
+/* ── Transiciones entre claro y oscuro ──────────────────────────
+   Ningún corte seco: lo oscuro (Pools y el pie) entra y sale con un
+   fundido cálido (claro → anillo → tinta → negro) de --fundido de alto,
+   en el propio bloque oscuro; el texto empieza siempre por debajo. El
+   recorrido del hero sale a la crema con .recorrido-salida. */
+.seccion-pools {
+  --fundido: clamp(5rem, 12vw, 9rem);
+  --entra: var(--claro-calido);
+  --sale: var(--claro);
+}
+.seccion:not([data-superficie]) + .seccion-pools { --entra: var(--crema-calida); }
+.seccion-pools:has(+ .seccion:not([data-superficie])) { --sale: var(--crema); }
+.seccion.seccion-pools {
+  padding-block: calc(var(--fundido) + var(--esp-5));
+  background:
+    linear-gradient(to bottom,
+      var(--entra) 0, color-mix(in srgb, var(--entra) 55%, var(--anillo)) calc(var(--fundido) * .25),
+      color-mix(in srgb, var(--anillo) 45%, var(--tinta)) calc(var(--fundido) * .55),
+      var(--tinta) calc(var(--fundido) * .8), rgba(0, 0, 0, 0) var(--fundido),
+      rgba(0, 0, 0, 0) calc(100% - var(--fundido)), var(--tinta) calc(100% - var(--fundido) * .8),
+      color-mix(in srgb, var(--anillo) 45%, var(--tinta)) calc(100% - var(--fundido) * .55),
+      color-mix(in srgb, var(--sale) 55%, var(--anillo)) calc(100% - var(--fundido) * .25), var(--sale) 100%),
+    radial-gradient(ellipse 70% 45% at 75% 45%, rgba(148, 126, 107, .16), rgba(148, 126, 107, 0) 70%),
+    var(--negro);
+}
 /* ── Cancelaciones: «cristal de pista» trasladado al claro ────────
    Cada bloque es un panel de cristal (blanco translúcido sobre crema) con
    su canto LED cálido arriba; las normas en filas con filete y su rótulo
    destacado. Estado final, completo sin JS: canto encendido, sin reflejo. */
 .politica h3 {
   margin: 0;
-  font-size: clamp(2.75rem, 11vw, 7rem); line-height: .9; letter-spacing: -.005em;
+  margin-bottom: var(--esp-1);
+  font-size: clamp(2rem, 6vw, 3.5rem); line-height: .95; letter-spacing: -.005em;
 }
 .politica { display: grid; gap: clamp(1.25rem, 3vw, 2rem); margin-top: 2rem; }
 .politica .bloque {
@@ -703,12 +730,19 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 .nota { margin-top: 1rem; font-size: .9375rem; }
 
 /* ── Pie (oscuro) ─────────────────────────────────────────────── */
+/* el pie entra desde la sección anterior con el mismo fundido que Pools */
 .pie {
-  background: var(--negro);
-  border-top: 1px solid var(--linea);
-  padding: 3rem max(var(--margen), env(safe-area-inset-right)) calc(2rem + env(safe-area-inset-bottom)) max(var(--margen), env(safe-area-inset-left));
+  --fundido: clamp(4rem, 9vw, 7rem);
+  --entra: var(--claro-calido);
+  padding: calc(var(--fundido) + var(--esp-4)) max(var(--margen), env(safe-area-inset-right)) calc(2rem + env(safe-area-inset-bottom)) max(var(--margen), env(safe-area-inset-left));
+  background:
+    linear-gradient(to bottom,
+      var(--entra) 0, color-mix(in srgb, var(--entra) 55%, var(--anillo)) calc(var(--fundido) * .3),
+      color-mix(in srgb, var(--anillo) 45%, var(--tinta)) calc(var(--fundido) * .65),
+      var(--tinta) var(--fundido)),
+    var(--tinta);
 }
-.pie[data-superficie="tinta"] { background: var(--tinta); }
+main:has(> #contacto:not([data-superficie])) ~ .pie { --entra: var(--crema-calida); }
 .pie-columnas, .pie-legal { max-width: var(--ancho); margin-inline: auto; }
 .pie-columnas { display: grid; gap: 2rem; margin-bottom: 2.5rem; }
 .pie-logo { width: var(--tam-logo-pie); height: var(--tam-logo-pie); margin-bottom: .75rem; }
@@ -786,14 +820,8 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 /* ── 40rem ────────────────────────────────────────────────────── */
 @media (min-width: 40rem) {
   .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .club-ficha .datos { grid-template-columns: minmax(0, 1fr); }
-  .club-ficha .dato { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); column-gap: 1.5rem; align-items: baseline; }
-  .tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tramos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tramo:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  @supports (grid-template-rows: subgrid) {
-    .tramo { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
-  }
+  .tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(1.5rem, 4vw, 3rem); }
+  .tramo { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: var(--esp-5); }
   .hero-contenido .botones { flex-direction: row; align-items: normal; }
   .insignias { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .insignia:last-child:nth-child(odd) { grid-column: auto; justify-self: stretch; width: auto; }
@@ -865,11 +893,9 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
     padding-top: 3rem;
   }
   .hero-titulo { font-size: clamp(4rem, min(12.5vw, 19svh), 15rem); }
-  .club-cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: clamp(2.5rem, 5vw, 5rem); }
-  .club-ficha .datos { grid-template-columns: minmax(0, 1fr); }
+  .club-cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; gap: clamp(2.5rem, 5vw, 5rem); }
+  .tramo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .tarjetas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .tramos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .tramo:last-child:nth-child(odd) { grid-column: auto; }
   .seccion-pools {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
     grid-template-areas: 'intro lista' 'cta lista' '. nota';

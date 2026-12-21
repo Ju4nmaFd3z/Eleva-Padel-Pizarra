@@ -139,6 +139,10 @@ html.mov .seccion[data-superficie="claro"]::after {
   animation: sd-corte-logo 1s linear both, sd-corte-logo-funde 1s linear both;
 }
 
+/* Con movimiento, la sección tras Pools entra con telón crema: el fundido de
+   salida de Pools termina en ese mismo color */
+html.mov .seccion-pools { --sale: var(--crema); }
+
 /* ── Recorrido: el titular deja sitio a las frases ──────────────────
    Al abrirse el logo (progreso del recorrido 0,08 → 0,18), el
    titular y los botones del hero se funden: ya se han visto y las frases
