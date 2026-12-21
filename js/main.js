@@ -82,6 +82,14 @@
      del navegador no basta: puede elegir un texto tapado por la cabecera
      sticky y, si ocupa más líneas en otro idioma, lo de debajo se mueve. */
   var LECTURA = 'main h2, main h3, main h4, main p, main li, main dt, main dd';
+  /* Posición de maquetación (sin transform): los elementos recién pintados
+     estrenan sus animaciones de scroll en el primer fotograma (p. ej. el
+     abanico de las insignias) y su caja visual aún no es la de reposo */
+  function posicion(e) {
+    var y = 0;
+    for (var n = e; n; n = n.offsetParent) y += n.offsetTop;
+    return y - window.scrollY;
+  }
   function lectura(i) {
     var todos = $$(LECTURA), cab = $('header');
     var bajo = cab ? cab.getBoundingClientRect().bottom : 0;
@@ -90,7 +98,7 @@
       if (b.height > 0 && b.top >= bajo) break;
     }
     var e = todos[i];
-    return e ? { i: i, top: e.getBoundingClientRect().top } : null;
+    return e ? { i: i, top: posicion(e) } : null;
   }
 
   /* Cambia TODO al idioma: lang, <title> y metas, textos y atributos de la
