@@ -26,7 +26,9 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
   con `node tools/generar.js`, las canónicas, hreflang, og:url y og:image (`<link>`/`<meta>` con
   `data-sitio="/ruta"`), el JSON-LD de `/` y de cada club, `sitemap.xml` (`/` y cada club, sin
   `lastmod`) y su línea en `robots.txt`. `validar.js` falla si la URL del sitio o la de
-  `*.vercel.app` aparece escrita a mano en otro archivo versionado (salvo los `.md`).
+  `*.vercel.app` aparece escrita a mano en otro archivo versionado (salvo los `.md`), y también
+  si aparece cualquier otro dominio de la marca (con «eleva» y «padel») o uno de `ANTERIORES`
+  (lista opcional de `tools/sitio.js`).
 - **El dominio tiene que servir HTTPS antes de llevar esto a `main` y antes de quitar el
   mantenimiento**: si no, las canónicas y el sitemap apuntan a un dominio muerto. A 24/11/2026
   `elevapadel.com` no resolvía en DNS. Plan (compra o propiedad, alta en Vercel, `www` con 301 al
@@ -41,7 +43,7 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
    propuesto vive solo en `CONFIRMAR.md` (local; en `.gitignore` y `.vercelignore`):
    nunca en un archivo servido o versionado, ni oculto ni comentado, ni en un mensaje de commit.
 2. **Datos que caducan** (tarifas, condiciones, pools, coordenadas…) llevan
-   `verificado: 'AAAA-MM-DD'` y `fuente` en el manifest. `tools/validar.js` avisa a los 90 días.
+   `verificado: 'AAAA-MM-DD'` y `fuente` en el manifest. `tools/validar.js` avisa desde el día 90 (por fechas de calendario, el mismo día en que se cumplen).
 3. **Eventos con fecha de fin obligatoria** (`eventos[].hasta`): solo los pinta el
    navegador y se ocultan solos. Nunca en el HTML generado ni en el JSON-LD. Nada de
    textos que caduquen («este verano», «nueva temporada», «recién inaugurado»…).
@@ -62,7 +64,7 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
    nada de enlaces `tel:` hasta confirmar que atienden llamadas.
 9. **Horario semanal de pools**: se publica tal cual el cartel «Pools semanales» (día,
    hora, pool y pistas) en `pools.horario` del manifest, con `verificado` y `fuente`;
-   `tools/validar.js` falla si faltan y avisa a los 90 días para reconfirmarlo. Solo los
+   `tools/validar.js` falla si faltan y avisa desde el día 90 para reconfirmarlo. Solo los
    pools del cartel se presentan como semanales (las insignias no llevan horario). Ni
    «horario fijo» ni «horarios variables».
 10. **Patrocinadores**: la sección solo se pinta con la lista completa confirmada
@@ -254,16 +256,16 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
   `?borrador`; `tools/servidor-local.js` los sirve igualmente (lista `SOLO_LOCAL`), Vercel
   nunca. `/` publicado lleva solo lo confirmado. **Pendiente:** sus textos no están aún en
   `{ es, en, nl }` (la fase A de i18n no lo migró); se hace con el borrador (punto 9).
-- `tools/validar.js`: pendientes, fechas de verificación (y que todo bloque que caduca
+- `tools/validar.js`: pendientes, fechas de verificación (aviso desde el día 90; `--dias N`, desde el día N) (y que todo bloque que caduca
   publicado lleve `verificado` y `fuente`), eventos, i18n (regla 11: huellas, pendientes,
   textos sin clave, claves sin uso, nombres propios), cache-buster, scripts inline, todo lo
-  generado al día (también `sitemap.xml` y `robots.txt`) y la URL del sitio solo desde `SITIO`. `tools/i18n.js`: huella, neutros, `estado` y `exportar`.
+  generado al día (también `sitemap.xml` y `robots.txt`) y la URL del sitio solo desde `SITIO` (ni escrita a mano ni otro dominio de la marca). `tools/i18n.js`: huella, neutros, `estado` y `exportar`.
 - `tools/qa/`: batería permanente (Playwright 1.63.0 + axe-core 4.13.0, versiones exactas, con
   su propio `package.json`; `npm ci` dentro de `tools/qa`, nunca en la raíz). Punto de entrada
   único `node tools/qa/bateria.js` (arranca su servidor local normal y otro con mantenimiento;
   `--rapido`, `--modulo`, `--pagina`, `--caso`, `--lista`, `--puerto`, `--paralelo`). La CSP
   esperada está fijada en `tools/qa/modulos/servidor.js`: cambiarla obliga a tocarla también ahí. Módulos en
-  `tools/qa/modulos/` (responsive, interaccion, servidor, accesibilidad, hero, idiomas), registrados en la
+  `tools/qa/modulos/` (responsive, interaccion, servidor —incluye que lo servido apunte solo a `SITIO`—, accesibilidad, hero, idiomas), registrados en la
   lista `MODULOS` de `bateria.js`; cómo añadir uno en `tools/qa/README.md`.
 - Hooks (`tools/hooks/`): `pre-commit` y `commit-msg` (convención). El `pre-commit` comprueba
   solo lo preparado (el índice), no la copia de trabajo: lo exporta a un temporal

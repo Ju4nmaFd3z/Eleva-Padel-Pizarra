@@ -216,6 +216,14 @@ async function principal() {
     for (const { k, x } of resueltos) console.log('  · ' + k.motivo.slice(0, 70) + '…\n      [' + x.tipo + '] ' + x.clave + ' — ' + x.detalle);
   }
 
+  /* Avisos de caducidad de validar.js: se ven en cada batería, no la hacen fallar */
+  try {
+    const salida = require('child_process').execFileSync(process.execPath, ['tools/validar.js'],
+      { cwd: path.resolve(__dirname, '..', '..'), encoding: 'utf8' });
+    const bloque = (salida.match(/AVISOS:\n((?:  .*\n?)+)/) || [])[1];
+    if (bloque) console.log('\n' + linea + '\nAVISOS DE CADUCIDAD (validar.js, no cuentan como fallo)\n' + linea + '\n' + bloque.trimEnd());
+  } catch (e) { console.log('\n(No se han podido leer los avisos de validar.js: ' + e.message.split('\n')[0] + ')'); }
+
   const ok = !nuevos.length && !resueltos.length;
   const resumen = {
     fecha: new Date().toISOString(), segundos: Number(seg), casos: casos.length,

@@ -164,8 +164,73 @@ function mantenimiento() {
   });
 }
 
+/* URL del sitio: lo que se sirve apunta a SITIO (tools/sitio.js) y a nada más.
+   Canónica, hreflang x-default, og:url y og:image de / y de cada club, JSON-LD,
+   sitemap.xml (/ y cada club, nada más) y la línea Sitemap de robots.txt;
+   /privacidad y la 404, sin canónica y con noindex; ni rastro de *.vercel.app
+   ni de otro dominio de la marca en lo que se sirve. */
+function sitio() {
+  return caso('sitio', 'todas', async ({ base }, ok) => {
+    delete require.cache[require.resolve(path.join(RAIZ, 'tools', 'sitio.js'))];
+    const { SITIO } = require(path.join(RAIZ, 'tools', 'sitio.js'));
+    const { clubes } = require(path.join(RAIZ, 'tools', 'generar.js'));
+    const host = SITIO.replace(/^https?:\/\//, '').replace(/[/:].*$/, '').toLowerCase();
+    const indexables = ['/'].concat(clubes().map(c => '/' + c));
+    const attr = (html, sel) => {
+      const m = html.match(new RegExp('<(?:link|meta)\\b[^>]*' + sel + '[^>]*>'));
+      const v = m && m[0].match(/\s(?:href|content)="([^"]*)"/);
+      return v ? v[1] : null;
+    };
+    const ajenos = txt => (txt.match(/\b(?:[a-z0-9-]+\.)*(?:[a-z0-9-]+\.vercel\.app|[a-z0-9-]*eleva-?padel[a-z0-9-]*(?:\.[a-z0-9-]+)*\.[a-z]{2,})\b/gi) || [])
+      .filter(d => d.toLowerCase() !== host);
+    for (const ruta of indexables) {
+      const r = await pedir(base + ruta);
+      const html = await r.text();
+      ok(r.status === 200, ruta + ': estado ' + r.status);
+      ok(attr(html, 'rel="canonical"') === SITIO + ruta.replace(/^\/$/, '/'), ruta + ': canónica distinta de SITIO', attr(html, 'rel="canonical"'));
+      ok(attr(html, 'hreflang="x-default"') === SITIO + ruta, ruta + ': hreflang x-default distinto de SITIO', attr(html, 'hreflang="x-default"'));
+      ok(attr(html, 'property="og:url"') === SITIO + ruta, ruta + ': og:url distinta de SITIO', attr(html, 'property="og:url"'));
+      const img = attr(html, 'property="og:image"');
+      ok(img === null || img.startsWith(SITIO + '/'), ruta + ': og:image fuera de SITIO', img);
+      ok(!/noindex/.test(html.match(/<meta name="robots"[^>]*>/) || ''), ruta + ': lleva noindex y es indexable');
+      const ld = (html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/) || [])[1];
+      let datos = null;
+      try { datos = JSON.parse(ld); } catch (e) { ok(false, ruta + ': JSON-LD ilegible', e.message); }
+      if (datos) {
+        /* Las URL propias del JSON-LD (@id, url, logo, image); sameAs, hasMap y @context son ajenas */
+        const propias = [];
+        (function recorrer(o) {
+          if (Array.isArray(o)) return o.forEach(recorrer);
+          if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) {
+            if (['@id', 'url', 'logo', 'image'].includes(k) && typeof v === 'string') propias.push(v); else recorrer(v);
+          }
+        })(datos);
+        ok(propias.length > 0 && propias.every(u => u.startsWith(SITIO + '/')), ruta + ': JSON-LD con URL propias fuera de SITIO', propias.filter(u => !u.startsWith(SITIO + '/')).join(' '));
+      }
+      for (const d of ajenos(html)) ok(false, ruta + ': dominio ajeno a SITIO en lo servido', d);
+    }
+    for (const ruta of ['/privacidad', '/no-existe-qa']) {
+      const r = await pedir(base + ruta);
+      const html = await r.text();
+      ok(!/rel="canonical"/.test(html), ruta + ': tiene canónica y no debe');
+      ok(/<meta name="robots" content="noindex">/.test(html), ruta + ': le falta noindex');
+      for (const d of ajenos(html)) ok(false, ruta + ': dominio ajeno a SITIO en lo servido', d);
+    }
+    const sm = await pedir(base + '/sitemap.xml');
+    const xml = await sm.text();
+    ok(sm.status === 200, '/sitemap.xml: estado ' + sm.status);
+    const locs = (xml.match(/<loc>([^<]*)<\/loc>/g) || []).map(l => l.replace(/<\/?loc>/g, ''));
+    ok(JSON.stringify(locs) === JSON.stringify(indexables.map(r => SITIO + r)), '/sitemap.xml: <loc> distintos de SITIO + páginas indexables', locs.join(' '));
+    const rb = await pedir(base + '/robots.txt');
+    const txt = await rb.text();
+    ok(rb.status === 200, '/robots.txt: estado ' + rb.status);
+    ok(txt.split(/\r?\n/).includes('Sitemap: ' + SITIO + '/sitemap.xml'), '/robots.txt: línea Sitemap distinta de SITIO', (txt.match(/^Sitemap:.*$/m) || [''])[0]);
+    ok(!/^Disallow:\s*\/\s*$/m.test(txt), '/robots.txt: bloquea todo el sitio');
+  });
+}
+
 module.exports = {
   nombre: 'servidor',
-  descripcion: 'cabeceras y CSP, URLs limpias, 404, excluidos del despliegue y modo mantenimiento',
-  casos: () => [cabeceras(), urlsLimpias(), excluidos(), mantenimiento()]
+  descripcion: 'cabeceras y CSP, URLs limpias, 404, excluidos del despliegue, modo mantenimiento y URL del sitio (SITIO)',
+  casos: () => [cabeceras(), urlsLimpias(), excluidos(), mantenimiento(), sitio()]
 };
