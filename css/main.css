@@ -396,7 +396,7 @@ img.glifo[src*="glifo-blanco"] { filter: var(--s-glifo); }
 }
 /* Bordes fundidos con la crema (máscara en los cuatro lados): el render
    nunca se lee como un rectángulo ni corta su sombra en seco */
-.recorrido-marco, .hueco {
+.recorrido-marco, .hueco, .marca-pista {
   -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 90%, transparent);
   -webkit-mask-composite: source-in;
   mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 90%, transparent);
@@ -726,11 +726,12 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 .marca-pista {
   position: relative; z-index: -2; align-self: center; justify-self: center;
   grid-row: 1; grid-column: 1;
-  width: calc(var(--L) * 1.9); max-width: none; height: auto; aspect-ratio: 4 / 3;
-  margin: calc(var(--L) * -.2125) calc(var(--L) * -.45);   /* ocupa en la rejilla lo mismo que el logo */
+  /* recorte vertical del render (la pista desde arriba es estrecha): la caja
+     cabe en la vista (batería: fuera-de-la-vista) y ocupa en la rejilla lo
+     mismo que el logo */
+  width: calc(var(--L) * 1.1); max-width: 100%; height: auto; aspect-ratio: 3 / 4;
+  margin: calc(var(--L) * -.2333) calc(var(--L) * -.05);
   object-fit: cover;
-  -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent);
-  mask-image: radial-gradient(closest-side, #000 72%, transparent);
   pointer-events: none;
 }
 .marca-logo { grid-row: 1; grid-column: 1; }
@@ -824,9 +825,12 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
     display: flex; align-items: center; justify-content: flex-end;
     position: static; padding: 0; overflow: visible; background: none;
   }
-  .menu ul { flex-direction: row; gap: 0 1.125rem; margin: 0; }
+  .menu ul { flex-direction: row; gap: 0 calc(1.125rem - 6px); margin: 0; }
   .menu li { border: 0; }
-  .menu a { min-height: 44px; font: 500 1rem/1.2 var(--fuente-texto); text-transform: none; white-space: nowrap; }
+  /* Sin min-width: «Pools» (más corto que 44 px) dejaba un hueco mayor a su
+     derecha. 3 px a cada lado en todos (Pools: 45 px de ancho) y 6 px menos
+     de gap: los huecos entre textos son iguales y la fila mide lo mismo */
+  .menu a { min-height: 44px; min-width: 0; padding-inline: 3px; font: 500 1rem/1.2 var(--fuente-texto); text-transform: none; white-space: nowrap; }
   .boton-reservar { order: 3; padding-inline: 1rem; }
   .idioma-selector { order: 4; }
   .menu-boton { display: none; }
@@ -881,5 +885,5 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 @media (min-width: 90rem) {
   :root { --ancho: 80rem; }
   body { font-size: 1.125rem; }
-  .menu ul { gap: 0 1.5rem; }
+  .menu ul { gap: 0 calc(1.5rem - 6px); }
 }

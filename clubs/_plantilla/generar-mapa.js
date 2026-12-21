@@ -21,10 +21,31 @@
 
    Luego, en el manifest de la sede:
      contacto.mapImage: '../assets/maps/<slug>.svg'
+
+   Variante clara (propuesta A, sobre crema): sin volver a descargar,
+   cambia los colores de un SVG ya generado por los de PALETAS.claro:
+     node clubs/_plantilla/generar-mapa.js --claro <entrada.svg> <salida.svg>
    ========================================================= */
 'use strict';
 const fs = require('fs');
 const path = require('path');
+
+/* Colores del plano: oscuro (el original) y claro, de la paleta de las
+   insignias (crema #EDE4DC, claro #DBD2CC, beige #947E6B, anillo #A18572,
+   cuero #605246 = beige 65 % + negro 35 %) y mezclas entre ellos */
+const PALETAS = {
+  oscuro: { fondo: '#1c1b1a', verde: '#23241f', agua: '#1f2a30', edificios: '#262422', menores: '#35322e', mayores: '#4a4239', punto: '#C4A882' },
+  claro:  { fondo: '#DBD2CC', verde: '#D2C8C0', agua: '#B9AA9C', edificios: '#CFC4BB', menores: '#EDE4DC', mayores: '#C2B1A2', punto: '#605246' }
+};
+if (process.argv[2] === '--claro') {
+  const [, ent, sal] = process.argv.slice(2);
+  let svg = fs.readFileSync(ent, 'utf8');
+  for (const k of Object.keys(PALETAS.oscuro)) svg = svg.split(PALETAS.oscuro[k]).join(PALETAS.claro[k]);
+  svg = svg.replace('Generado con clubs/_plantilla/generar-mapa.js', 'Generado con clubs/_plantilla/generar-mapa.js (variante clara)');
+  fs.writeFileSync(sal, svg);
+  console.log('OK: ' + sal);
+  process.exit(0);
+}
 
 const [latArg, lngArg, outArg] = process.argv.slice(2);
 const lat = Number(latArg), lng = Number(lngArg);
