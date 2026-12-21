@@ -37,6 +37,9 @@ const args = process.argv.slice(2);
 const DIAS = args.includes('--dias') ? Number(args[args.indexOf('--dias') + 1]) || 90 : 90;
 const ESTRICTO = args.includes('--estricto');
 const HOY = new Date();
+/* Día de calendario de hoy (hora local) en UTC: los días se cuentan por
+   fechas, sin que el cambio de hora ni la hora del día muevan la cuenta */
+const HOY_DIA = Date.UTC(HOY.getFullYear(), HOY.getMonth(), HOY.getDate());
 const errores = [], avisos = [], info = [];
 
 const rel = p => path.relative(ROOT, p).replace(/\\/g, '/');
@@ -73,10 +76,10 @@ function cargarManifest(p) {
 function revisarFechas(obj, ruta, archivo) {
   if (!obj || typeof obj !== 'object') return;
   if (typeof obj.verificado === 'string') {
-    const f = new Date(obj.verificado + 'T00:00:00');
-    const dias = Math.floor((HOY - f) / 864e5);
+    const f = new Date(obj.verificado + 'T00:00:00Z');
+    const dias = Math.round((HOY_DIA - f) / 864e5);
     if (isNaN(f)) errores.push(`${archivo}: ${ruta}.verificado no es una fecha (${obj.verificado})`);
-    else if (dias > DIAS) avisos.push(`${archivo}: ${ruta} verificado hace ${dias} días (${obj.verificado}): reconfirmar`);
+    else if (dias >= DIAS) avisos.push(`${archivo}: ${ruta} verificado hace ${dias} días (${obj.verificado}): reconfirmar`);
   }
   for (const k of Object.keys(obj)) revisarFechas(obj[k], ruta ? `${ruta}.${k}` : k, archivo);
 }
@@ -204,7 +207,7 @@ try {
   }
 }
 
-console.log(`\nValidación (${HOY.toISOString().slice(0, 10)}, plazo ${DIAS} días)\n`);
+console.log(`\nValidación (${new Date(HOY_DIA).toISOString().slice(0, 10)}, plazo ${DIAS} días)\n`);
 if (info.length) console.log('Pendientes e info:\n  ' + info.join('\n  ') + '\n');
 if (avisos.length) console.log('AVISOS:\n  ' + avisos.join('\n  ') + '\n');
 if (errores.length) console.log('ERRORES:\n  ' + errores.join('\n  ') + '\n');

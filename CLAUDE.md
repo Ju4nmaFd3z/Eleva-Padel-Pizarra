@@ -41,7 +41,7 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
    propuesto vive solo en `CONFIRMAR.md` (local; en `.gitignore` y `.vercelignore`):
    nunca en un archivo servido o versionado, ni oculto ni comentado, ni en un mensaje de commit.
 2. **Datos que caducan** (tarifas, condiciones, pools, coordenadas…) llevan
-   `verificado: 'AAAA-MM-DD'` y `fuente` en el manifest. `tools/validar.js` avisa a los 90 días.
+   `verificado: 'AAAA-MM-DD'` y `fuente` en el manifest. `tools/validar.js` avisa desde el día 90 (por fechas de calendario, el mismo día en que se cumplen).
 3. **Eventos con fecha de fin obligatoria** (`eventos[].hasta`): solo los pinta el
    navegador y se ocultan solos. Nunca en el HTML generado ni en el JSON-LD. Nada de
    textos que caduquen («este verano», «nueva temporada», «recién inaugurado»…).
@@ -62,7 +62,7 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
    nada de enlaces `tel:` hasta confirmar que atienden llamadas.
 9. **Horario semanal de pools**: se publica tal cual el cartel «Pools semanales» (día,
    hora, pool y pistas) en `pools.horario` del manifest, con `verificado` y `fuente`;
-   `tools/validar.js` falla si faltan y avisa a los 90 días para reconfirmarlo. Solo los
+   `tools/validar.js` falla si faltan y avisa desde el día 90 para reconfirmarlo. Solo los
    pools del cartel se presentan como semanales (las insignias no llevan horario). Ni
    «horario fijo» ni «horarios variables».
 10. **Patrocinadores**: la sección solo se pinta con la lista completa confirmada
@@ -254,7 +254,7 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
   `?borrador`; `tools/servidor-local.js` los sirve igualmente (lista `SOLO_LOCAL`), Vercel
   nunca. `/` publicado lleva solo lo confirmado. **Pendiente:** sus textos no están aún en
   `{ es, en, nl }` (la fase A de i18n no lo migró); se hace con el borrador (punto 9).
-- `tools/validar.js`: pendientes, fechas de verificación (y que todo bloque que caduca
+- `tools/validar.js`: pendientes, fechas de verificación (aviso desde el día 90; `--dias N`, desde el día N) (y que todo bloque que caduca
   publicado lleve `verificado` y `fuente`), eventos, i18n (regla 11: huellas, pendientes,
   textos sin clave, claves sin uso, nombres propios), cache-buster, scripts inline, todo lo
   generado al día (también `sitemap.xml` y `robots.txt`) y la URL del sitio solo desde `SITIO`. `tools/i18n.js`: huella, neutros, `estado` y `exportar`.
