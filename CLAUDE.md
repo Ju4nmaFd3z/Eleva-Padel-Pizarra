@@ -124,7 +124,7 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
       | aviso legal · inicio | legal notice · home | juridische informatie · startpagina | |
       | tratamiento | you | je/jij; el club, we/ons; al club, jullie | |
       | «SNP», «Series Nacionales de Pádel», «Rocha» | sin traducir | sin traducir | nombres propios; publicados en `pools.nota` (SNP, competición por equipos para jugadores aficionados; Rocha, pool propia del club) |
-12. **Cache-buster** `?v=YYYYMMDD[letra]` (hoy `20261222n`) igual en todos los HTML;
+12. **Cache-buster** `?v=YYYYMMDD[letra]` (hoy `20261222o`) igual en todos los HTML;
     subirlo al cambiar CSS, JS o manifest. Imágenes y fuentes reemplazadas: nombre nuevo.
 13. **Git**: trabajo en ramas; push o merge a `main` solo con OK explícito. Commits según
     `CONTRIBUTING.md`: `tipo(ámbito): resumen` en español, presente, minúscula, ≤72,
@@ -284,6 +284,10 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
   esperada está fijada en `tools/qa/modulos/servidor.js`: cambiarla obliga a tocarla también ahí. Módulos en
   `tools/qa/modulos/` (responsive, interaccion, servidor —incluye que lo servido apunte solo a `SITIO`—, accesibilidad, hero, idiomas, nitidez —el logo nítido en movimiento—, recorrido), registrados en la
   lista `MODULOS` de `bateria.js`; cómo añadir uno en `tools/qa/README.md`.
+- `tools/fotos/` (propio `package.json`, sharp; no se publica): del original (fuera del repo) a
+  `assets/fotos/` en AVIF, WebP y JPEG sin metadatos, con su entrada en `assets/credits.json`;
+  menores o adultos reconocibles solo con referencia de autorización (nunca nombres). `validar.js`
+  lo exige y rechaza datos ficticios de prueba en lo servido. Guía: `tools/fotos/README.md`.
 - Hooks (`tools/hooks/`): `pre-commit` y `commit-msg` (convención). El `pre-commit` comprueba
   solo lo preparado (el índice), no la copia de trabajo: lo exporta a un temporal
   (`git checkout-index`) y allí ejecuta `generar.js --check` y `validar.js --estricto`. Nunca

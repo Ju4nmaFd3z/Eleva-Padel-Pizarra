@@ -447,8 +447,8 @@
       numero:     '659 14 31 03'
     },
 
-    /* Fotos reales: { base: '../assets/galeria/<nombre>', w, h, alt: { es } }
-       con <base>-480.avif, -960.avif, -1440.avif y -960.jpg. Vacío = no se pinta. */
+    /* Fotos reales: { base: '../assets/fotos/<nombre>', w, h, alt: { es, en, nl, h } },
+       tal como la imprime tools/fotos (README.md allí). Vacío = no se pinta. */
     galeria: [],
 
     /* Avisos con fecha de fin OBLIGATORIA (ISO con zona horaria):

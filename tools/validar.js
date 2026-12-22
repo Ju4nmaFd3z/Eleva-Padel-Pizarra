@@ -24,6 +24,8 @@
    · lo generado al día: HTML de cada club, textos de interfaz de cada
      página, página de mantenimiento, sitemap.xml y robots.txt
      (tools/generar.js)
+   · fotos de assets/fotos con su entrada, autorización y sin metadatos; ningún
+     dato ficticio de las pruebas en lo servido
    · la URL del sitio solo sale de SITIO (tools/sitio.js): escrita a mano
      en cualquier archivo versionado (o la de *.vercel.app) es error
    ========================================================= */
@@ -214,6 +216,30 @@ try {
         if (d.toLowerCase() !== hostSitio && !/\.vercel\.app$/i.test(d)) errores.push(`${r}:${i + 1}: dominio que no es el de SITIO («${d}»): ¿resto de un dominio anterior? La URL del sitio sale solo de SITIO en tools/sitio.js`);
       }
     });
+  }
+}
+
+/* 9. Fotos (tools/fotos) y datos de prueba. Cada archivo de assets/fotos tiene su
+   entrada en assets/credits.json con autor, fecha, permiso y personas; con personas
+   reconocibles, además, la referencia de su consentimiento (menores incluidos). Y
+   ningún dato ficticio de las pruebas llega a lo servido ni a ese registro. */
+{
+  const registro = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'credits.json'), 'utf8'));
+  const fotos = registro.images.filter(e => e.base);
+  for (const e of fotos) {
+    for (const k of ['credit', 'fecha', 'license', 'personas']) if (!e[k]) errores.push(`assets/credits.json: ${e.base} sin «${k}»`);
+    if (e.personas && !['ninguna', 'adultos', 'menores'].includes(e.personas)) errores.push(`assets/credits.json: ${e.base}: «personas» es ninguna, adultos o menores`);
+    if (e.personas && e.personas !== 'ninguna' && !e.consentimiento) errores.push(`assets/credits.json: ${e.base} tiene ${e.personas} y no consta su autorización («consentimiento»): no se puede publicar`);
+  }
+  for (const p of servidos) {
+    const r = rel(p);
+    if (!r.startsWith('assets/fotos/')) continue;
+    if (!fotos.some(e => r.replace(/-\d+\.(avif|webp|jpg)$/, '') === e.base)) errores.push(`${r}: foto sin entrada en assets/credits.json (se procesa con tools/fotos)`);
+    if (/Exif\0|ns\.adobe\.com\/xap/.test(fs.readFileSync(p).toString('latin1'))) errores.push(`${r}: la imagen lleva metadatos (EXIF o XMP): procésala con tools/fotos`);
+  }
+  const ficticio = /FICTICI[AO]|Nombre de prueba/;
+  for (const p of texto.concat(path.join(ROOT, 'assets', 'credits.json'))) {
+    if (ficticio.test(fs.readFileSync(p, 'utf8'))) errores.push(`${rel(p)}: contiene datos de prueba ficticios: no pueden publicarse`);
   }
 }
 

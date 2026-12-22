@@ -1,0 +1,9 @@
+{
+  "name": "eleva-fotos",
+  "private": true,
+  "description": "Del original a la web: AVIF, WebP y JPEG sin metadatos (solo desarrollo, no se publica)",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node probar.js" },
+  "dependencies": { "sharp": "0.35.6" }
+}

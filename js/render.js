@@ -208,11 +208,22 @@
       visible: presente(cn)
     };
 
+    /* Foto preparada con tools/fotos: <base>-<ancho>.{avif,webp,jpg} */
+    function fotoPreparada(f, anchos, sizes, atributos) {
+      function lista(ext) { return anchos.map(function (a) { return esc(f.base) + '-' + a + '.' + ext + ' ' + a + 'w'; }).join(', '); }
+      return '<picture>' +
+        '<source type="image/avif" srcset="' + lista('avif') + '" sizes="' + sizes + '">' +
+        '<source type="image/webp" srcset="' + lista('webp') + '" sizes="' + sizes + '">' +
+        '<img src="' + esc(f.base) + '-' + (anchos[1]) + '.jpg" srcset="' + lista('jpg') + '" sizes="' + sizes + '" width="' + esc(f.w) + '" height="' + esc(f.h) + '" loading="lazy" decoding="async"' + atributos + '>' +
+        '</picture>';
+    }
+
     /* Equipo: nombre siempre; foto, cargo y bio solo si están confirmados */
     s.equipo = {
       html: presente(d.equipo) ? d.equipo.map(function (m) {
         var foto = presente(m.foto)
-          ? '<img class="persona-foto" src="' + esc(m.foto) + '" width="632" height="800" loading="lazy" decoding="async" alt="">'
+          ? (m.foto.base ? fotoPreparada(m.foto, [320, 632], '(min-width: 40rem) 17rem, 50vw', ' class="persona-foto" alt=""')
+            : '<img class="persona-foto" src="' + esc(m.foto) + '" width="632" height="800" loading="lazy" decoding="async" alt="">')
           : '<span class="persona-foto persona-inicial" aria-hidden="true">' + esc(String(m.nombre).charAt(0)) + '</span>';
         return '<li class="persona">' + foto + '<h3>' + esc(m.nombre) + '</h3>' +
           (presente(m.rol) ? '<p class="persona-rol"' + la(m.rol) + '>' + esc(L(m.rol)) + '</p>' : '') +
@@ -261,14 +272,11 @@
       visible: hayCol
     };
 
-    /* Galería: solo fotos reales, AVIF + JPEG en varios tamaños */
+    /* Galería: solo fotos reales, preparadas con tools/fotos */
     s.galeria = {
       html: presente(d.galeria) ? d.galeria.map(function (f) {
-        return '<li' + la(f.alt) + '><picture>' +
-          '<source type="image/avif" srcset="' + f.base + '-480.avif 480w, ' + f.base + '-960.avif 960w, ' + f.base + '-1440.avif 1440w" ' +
-          'sizes="(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw">' +
-          '<img src="' + esc(f.base) + '-960.jpg" width="' + esc(f.w) + '" height="' + esc(f.h) + '" loading="lazy" decoding="async" alt="' + esc(L(f.alt)) + '">' +
-          '</picture></li>';
+        return '<li' + la(f.alt) + '>' + fotoPreparada(f, [480, 960, 1440],
+          '(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw', ' alt="' + esc(L(f.alt)) + '"') + '</li>';
       }).join('') : '',
       visible: presente(d.galeria)
     };
