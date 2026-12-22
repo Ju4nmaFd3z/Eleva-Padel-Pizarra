@@ -17,9 +17,9 @@
        misma fuente que /pizarra. Idioma: el guardado o el del navegador
        (js/idioma.js, antes de pintar); sin JS, en español y sin selector.
        La versión que vale legalmente es la española. -->
-  <script src="js/idioma.js?v=20261222o"></script>
+  <script src="js/idioma.js?v=20261222p"></script>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-600-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css?v=20261222o">
+  <link rel="stylesheet" href="css/fonts.css?v=20261222p">
   <style>
     :root {
       color-scheme: light;
@@ -144,6 +144,11 @@
       .ficha dd { margin: 0; }
     }
 
+    /* Datos del titular: siguen en la misma ficha, sin doble filete */
+    .ficha-titular { margin-bottom: -1.25rem; }
+    .ficha.ficha-titular > div:last-child { border-bottom: 0; }
+    .ficha-titular dd a { display: inline-flex; align-items: center; min-height: 44px; }
+
     .derechos { margin: 1.25rem 0 2rem; padding: 0; list-style: none; display: grid; gap: .75rem; }
     .derechos li { display: flex; flex-direction: column; gap: .375rem; padding: 1rem 1.25rem; background: var(--cristal); border: 1px solid var(--linea-clara); }
     .derecho { color: var(--texto); font-weight: 500; }
@@ -228,6 +233,7 @@
         <p data-i18n="legal.aviso.ambitoNota">La política de cancelaciones (sección II) es solo del club de Pizarra. El resto de esta página se aplica a todo el sitio.</p>
 
         <h3 data-i18n="legal.aviso.datosTitle">Datos identificativos</h3>
+        <dl class="ficha ficha-titular" data-gen="titular" data-seccion="titular" hidden><!--gen--><!--/gen--></dl>
         <dl class="ficha">
           <div><dt data-i18n="legal.aviso.nombreDt">Nombre comercial</dt><dd data-i18n="legal.aviso.nombreDd">Eleva Pádel (marca) y Eleva Pádel Pizarra (club)</dd></div>
           <div><dt data-i18n="legal.aviso.domicilioDt">Domicilio del club</dt><dd data-i18n="legal.aviso.domicilioDd">Pasaje Jerez s/n, 29560 Pizarra, Málaga (España)</dd></div>
@@ -260,6 +266,7 @@
 
         <h3 data-i18n="legal.priv.respTitle">3.1 Quién trata tus datos</h3>
         <p data-i18n-html="legal.priv.resp">Los datos que nos llegan por este sitio los recibe y los trata el club Eleva Pádel Pizarra, en Pasaje Jerez s/n, 29560 Pizarra, Málaga (España). Puedes escribirnos por <a href="https://wa.me/34659143103" target="_blank" rel="noopener noreferrer">WhatsApp</a> al +34 659 14 31 03 o hablar con nosotros en la recepción del club.</p>
+        <div data-gen="titular-responsable"><!--gen--><!--/gen--></div>
 
         <h3 data-i18n="legal.priv.datosTitle">3.2 Qué datos nos llegan y cómo</h3>
         <p data-i18n-html="legal.priv.estatico">Este sitio es estático: no tiene base de datos, ni área de clientes, ni registro de usuarios, y <strong>no guarda en ningún servidor propio lo que escribes</strong>.</p>
@@ -325,6 +332,7 @@
         </ul>
         <h4 data-i18n="legal.priv.ejercerTitle">Cómo ejercerlos</h4>
         <p data-i18n-html="legal.priv.ejercer">Es gratis. Escríbenos por <a href="https://wa.me/34659143103" target="_blank" rel="noopener noreferrer">WhatsApp</a> al +34 659 14 31 03 o pásate por la recepción del club, y dinos qué derecho quieres ejercer. Solo si tenemos dudas razonables sobre quién eres te pediremos que lo acredites (artículo 12.6 del RGPD).</p>
+        <div data-gen="titular-correo"><!--gen--><!--/gen--></div>
         <p data-i18n="legal.priv.respuesta">Te responderemos en un mes como máximo desde que recibamos tu petición. Si es especialmente compleja o hay muchas peticiones, el plazo puede alargarse dos meses más; en ese caso te lo diremos dentro del primer mes y te explicaremos por qué.</p>
         <div class="caja"><p data-i18n-html="legal.priv.aepd"><strong>Reclamar ante la AEPD.</strong> Si crees que no tratamos bien tus datos o que no hemos atendido tu petición, puedes reclamar ante la Agencia Española de Protección de Datos en su sede electrónica, <a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer">www.aepd.es</a>, o en C/ Jorge Juan, 6, 28001 Madrid. Antes, si quieres, cuéntanoslo y lo intentamos resolver.</p></div>
       </section>
@@ -394,10 +402,10 @@
 
   </div>
 
-  <script src="js/translations.js?v=20261222o" defer></script>
-  <script src="js/legal-textos.js?v=20261222o" defer></script>
-  <script src="pizarra/manifest.js?v=20261222o" defer></script>
-  <script src="js/render.js?v=20261222o" defer></script>
-  <script src="js/main.js?v=20261222o" defer></script>
+  <script src="js/translations.js?v=20261222p" defer></script>
+  <script src="js/legal-textos.js?v=20261222p" defer></script>
+  <script src="pizarra/manifest.js?v=20261222p" defer></script>
+  <script src="js/render.js?v=20261222p" defer></script>
+  <script src="js/main.js?v=20261222p" defer></script>
 </body>
 </html>

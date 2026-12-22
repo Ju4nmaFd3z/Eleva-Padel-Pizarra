@@ -281,6 +281,39 @@
       visible: presente(d.galeria)
     };
 
+    /* Titular (aviso legal): cada dato se pinta solo si está; las frases, solo
+       con todo lo que nombran */
+    var ti = d.titular || {};
+    function correo(cls) { return '<a' + (cls ? ' class="' + cls + '"' : '') + ' href="mailto:' + esc(ti.correo) + '">' + esc(ti.correo) + '</a>'; }
+    function frase(es, clave, datos) {
+      var falta = false;
+      var texto = esc(es).replace(/\{([a-z]+)\}/g, function (m, k) {
+        if (!(k in datos)) falta = true;
+        return datos[k] || '';
+      });
+      var cae = lang !== 'es' && t.falta && t.falta(clave);
+      return falta ? '' : '<p' + (cae ? ' lang="es"' : '') + '>' + texto + '</p>';
+    }
+    var filas = [['nombre', 'legal.aviso.titularDt'], ['nif', 'legal.aviso.nifDt'], ['domicilio', 'legal.aviso.domicilioTitularDt'],
+      ['registro', 'legal.aviso.registroDt'], ['correo', 'contact.email']].filter(function (f) { return presente(ti[f[0]]); });
+    var rotulo = { 'legal.aviso.titularDt': t('legal.aviso.titularDt'), 'legal.aviso.nifDt': t('legal.aviso.nifDt'),
+      'legal.aviso.domicilioTitularDt': t('legal.aviso.domicilioTitularDt'), 'legal.aviso.registroDt': t('legal.aviso.registroDt'),
+      'contact.email': t('contact.email') };
+    s.titular = {
+      html: filas.map(function (f) {
+        return '<div><dt>' + esc(rotulo[f[1]]) + '</dt><dd>' + (f[0] === 'correo' ? correo() : esc(ti[f[0]])) + '</dd></div>';
+      }).join(''),
+      visible: filas.length > 0
+    };
+    var datos = {};
+    if (presente(ti.nombre)) datos.titular = esc(ti.nombre);
+    if (presente(ti.nif)) datos.nif = esc(ti.nif);
+    if (presente(ti.domicilio)) datos.domicilio = esc(ti.domicilio);
+    var responsable = frase(t('legal.priv.responsable'), 'legal.priv.responsable', datos);
+    s['titular-responsable'] = { html: responsable, visible: !!responsable };
+    var ejercer = frase(t('legal.priv.ejercerCorreo'), 'legal.priv.ejercerCorreo', presente(ti.correo) ? { correo: correo() } : {});
+    s['titular-correo'] = { html: ejercer, visible: !!ejercer };
+
     /* Contacto */
     var dc = [];
     if (presente(c.whatsapp)) dc.push(['WhatsApp', enlace('https://wa.me/' + c.whatsapp, c.whatsappDisplay, 'enlace', glifo('whatsapp', 'negro'))]);
@@ -290,6 +323,8 @@
         (presente(c.mapsUrl) ? enlace(c.mapsUrl, t('contact.maps'), 'enlace', '', icono('external-link')) : '')]);
     }
     if (presente(c.comunidad)) dc.push([t('contact.community'), enlace(c.comunidad, t('contact.communityLink'), 'enlace', glifo('whatsapp', 'negro'))]);
+    /* El correo, al final: no descoloca las filas de los demás */
+    if (presente(ti.correo)) dc.push([t('contact.email'), correo('enlace')]);
     s.contacto = {
       html: dc.map(function (f) { return '<div class="dato"><dt>' + esc(f[0]) + '</dt><dd>' + f[1] + '</dd></div>'; }).join(''),
       visible: dc.length > 0

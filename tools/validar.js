@@ -243,6 +243,19 @@ try {
   }
 }
 
+/* 10. Lo pendiente no se pinta, y no hay más correo que el del titular (regla 8) */
+{
+  const titular = servidos.filter(p => p.endsWith('manifest.js')).map(p => { try { return (cargarManifest(p).titular || {}).correo; } catch (e) { return null; } }).filter(presente);
+  const paginas = texto.filter(p => p.endsWith('.html'));
+  for (const p of paginas) if (/PENDIENTE_(CLUB|MARCA)/.test(fs.readFileSync(p, 'utf8').replace(/<!--(?!\/?gen)[\s\S]*?-->/g, ''))) errores.push(`${rel(p)}: se pintaría un PENDIENTE_*`);
+  for (const p of texto.concat(path.join(ROOT, 'middleware.js'))) {
+    if (rel(p).startsWith('lib/') || rel(p).startsWith('assets/')) continue;
+    for (const c of fs.readFileSync(p, 'utf8').match(/[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}/gi) || []) {
+      if (!titular.includes(c)) errores.push(`${rel(p)}: dirección de correo que no es la del titular (manifest, titular.correo): «${c}»`);
+    }
+  }
+}
+
 console.log(`\nValidación (${new Date(HOY_DIA).toISOString().slice(0, 10)}, plazo ${DIAS} días)\n`);
 if (info.length) console.log('Pendientes e info:\n  ' + info.join('\n  ') + '\n');
 if (avisos.length) console.log('AVISOS:\n  ' + avisos.join('\n  ') + '\n');

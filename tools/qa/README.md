@@ -35,7 +35,7 @@ los para al terminar. Sale con código 0 si todo está bien, 1 si hay fallos y
 | Opción | Qué hace |
 |---|---|
 | `--rapido` | solo los casos marcados como rápidos |
-| `--modulo a,b` | solo esos módulos (`responsive`, `interaccion`, `servidor`, `accesibilidad`, `hero`, `idiomas`, `nitidez`, `recorrido`) |
+| `--modulo a,b` | solo esos módulos (`responsive`, `interaccion`, `servidor`, `accesibilidad`, `hero`, `idiomas`, `nitidez`, `recorrido`, `titular`) |
 | `--pagina a,b` | solo esas páginas (`marca`, `pizarra`, `privacidad`, `404`, `mantenimiento`) |
 | `--caso texto` | casos cuyo id contiene el texto; `--caso "/regex/"` para una expresión |
 | `--lista` | muestra los casos que se ejecutarían y sale |
@@ -144,6 +144,8 @@ que falla.
   apaisado, con movimiento, reducido y sin JS: longitud (con movimiento, no
   más de 2,5 pantallas), hero pegado bajo la cabecera, cada frase entera en
   algún punto, sin desbordes ni errores de página.
+- **titular**: huecos del aviso legal; sin datos, nada visible; con datos de prueba ficticios
+  (solo en el navegador de la batería), filas y frases en ES, EN y NL a 320 px.
 
 La espera es siempre por condición (fuentes, imágenes de la pantalla y
 animaciones con fin terminadas), nunca por tiempo fijo, y sin reintentos: si

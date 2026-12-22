@@ -104,6 +104,13 @@
     'contact.errRequired': { es: 'Rellena este campo.', en: 'Please fill in this field.', nl: 'Vul dit veld in.', h: { en: 'bd64537e', nl: 'bd64537e' } },
     'contact.errPhone': { es: 'Escribe un teléfono válido: solo números, espacios o +.', en: 'Please enter a valid phone number: digits, spaces or + only.', nl: 'Vul een geldig telefoonnummer in: alleen cijfers, spaties of +.', h: { en: 'd8c5d74e', nl: 'd8c5d74e' } },
 
+    'legal.aviso.titularDt': { es: 'Titular', en: 'Website owner', nl: 'Eigenaar van de website', h: { en: '1b32f4ae', nl: '1b32f4ae' } },
+    'legal.aviso.nifDt': { es: 'NIF', en: 'Tax ID (NIF)', nl: 'Fiscaal nummer (NIF)', h: { en: 'ccbec603', nl: 'ccbec603' } },
+    'legal.aviso.domicilioTitularDt': { es: 'Domicilio del titular', en: 'Owner’s address', nl: 'Adres van de eigenaar', h: { en: '064bf9c1', nl: '064bf9c1' } },
+    'legal.aviso.registroDt': { es: 'Datos registrales', en: 'Registration details', nl: 'Registratiegegevens', h: { en: 'ba223536', nl: 'ba223536' } },
+    'legal.priv.responsable': { es: 'El responsable del tratamiento de tus datos es {titular}, con NIF {nif} y domicilio en {domicilio}.', en: 'The controller of your data is {titular}, tax ID (NIF) {nif}, with its address at {domicilio}.', nl: 'De verwerkingsverantwoordelijke voor je gegevens is {titular}, fiscaal nummer (NIF) {nif}, gevestigd te {domicilio}.', h: { en: '9da2e225', nl: '9da2e225' } },
+    'legal.priv.ejercerCorreo': { es: 'También puedes ejercer tus derechos escribiendo a {correo}.', en: 'You can also exercise your rights by writing to {correo}.', nl: 'Je kunt je rechten ook uitoefenen door te schrijven naar {correo}.', h: { en: '3d8de58d', nl: '3d8de58d' } },
+    'contact.email': { es: 'Correo electrónico', en: 'Email', nl: 'E-mail', h: { en: 'ec64dc30', nl: 'ec64dc30' } },
     'footer.ariaLabel': { es: 'Pie de página', en: 'Footer', nl: 'Voettekst', h: { en: '6218e8d3', nl: '6218e8d3' } },
     'footer.contactTitle': { es: 'Contacto', en: 'Contact', nl: 'Contact', h: { en: '771b96b0', nl: '771b96b0' } },
     'footer.bookings': { es: 'Reservas', en: 'Bookings', nl: 'Reserveren', h: { en: '52d37013', nl: '52d37013' } },

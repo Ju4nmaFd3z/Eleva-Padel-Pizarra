@@ -40,6 +40,7 @@ const { vista } = require('../lib/vistas');
 const { abrir, estabilizar, problemasDeRegistro } = require('../lib/pagina');
 const I = require('../../i18n.js');
 const T = require('../../../js/translations.js');
+const { presente } = require('../../../js/render.js');
 
 const PAGINAS = {
   marca: { ruta: '/', estado: 200 },
@@ -153,7 +154,9 @@ function sinEspanol(pag, lang, nv) {
     const textosEs = new Set((await es.p.evaluate(volcar)).map(x => x.v));
     const r = await cargarP(pag, v, { lang });
     const pend = PENDIENTE(lang);
-    const nombres = T.nombresPropios.concat(IGUALES(lang));
+    /* Los datos del titular (manifest) no se traducen: invariables, exactos */
+    const titular = Object.values(I.cargarManifest(require('path').join(__dirname, '../../../pizarra/manifest.js')).titular || {}).filter(presente);
+    const nombres = T.nombresPropios.concat(IGUALES(lang), titular);
     ok(await r.p.evaluate(() => document.documentElement.lang) === lang, 'lang de <html>', await r.p.evaluate(() => document.documentElement.lang));
     for (const x of await r.p.evaluate(volcar)) {
       if (!textosEs.has(x.v) || I.esNeutro(x.v, nombres) || (x.contexto && I.esNeutro(x.contexto, nombres))) continue;

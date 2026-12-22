@@ -43,6 +43,24 @@ válido no se pinta. Nunca se escriben eventos en el HTML ni en el JSON-LD.
 La sección solo aparece con `patrocinadores.listaCompleta: true`, es decir, con
 la lista completa confirmada por el club. Nunca se publica una lista parcial.
 
+## Datos del titular (aviso legal)
+
+Hoy sin datos: no se pinta nada. Cuando el cliente los confirme:
+
+1. En `pizarra/manifest.js`, objeto `titular`: cambia cada `PENDIENTE_CLUB` por
+   el dato (`nombre`, `nif`, `domicilio`, `registro`, `correo`). Lo que no exista
+   (p. ej. `registro` sin ser sociedad, o sin correo) se pone a `null`. No se traducen.
+2. Actualiza la fecha de `legal.updated` (`js/legal-textos.js`, ES, EN, NL y huellas).
+3. Sube el cache-buster, `node tools/generar.js`, `node tools/validar.js --estricto`
+   y `node tools/qa/bateria.js`.
+
+Salen solos: las filas de «Datos identificativos», la frase del responsable (con
+nombre, NIF y domicilio) y, si hay correo, la de ejercicio de derechos y la fila
+de «Correo electrónico» en el contacto del club. Con correo, anota además en
+`CLAUDE.md` la excepción a la regla 8 («sin email»): `validar.js` solo admite la
+dirección de `titular.correo`. Los datos de prueba viven solo en la batería
+(`tools/qa/modulos/titular.js`) y `validar.js` los rechaza en lo servido.
+
 ## Fotos
 
 Fotos reales en `assets/galeria/` con `<nombre>-480.avif`, `-960.avif`,

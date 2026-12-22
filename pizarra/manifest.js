@@ -33,6 +33,17 @@
       imagen:      'assets/img/og-pizarra-pista.jpg'
     },
 
+    /* Titular de la web (aviso legal). Sin datos no se pinta nada. Al rellenarlo
+       (guía: clubs/_plantilla/README.md, «Datos del titular») salen solos el aviso
+       legal, el responsable del tratamiento y, con correo, el contacto. */
+    titular: {
+      nombre:    PENDIENTE_CLUB,
+      nif:       PENDIENTE_CLUB,
+      domicilio: PENDIENTE_CLUB,
+      registro:  PENDIENTE_CLUB,   /* solo si es sociedad; si no, null */
+      correo:    PENDIENTE_CLUB    /* se publica en el aviso legal y en Contacto */
+    },
+
     contacto: {
       whatsapp:        '34659143103',          /* solo dígitos, con prefijo */
       whatsappDisplay: '+34 659 14 31 03',

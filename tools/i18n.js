@@ -316,6 +316,8 @@ function textosSueltosDelManifest(m, render) {
       else ir(v);
     }
   })(copia);
+  /* Los datos del titular (nombre, NIF, dirección…) no se traducen */
+  for (const k of Object.keys(copia.titular || {})) if (render.presente(copia.titular[k])) copia.titular[k] = '§';
   const s = render.crear(copia, 'es', () => '§');
   const out = [];
   for (const [zona, z] of Object.entries(s)) {

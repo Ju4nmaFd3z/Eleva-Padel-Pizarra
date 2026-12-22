@@ -36,7 +36,8 @@ const MODULOS = [
   require('./modulos/hero'),
   require('./modulos/idiomas'),
   require('./modulos/nitidez'),
-  require('./modulos/recorrido')
+  require('./modulos/recorrido'),
+  require('./modulos/titular')
 ];
 
 const RESULTADOS = path.join(__dirname, 'resultados');

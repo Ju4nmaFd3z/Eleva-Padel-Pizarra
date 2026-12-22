@@ -173,6 +173,13 @@ function zonas(html, s, donde) {
     return `${apertura}<!--gen-->${s[id].html}<!--/gen-->`;
   });
 }
+/* `hidden` de las zonas data-seccion según haya datos */
+function visibilidad(html, s) {
+  return html.replace(/<([a-z]+)([^>]*?)\sdata-seccion="([a-z-]+)"([^>]*?)>/g, (m, tag, antes, id, despues) => {
+    if (!s[id]) return m;
+    return `<${tag}${antes.replace(/\shidden\b/g, '')} data-seccion="${id}"${despues.replace(/\shidden\b/g, '')}${s[id].visible ? '' : ' hidden'}>`;
+  });
+}
 /* El club cuyo manifest pinta el español de una zona en un texto de interfaz */
 function crearClub(slug) {
   const data = cargar(path.join(ROOT, slug, 'manifest.js'), '__ELEVA__');
@@ -199,10 +206,7 @@ function generar(slug) {
   html = zonas(html, s, slug);
 
   /* Visibilidad de secciones y de sus enlaces */
-  html = html.replace(/<([a-z]+)([^>]*?)\sdata-seccion="([a-z-]+)"([^>]*?)>/g, (m, tag, antes, id, despues) => {
-    if (!s[id]) return m;
-    return `<${tag}${antes.replace(/\shidden\b/g, '')} data-seccion="${id}"${despues.replace(/\shidden\b/g, '')}${s[id].visible ? '' : ' hidden'}>`;
-  });
+  html = visibilidad(html, s);
 
   /* Superficies alternas (propuesta B, claras): entre las secciones visibles,
      por orden, la primera crema (sin atributo), la siguiente claro… Así una
@@ -245,7 +249,10 @@ function generarPagina(rel) {
   const archivo = path.join(ROOT, rel);
   const original = leerLF(archivo);
   let html = original;
-  if (ZONAS_DE[rel]) html = zonas(html, crearClub(ZONAS_DE[rel]).s, rel);
+  if (ZONAS_DE[rel]) {
+    const { s } = crearClub(ZONAS_DE[rel]);
+    html = visibilidad(zonas(html, s, rel), s);
+  }
   if (rel === 'index.html') html = html.replace(/<!--gen:jsonld-->[\s\S]*?<!--\/gen:jsonld-->/, () => jsonldMarca());
   html = urlsDelSitio(html, rel);
   html = aplicarTextos(html, rel);
