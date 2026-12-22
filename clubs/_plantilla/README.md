@@ -61,6 +61,23 @@ de «Correo electrónico» en el contacto del club. Con correo, anota además en
 dirección de `titular.correo`. Los datos de prueba viven solo en la batería
 (`tools/qa/modulos/titular.js`) y `validar.js` los rechaza en lo servido.
 
+## Retirar la escuela infantil (preparado, sin aplicar)
+
+Solo si el club confirma que las actividades extraescolares la sustituyen. Es un
+solo cambio y un solo commit:
+
+```sh
+node tools/retirar-escuela-infantil.js   # tarjeta y norma de cancelaciones
+# sube el cache-buster en los HTML y en middleware.js
+node tools/generar.js
+node tools/validar.js --estricto
+node tools/qa/bateria.js
+```
+
+La norma queda como «Clases en grupo: la cuota mensual te guarda la plaza en tu
+grupo.», con su inglés y neerlandés ya escritos en el script (texto nuevo: que el
+cliente lo apruebe al confirmar).
+
 ## Fotos
 
 Fotos reales en `assets/galeria/` con `<nombre>-480.avif`, `-960.avif`,
