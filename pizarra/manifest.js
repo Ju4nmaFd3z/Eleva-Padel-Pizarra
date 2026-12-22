@@ -233,6 +233,48 @@
       }
     },
 
+    /* Actividades extraescolares: actividad distinta de la escuela infantil
+       (tarifas.infantil), con sus grupos, horarios y precios; nada se comparte
+       entre las dos y no va en `tarifas` (del IVA de estos precios no dice nada
+       el cartel). Que haya plazas caduca: lleva su propia verificación.
+       desde/hasta: horas de cada grupo (neutras, reloj de 24 h). */
+    extraescolares: {
+      verificado: '2026-10-18',
+      fuente:     'cartel de actividades extraescolares en Instagram',
+      edades: { es: 'De 3 a 12 años.', en: 'Ages 3 to 12.', nl: 'Van 3 t/m 12 jaar.', h: { en: '39f20ae7', nl: '39f20ae7' } },
+      detalle: [
+        { es: 'Grupos por edad y nivel.', en: 'Groups organised by age and level.', nl: 'Groepen ingedeeld op leeftijd en niveau.', h: { en: 'f15818b0', nl: 'f15818b0' } },
+        { es: 'Monitores cualificados.', en: 'Qualified coaches.', nl: 'Gekwalificeerde trainers.', h: { en: 'acbc197c', nl: 'acbc197c' } },
+        { es: 'Deporte y valores.', en: 'Sport and values.', nl: 'Sport en waarden.', h: { en: 'ad7fcd7f', nl: 'ad7fcd7f' } }
+      ],
+      grupos: {
+        titulo: { es: 'Grupos y horarios', en: 'Groups and times', nl: 'Groepen en lestijden', h: { en: '9e3cfd8f', nl: '9e3cfd8f' } },
+        items: [
+          { nombre: { es: 'Grupo 1', en: 'Group 1', nl: 'Groep 1', h: { en: '16e071c8', nl: '16e071c8' } },
+            edad:   { es: 'De 3 a 7 años', en: 'Ages 3 to 7', nl: 'Van 3 t/m 7 jaar', h: { en: '32468784', nl: '32468784' } },
+            dias:   { es: 'Martes y jueves', en: 'Tuesdays and Thursdays', nl: 'Dinsdag en donderdag', h: { en: '8284175a', nl: '8284175a' } },
+            desde: '16:00', hasta: '17:00' },
+          { nombre: { es: 'Grupo 2', en: 'Group 2', nl: 'Groep 2', h: { en: '0ee543b1', nl: '0ee543b1' } },
+            edad:   { es: 'De 8 a 12 años', en: 'Ages 8 to 12', nl: 'Van 8 t/m 12 jaar', h: { en: 'd5f282fb', nl: 'd5f282fb' } },
+            dias:   { es: 'Martes y jueves', en: 'Tuesdays and Thursdays', nl: 'Dinsdag en donderdag', h: { en: '8284175a', nl: '8284175a' } },
+            desde: '17:00', hasta: '18:00' }
+        ]
+      },
+      cuota: {
+        titulo: { es: 'Cuota mensual', en: 'Monthly fee', nl: 'Maandelijks lesgeld', h: { en: '9baea030', nl: '9baea030' } },
+        items: [
+          { cuando: { es: '1 día a la semana', en: '1 day a week', nl: '1 dag per week', h: { en: '6d40f5c9', nl: '6d40f5c9' } }, precio: '25 €' },
+          { cuando: { es: '2 días a la semana', en: '2 days a week', nl: '2 dagen per week', h: { en: 'caca13a8', nl: 'caca13a8' } }, precio: '40 €' }
+        ]
+      },
+      plazas: {
+        verificado: '2026-10-18',
+        fuente:     'cartel de actividades extraescolares en Instagram',
+        texto: { es: 'Plazas abiertas, pero limitadas.', en: 'Sign-ups are open, but places are limited.', nl: 'Je kunt je inschrijven, maar het aantal plaatsen is beperkt.', h: { en: 'da0c7247', nl: 'da0c7247' } }
+      },
+      contacto: { es: 'Información e inscripciones por WhatsApp.', en: 'Information and sign-ups on WhatsApp.', nl: 'Informatie en inschrijven via WhatsApp.', h: { en: '45d39ca1', nl: '45d39ca1' } }
+    },
+
     otrosServicios: {
       verificado: '2026-09-30',
       fuente:     'cartel: Clases y servicios',

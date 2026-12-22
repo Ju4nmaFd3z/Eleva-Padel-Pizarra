@@ -124,7 +124,7 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
       | aviso legal · inicio | legal notice · home | juridische informatie · startpagina | |
       | tratamiento | you | je/jij; el club, we/ons; al club, jullie | |
       | «SNP», «Series Nacionales de Pádel», «Rocha» | sin traducir | sin traducir | nombres propios; publicados en `pools.nota` (SNP, competición por equipos para jugadores aficionados; Rocha, pool propia del club) |
-12. **Cache-buster** `?v=YYYYMMDD[letra]` (hoy `20261222p`) igual en todos los HTML;
+12. **Cache-buster** `?v=YYYYMMDD[letra]` (hoy `20261222q`) igual en todos los HTML;
     subirlo al cambiar CSS, JS o manifest. Imágenes y fuentes reemplazadas: nombre nuevo.
 13. **Git**: trabajo en ramas; push o merge a `main` solo con OK explícito. Commits según
     `CONTRIBUTING.md`: `tipo(ámbito): resumen` en español, presente, minúscula, ≤72,
@@ -183,6 +183,9 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
   cambia, se cambia también la sección IV. Titular, NIF, domicilio, registro y correo: huecos en
   `titular` de `pizarra/manifest.js` (`PENDIENTE_CLUB`, sin nada visible; guía en
   `clubs/_plantilla/README.md`; módulo `titular` de la batería).
+- **Extraescolares** (`extraescolares` del manifest): van dentro de Clases y son otra actividad que la
+  escuela infantil (no comparten grupos ni precios). No van en `tarifas`: el aviso de IVA va bajo las
+  tarjetas de clases y no las alcanza (el cartel no dice nada del IVA).
 - `js/main.js`: idioma, menú móvil (con JS; sin JS el menú se ve desplegado), enlaces de
   WhatsApp con mensaje, avisos con fecha y formulario (sin JS no se muestra: `<noscript>`;
   los canales de Contacto siguen a la vista). No hay botón flotante: «Reservar»

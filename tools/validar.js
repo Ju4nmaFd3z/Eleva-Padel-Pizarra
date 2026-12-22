@@ -87,6 +87,7 @@ function revisarFechas(obj, ruta, archivo) {
 }
 /* Bloques que caducan: si se publican, llevan `verificado` (AAAA-MM-DD) y `fuente` */
 const CADUCAN = ['instalaciones', 'reservas', 'tarifas.pistas', 'tarifas.clases', 'tarifas.infantil',
+  'extraescolares', 'extraescolares.plazas',
   'otrosServicios', 'cancelaciones', 'pools', 'pools.horario', 'colaborar', 'colaborar.disponibilidad', 'contacto.geo'];
 const { presente } = require('../js/render.js');
 function revisarCaducables(m, archivo) {

@@ -71,6 +71,7 @@
     'classes.heading': { es: 'Clases', en: 'Lessons', nl: 'Lessen', h: { en: '86bcee36', nl: '86bcee36' } },
     'classes.vat': { es: 'Precios con IVA incluido.', en: 'Prices include VAT.', nl: 'Prijzen inclusief btw.', h: { en: '814e7dfb', nl: '814e7dfb' } },
     'classes.cta': { es: 'Pregunta por WhatsApp', en: 'Ask us on WhatsApp', nl: 'Vraag het via WhatsApp', h: { en: '37ea6025', nl: '37ea6025' } },
+    'afterschool.heading': { es: 'Actividades extraescolares', en: 'After-school activities', nl: 'Naschoolse activiteiten', h: { en: '6bf42ab0', nl: '6bf42ab0' } },
 
     'pools.heading': { es: 'Pools', en: 'Pools', nl: 'Pools', igual: ['en', 'nl'], h: { en: 'd46fbd72', nl: 'd46fbd72' } },
     'pools.cta': { es: 'Pregunta por WhatsApp', en: 'Ask us on WhatsApp', nl: 'Vraag het via WhatsApp', h: { en: '37ea6025', nl: '37ea6025' } },
@@ -124,6 +125,7 @@
     'home.clubs.visit': { es: 'Ver el club', en: 'View club', nl: 'Naar de club', h: { en: '491f15f6', nl: '491f15f6' } },
 
     'wa.classes': { es: 'Hola, quiero información sobre las clases.', en: 'Hi, I\'d like some information about the lessons.', nl: 'Hallo, ik wil graag informatie over de lessen.', h: { en: 'c008d96f', nl: 'c008d96f' } },
+    'wa.afterschool': { es: 'Hola, quiero información sobre las actividades extraescolares.', en: 'Hi, I\'d like some information about the after-school activities.', nl: 'Hallo, ik wil graag informatie over de naschoolse activiteiten.', h: { en: '7f16ba6a', nl: '7f16ba6a' } },
     'wa.pools': { es: 'Hola, quiero información sobre las pools.', en: 'Hi, I\'d like some information about the pools.', nl: 'Hallo, ik wil graag informatie over de pools.', h: { en: 'b823631e', nl: 'b823631e' } },
     'wa.collab': { es: 'Hola, me interesa colaborar con el club.', en: 'Hi, I\'m interested in partnering with the club.', nl: 'Hallo, ik heb interesse in een samenwerking met de club.', h: { en: 'c5c09f7c', nl: 'c5c09f7c' } },
     'wa.contact': { es: 'Hola, os escribo desde la web.', en: 'Hi, I\'m messaging you from your website.', nl: 'Hallo, ik stuur jullie een bericht via de website.', h: { en: 'dc3a688e', nl: 'dc3a688e' } },

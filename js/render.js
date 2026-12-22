@@ -141,6 +141,38 @@
       visible: !!(cl || inf)
     };
 
+    /* Actividades extraescolares: dentro de Clases y aparte de la escuela
+       infantil (no comparten grupos ni precios). Una tarjeta con los grupos
+       (nombre y edad | días y horas) y otra con la cuota mensual por días a
+       la semana, como las tarifas de pista. */
+    var ex = d.extraescolares;
+    var hayGrupos = presente(ex) && presente(ex.grupos) && presente(ex.grupos.items);
+    var hayCuota = presente(ex) && presente(ex.cuota) && presente(ex.cuota.items);
+    var hayExtra = hayGrupos || hayCuota;
+    function hora(h) { return '<time datetime="' + esc(h) + '">' + esc(h) + '</time>'; }
+    function parrafo(v, cls) { return presente(v) ? '<p' + (cls ? ' class="' + cls + '"' : '') + la(v) + '>' + esc(L(v)) + '</p>' : ''; }
+    s.extraescolares = {
+      html: hayExtra ? parrafo(ex.edades, 'extra-edades') +
+        (presente(ex.detalle) ? lista(ex.detalle, 'lista') : '') +
+        '<div class="tarjetas extra-tarjetas">' +
+        (hayGrupos ? '<article class="tarjeta"><h4 class="tarjeta-titulo"' + la(ex.grupos.titulo) + '>' + esc(L(ex.grupos.titulo)) + '</h4>' +
+          '<ul class="extra-grupos">' + ex.grupos.items.map(function (g) {
+            return '<li><span><span class="extra-grupo"' + la(g.nombre) + '>' + esc(L(g.nombre)) + '</span> ' +
+              '<span' + la(g.edad) + '>' + esc(L(g.edad)) + '</span></span> ' +
+              '<span><span class="extra-dias"' + la(g.dias) + '>' + esc(L(g.dias)) + '</span> ' +
+              '<span class="extra-horas">' + hora(g.desde) + '–' + hora(g.hasta) + '</span></span></li>';
+          }).join('') + '</ul></article>' : '') +
+        (hayCuota ? '<article class="tarjeta"><h4 class="tarjeta-titulo"' + la(ex.cuota.titulo) + '>' + esc(L(ex.cuota.titulo)) + '</h4>' +
+          '<dl class="tarifa">' + ex.cuota.items.map(function (x) {
+            return '<div><dt' + la(x.cuando) + '>' + esc(L(x.cuando)) + '</dt><dd>' + esc(x.precio) + '</dd></div>';
+          }).join('') + '</dl></article>' : '') +
+        '</div>' +
+        (presente(ex.plazas) ? parrafo(ex.plazas.texto, 'extra-plazas') : '') + parrafo(ex.contacto) : '',
+      visible: hayExtra
+    };
+    /* La sección de Clases se ve también si solo hubiera extraescolares */
+    s.clases.visible = s.clases.visible || hayExtra;
+
     /* Pools: insignias reales */
     var p = d.pools;
     var hayPools = !!(p && presente(p.insignias));

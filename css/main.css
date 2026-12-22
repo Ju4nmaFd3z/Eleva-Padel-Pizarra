@@ -146,7 +146,7 @@ body {
 }
 body.sin-scroll { overflow: hidden; }
 img { max-width: 100%; height: auto; display: block; }
-h1, h2, h3 {
+h1, h2, h3, h4 {
   margin: 0 0 1rem;
   color: var(--titulo);
   font-family: var(--fuente-titulos);
@@ -507,6 +507,18 @@ main { counter-reset: seccion; }
   box-shadow: 0 0 16px 1px var(--led-brillo);
   transform-origin: left center;
 }
+/* Extraescolares, dentro de Clases y con sus mismas tarjetas: encabezado
+   propio (es otra actividad), grupos en filas y la cuota como las tarifas */
+.extraescolares { margin-top: var(--esp-bloque); }
+.extraescolares h3 { margin-bottom: var(--esp-3); font-size: clamp(2rem, 7vw, 3.25rem); }
+.extra-edades { color: var(--titulo); font: 600 1.5rem/1.2 var(--fuente-titulos); text-transform: uppercase; }
+.extra-grupos { margin: 0; padding: 0; list-style: none; }
+.extra-grupos li { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-3); padding-block: var(--esp-3); border-top: 1px solid var(--linea); }
+.extra-grupos li > span > span { display: block; }
+.extra-grupo { color: var(--titulo); font: 600 1.375rem/1.1 var(--fuente-titulos); text-transform: uppercase; }
+.extra-dias { color: var(--titulo); font-weight: 500; }
+.extra-horas { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.extra-plazas { color: var(--titulo); font-weight: 500; }
 .tarjeta-titulo { font-size: clamp(1.5rem, 4vw, 1.875rem); letter-spacing: .02em; }
 .precio {
   display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .375rem;
@@ -923,6 +935,7 @@ main:has(> #contacto:not([data-superficie])) ~ .pie { --entra: var(--crema-calid
   .club-cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; gap: clamp(2.5rem, 5vw, 5rem); }
   .tramo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .tarjetas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .extra-tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .seccion-pools {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
     grid-template-areas: 'intro lista' 'cta lista' '. nota';
