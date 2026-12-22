@@ -110,6 +110,7 @@
     'footer.navTitle': { es: 'En esta página', en: 'On this page', nl: 'Op deze pagina', h: { en: 'a4847f7c', nl: 'a4847f7c' } },
     'footer.legalLink': { es: 'Aviso legal y privacidad', en: 'Legal notice and privacy', nl: 'Juridische informatie en privacy', h: { en: '32a29679', nl: '32a29679' } },
     'footer.credit': { es: 'Web hecha por', en: 'Website by', nl: 'Website gemaakt door', h: { en: 'df682e08', nl: 'df682e08' } },
+    'footer.firma': { es: 'Desarrollado por', en: 'Developed by', nl: 'Ontwikkeld door', h: { en: '0ec66315', nl: '0ec66315' } },
 
     'home.logoLabel': { es: 'Eleva Pádel, inicio', en: 'Eleva Pádel, home', nl: 'Eleva Pádel, startpagina', h: { en: 'a8807cf1', nl: 'a8807cf1' } },
     'home.clubs.heading': { es: 'Clubes', en: 'Clubs', nl: 'Clubs', h: { en: '656b4c40', nl: '656b4c40' } },
