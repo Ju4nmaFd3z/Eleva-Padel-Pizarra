@@ -126,8 +126,12 @@ que falla.
   captura: fuera del logo solo negro, dentro el tinte; y al final, o la
   pista 3D a la vista o la imagen fija, nunca nada a medias. Los tiempos
   salen de una semilla por repetición (aparece en el fallo). Una repetición
-  por caso; la QA final, 50:
-  `QA_HERO_REP=50 node tools/qa/bateria.js --modulo hero` (más de una hora; la batería entera así, unos 5700 s).
+  por caso; la QA final, 50, **con dos casos a la vez**:
+  `QA_HERO_REP=50 node tools/qa/bateria.js --modulo hero --paralelo 2` (más de una
+  hora). Con el paralelismo por defecto (hasta 8 navegadores con GPU) algunos casos
+  agotan plazos (`page.goto`, `page.screenshot` o la llegada de la pista 3D) sin que
+  falle ninguna comprobación: es contención del equipo. El valor por defecto de
+  `--paralelo` no cambia: con una repetición (la batería de cada commit) va bien.
 - **nitidez**: el logo nítido mientras crece con el scroll, en el hero de `/`
   y en el telón del hero de /pizarra, a 1440x900 y 390x844 con densidad 1, 2 y 3. Una captura normal no sirve: pide un fotograma nuevo y el
   compositor vuelve a rasterizar, así que una capa estirada sale nítida. Graba
