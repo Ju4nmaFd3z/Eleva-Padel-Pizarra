@@ -707,6 +707,14 @@ button.insignia-pieza { cursor: pointer; -webkit-tap-highlight-color: transparen
 /* ── Contacto ─────────────────────────────────────────────────── */
 .contacto { display: grid; gap: 3rem; }
 .contacto .datos { margin-block: 1.5rem; }
+/* Alturas reservadas para las líneas del idioma más largo: en dos columnas,
+   cambiar de idioma leyendo el formulario no mueve la otra (idiomas,
+   «contacto-estable») */
+.contacto > div > p { min-height: 3lh; }
+@media (min-width: 40rem) { .contacto > div > p { min-height: 2lh; } }
+@media (min-width: 64rem) { .formulario .nota { min-height: 2lh; } }
+/* dirección: el enlace «Cómo llegar» ocupa hasta tres líneas */
+@media (min-width: 64rem) and (max-width: 89.99rem) { .contacto .dato:nth-child(3) { min-height: 10rem; } }
 .mapa { margin: 1.5rem 0 0; }
 .mapa img { width: 100%; aspect-ratio: 5 / 2; object-fit: cover; border: 1px solid var(--linea); }
 .mapa figcaption { margin-top: .375rem; font-size: .875rem; }

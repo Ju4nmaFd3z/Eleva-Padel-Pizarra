@@ -415,6 +415,33 @@ function sinSaltoScroll(pag, nv, modo) {
   });
 }
 
+/* Contacto en dos columnas: al leer en la del formulario, el scroll compensa
+   esa columna y la otra saltaba si ocupaba otra altura en otro idioma. Todo lo
+   de las dos columnas tiene que quedar en el mismo sitio (±2 px) en ES, EN y
+   NL, en todos los anchos de dos columnas. */
+function contactoEstable() {
+  return caso('pizarra · contacto-estable', 'pizarra', false, async (entorno, ok, cargarP) => {
+    const paginas = {};
+    for (const l of ['es', 'en', 'nl']) paginas[l] = (await cargarP('pizarra', vista('1280x800'), { modo: 'reducido', lang: l === 'es' ? null : l })).p;
+    for (const ancho of [1024, 1104, 1200, 1280, 1366, 1424, 1440, 1920]) {
+      const m = {};
+      for (const l of ['es', 'en', 'nl']) {
+        await paginas[l].setViewportSize({ width: ancho, height: 800 });
+        await estabilizar(paginas[l]);
+        m[l] = await paginas[l].evaluate(() => {
+          const s = document.querySelector('#contacto'), arriba = s.getBoundingClientRect().top;
+          return [...s.querySelectorAll('.contacto > div > p, .dato, .mapa, .formulario h3, .formulario label, .formulario .nota, .formulario .boton')]
+            .map(e => Math.round(e.getBoundingClientRect().top - arriba));
+        });
+      }
+      for (const l of ['en', 'nl']) {
+        const salto = Math.max(...m.es.map((v, i) => Math.abs(v - m[l][i])));
+        ok(m.es.length > 8 && salto <= 2, 'Contacto a ' + ancho + ' px se mueve en ' + l, salto + ' px respecto al español');
+      }
+    }
+  }, 120000);
+}
+
 function casos() {
   const lista = [];
   for (const pag of Object.keys(PAGINAS)) for (const lang of ['en', 'nl']) for (const nv of ['390x844', '1280x800']) lista.push(sinEspanol(pag, lang, nv));
@@ -427,6 +454,7 @@ function casos() {
   lista.push(formulario(), sinJs('404'), sinJs('privacidad'), sinJs('mantenimiento'));
   for (const pag of Object.keys(PAGINAS)) for (const nv of ['320x640', '1280x800']) lista.push(listaCerrada(pag, nv));
   for (const pag of ['marca', 'pizarra']) lista.push(sinSaltoScroll(pag, '1280x800', 'reducido'), sinSaltoScroll(pag, '390x844', 'normal'));
+  lista.push(contactoEstable());
   return lista;
 }
 
