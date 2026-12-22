@@ -888,7 +888,9 @@ main:has(> #contacto:not([data-superficie])) ~ .pie { --entra: var(--crema-calid
      el titular se mide por la altura para que quepa entero con los botones */
   .hero-titulo { font-size: clamp(2rem, min(12vw, 12svh), 9rem); margin-bottom: .5rem; }
   .hero-lugar { margin-bottom: 1rem; }
-  .hero-contenido { max-width: 62%; margin-inline: 0; }
+  /* 24rem: en 640×400 los dos botones en neerlandés caben en una fila y el
+     titular no queda pegado a la cabecera */
+  .hero-contenido { max-width: max(62%, 24rem); margin-inline: 0; }
   .hero-contenido .botones { flex-direction: row; flex-wrap: wrap; align-items: normal; }
   .marca-hero {
     --L: min(calc((100svh - var(--alto-cabecera)) * .75), 42vw);
