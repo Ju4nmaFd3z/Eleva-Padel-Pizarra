@@ -935,6 +935,8 @@ main:has(> #contacto:not([data-superficie])) ~ .pie { --entra: var(--crema-calid
   .club-cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; gap: clamp(2.5rem, 5vw, 5rem); }
   .tramo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .tarjetas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* con dos tarjetas (p. ej. sin la escuela infantil) no queda un tercio vacío */
+  .tarjetas:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .extra-tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .seccion-pools {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
