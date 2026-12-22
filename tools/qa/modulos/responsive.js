@@ -5,7 +5,8 @@
    recorre entera pantalla a pantalla y en cada parada revisa
    (lib/en-pagina.js): desborde horizontal, contenido fuera de
    la vista, texto cortado, objetivos < 44 px y campos < 16 px.
-   Además: cabecera sin solapes ni segunda línea, regla del
+   Además: titular dentro de la primera
+   pantalla, cabecera sin solapes ni segunda línea, regla del
    nombre del club (< 408 px oculto, con y sin JS), menú y
    selector de idioma abiertos, idioma aplicado, y el registro
    de la página (consola, errores, peticiones, CSP, terceros).
@@ -71,6 +72,15 @@ function caso(v, pag, lang, modo, rapido) {
         if (pag.idiomas && modo !== 'sinjs') {
           const l = await p.evaluate(() => document.documentElement.lang);
           if (l !== lang) prob.push({ tipo: 'idioma', clave: 'lang=' + l, detalle: 'se esperaba ' + lang });
+        }
+        /* Sin desplazar nada, el titular de `/` y de /pizarra cabe entero bajo
+           la cabecera (en apaisado quedaba fuera). Sin JS el menú va desplegado. */
+        if (pag.cabecera && modo !== 'sinjs') {
+          const t = await p.evaluate(() => {
+            const r = document.querySelector('h1').getBoundingClientRect();
+            return { arriba: Math.round(r.top), abajo: Math.round(r.bottom), alto: innerHeight, cab: Math.round(document.querySelector('.cabecera').getBoundingClientRect().bottom) };
+          });
+          if (t.abajo > t.alto + 1 || t.arriba < t.cab - 1) prob.push({ tipo: 'titular', clave: 'fuera de la primera pantalla', detalle: 'de ' + t.arriba + ' a ' + t.abajo + ' px (visible de ' + t.cab + ' a ' + t.alto + ')' });
         }
         if (pag.cabecera) prob.push(...await p.evaluate(revisarCabecera, { reglaNombre: !!pag.reglaNombre, anchoVista: v.ancho, sinJs: modo === 'sinjs' }));
         await recorrer(p, async () => { prob.push(...await p.evaluate(revisarVista, objetivos(v, modo))); });

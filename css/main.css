@@ -785,10 +785,8 @@ main:has(> #contacto:not([data-superficie])) ~ .pie { --entra: var(--crema-calid
   width: 100%; max-width: var(--ancho); margin-inline: auto;
 }
 .marca-titulo .hero-linea:last-child { color: var(--anillo); }
-@media (min-width: 40rem) {
-  .marca-titulo {
-    --cabe: calc(min(100vw - max(var(--margen), env(safe-area-inset-left)) - max(var(--margen), env(safe-area-inset-right)), var(--ancho)) - var(--L) - 2.25rem);
-  }
+.marca-titulo {
+  --cabe: calc(min(100vw - max(var(--margen), env(safe-area-inset-left)) - max(var(--margen), env(safe-area-inset-right)), var(--ancho)) - var(--L) - 2.25rem);
 }
 .clubes { display: grid; gap: 1.5rem; margin-top: 2rem; }
 .club {
@@ -865,10 +863,6 @@ main:has(> #contacto:not([data-superficie])) ~ .pie { --entra: var(--crema-calid
   .hero-lugar { margin-bottom: 1rem; }
   .hero-contenido { max-width: 62%; margin-inline: 0; }
   .hero-contenido .botones { flex-direction: row; flex-wrap: wrap; align-items: normal; }
-}
-@media (min-aspect-ratio: 1/1) and (max-width: 39.99rem) {
-  .hero-contenido { max-width: 72%; }
-  .paso-texto { font-size: clamp(1.5rem, 8svh, 3rem); }
   .marca-hero {
     --L: min(calc((100svh - var(--alto-cabecera)) * .75), 42vw);
     grid-template-rows: 1fr; grid-template-columns: minmax(0, 1fr) auto;
@@ -876,6 +870,10 @@ main:has(> #contacto:not([data-superficie])) ~ .pie { --entra: var(--crema-calid
   }
   .marca-logo { grid-row: 1; grid-column: 2; }
   .marca-titulo { grid-row: 1; grid-column: 1; align-self: end; font-size: min(clamp(3rem, min(15vw, 26svh), 9rem), var(--cabe) / 2.3); }
+}
+@media (min-aspect-ratio: 1/1) and (max-width: 39.99rem) {
+  .hero-contenido { max-width: 72%; }
+  .paso-texto { font-size: clamp(1.5rem, 8svh, 3rem); }
 }
 
 /* ── 64rem: escritorio y tablets grandes ──────────────────────── */
