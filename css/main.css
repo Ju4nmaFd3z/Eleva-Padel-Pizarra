@@ -895,13 +895,15 @@ main:has(> #contacto:not([data-superficie])) ~ .pie { --entra: var(--crema-calid
   .cabecera { display: flex; align-items: center; gap: 1.25rem; min-height: var(--alto-cabecera); }
   .cabecera-barra { display: contents; }
   .logo { order: 1; margin-right: 0; }
+  /* el hueco visible entre textos es gap + relleno de cada enlace; con relleno,
+     hasta «Pools» pasa de 44px y ningún hueco sale más ancho */
   .menu {
     order: 2; flex: 1;
     display: flex; align-items: center; justify-content: flex-end;
     position: static; padding: 0; overflow: visible; background: none;
   }
-  .menu ul { flex-direction: row; gap: 0 1.125rem; margin: 0; }
-  .menu a { min-height: 44px; font: 500 1rem/1.2 var(--fuente-texto); text-transform: none; white-space: nowrap; }
+  .menu ul { flex-direction: row; gap: 0 .375rem; margin: 0; }
+  .menu a { min-height: 44px; padding-inline: .375rem; font: 500 1rem/1.2 var(--fuente-texto); text-transform: none; white-space: nowrap; }
   .boton-reservar { order: 3; padding-inline: 1rem; }
   .idioma-selector { order: 4; }
   .menu-boton { display: none; }
@@ -948,7 +950,7 @@ main:has(> #contacto:not([data-superficie])) ~ .pie { --entra: var(--crema-calid
    EN y NL con herramientas/cabecera.js: el nombre no toca el menú) */
 @media (min-width: 64rem) and (max-width: 79.99rem) {
   .cabecera { gap: 1rem; }
-  .menu ul { gap: 0 .75rem; }
+  .menu ul { gap: 0; }
   .menu a { font-size: .9375rem; }
 }
 
