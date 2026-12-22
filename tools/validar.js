@@ -220,6 +220,18 @@ try {
   }
 }
 
+/* EXIF, XMP (donde también va el GPS) o IPTC en una imagen. En WebP van en
+   trozos propios del contenedor («EXIF», «XMP »), que pueden no llevar ninguna
+   marca dentro; en AVIF, como elementos «Exif» o «application/rdf+xml». */
+function llevaMetadatos(buf) {
+  if (buf.toString('latin1', 0, 4) === 'RIFF' && buf.toString('latin1', 8, 12) === 'WEBP') {
+    for (let i = 12; i + 8 <= buf.length; i += 8 + buf.readUInt32LE(i + 4) + (buf.readUInt32LE(i + 4) & 1)) {
+      if (['EXIF', 'XMP '].includes(buf.toString('latin1', i, i + 4))) return true;
+    }
+  }
+  return /Exif\0|ns\.adobe\.com\/|22-rdf-syntax-ns|application\/rdf\+xml|<x:xmpmeta|<\?xpacket|Photoshop 3\.0/.test(buf.toString('latin1'));
+}
+
 /* 9. Fotos (tools/fotos) y datos de prueba. Cada archivo de assets/fotos tiene su
    entrada en assets/credits.json con autor, fecha, permiso y personas; con personas
    reconocibles, además, la referencia de su consentimiento (menores incluidos). Y
@@ -236,7 +248,7 @@ try {
     const r = rel(p);
     if (!r.startsWith('assets/fotos/')) continue;
     if (!fotos.some(e => r.replace(/-\d+\.(avif|webp|jpg)$/, '') === e.base)) errores.push(`${r}: foto sin entrada en assets/credits.json (se procesa con tools/fotos)`);
-    if (/Exif\0|ns\.adobe\.com\/xap/.test(fs.readFileSync(p).toString('latin1'))) errores.push(`${r}: la imagen lleva metadatos (EXIF o XMP): procésala con tools/fotos`);
+    if (llevaMetadatos(fs.readFileSync(p))) errores.push(`${r}: la imagen lleva metadatos (EXIF o XMP): procésala con tools/fotos`);
   }
   const ficticio = /FICTICI[AO]|Nombre de prueba/;
   for (const p of texto.concat(path.join(ROOT, 'assets', 'credits.json'))) {
