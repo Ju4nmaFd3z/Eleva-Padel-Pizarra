@@ -5,7 +5,7 @@
      hero se ve y si el dispositivo la aguanta: WebGL2, sin Save-Data ni
      red 2G, sin movimiento reducido, memoria y núcleos razonables;
    · mientras tanto (y si no se carga) se ve la imagen fija de la misma
-     escena; el relevo es un fundido y el encendido de las LED continúa
+     escena; el relevo es un fundido y el encendido de los focos continúa
      donde lo dejó la penumbra del CSS;
    · cámara: el progreso del hero (canal «hero» de scroll.js, el mismo que
      abre el logo) la baja de la vista alta a la altura del jugador; el
@@ -88,7 +88,7 @@
     return gpu;
   }
 
-  /* Encendido de las LED: mientras dure la animación CSS de la penumbra
+  /* Encendido de los focos: mientras dure la animación CSS de la penumbra
      (sobre la imagen fija), la escena sigue su mismo punto. */
   function encendidoCSS() {
     if (!penumbra) return 1;

@@ -124,7 +124,7 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
       | aviso legal · inicio | legal notice · home | juridische informatie · startpagina | |
       | tratamiento | you | je/jij; el club, we/ons; al club, jullie | |
       | «SNP», «Series Nacionales de Pádel», «Rocha» | sin traducir | sin traducir | nombres propios; publicados en `pools.nota` (SNP, competición por equipos para jugadores aficionados; Rocha, pool propia del club) |
-12. **Cache-buster** `?v=YYYYMMDD[letra]` (hoy `20261221a`) igual en todos los HTML;
+12. **Cache-buster** `?v=YYYYMMDD[letra]` (hoy `20261222f`) igual en todos los HTML;
     subirlo al cambiar CSS, JS o manifest. Imágenes y fuentes reemplazadas: nombre nuevo.
 13. **Git**: trabajo en ramas; push o merge a `main` solo con OK explícito. Commits según
     `CONTRIBUTING.md`: `tipo(ámbito): resumen` en español, presente, minúscula, ≤72,
@@ -258,11 +258,16 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
   ≤ 160 KB gzip): reglamento FIP «Rules of Padel» versión «in force as of 1.01.2026»,
   pág. 6 del documento (7 del PDF), diagrama «Laterales – Variante 1»: 2 | 2 | 12 | 2 | 2 m;
   primer tramo pared 3 m + malla hasta 4 m, segundo pared 2 m + malla hasta 3 m, 12 m
-  centrales malla hasta 3 m; fondos 3 + 1 m. Sin puerta, suelo, focos ni entorno. Se crea
+  centrales malla hasta 3 m; fondos 3 + 1 m. Sin puerta ni entorno. **Luz solo de focos en
+  postes** (disposición estándar pendiente de confirmar con el club: 4 postes por fuera de los
+  laterales, a 6 m de la red, 2 proyectores cada uno a 6 m de altura; pág. 9 del reglamento,
+  «Ilumination»): sin tiras de luz ni brillo en el cristal. **Césped azul oscuro** (`CESPED`,
+  #15346B), sin variante de color. La iluminación del césped la calcula su sombreado desde la
+  posición de los postes (con la sombra de la red). Se crea
   por pasos (cediendo el hilo) tras la carga, con el primer gesto o a los 6 s, solo si el hero
   se ve (no al entrar por un ancla) y en equipos aptos (WebGL2 con GPU, sin Save-Data);
-  imagen fija `assets/img/pista-atardecer-*` (y `pista-general-*`, `pista-jugador-*`, `pista-fondo-*`)
-  de la misma escena (si cambia la escena: re-render con nombre nuevo).
+  imagen fija `assets/img/pista-azul-atardecer-*` (y `pista-azul-general-*`, `-jugador-*`,
+  `-fondo-*`) de la misma escena (si cambia la escena: re-render con nombre nuevo).
 - **Borrador de la marca**: `MARCA-borrador.md` y `marca-borrador.js` (raíz, en
   `.gitignore` y `.vercelignore`). `main.js` carga el `.js` solo en localhost con
   `?borrador`; `tools/servidor-local.js` los sirve igualmente (lista `SOLO_LOCAL`), Vercel
@@ -308,7 +313,7 @@ mobile-first, 4 iconos y la integración «web viva» (mezcla de las propuestas 
 despliegues, en la limpieza final). Tramo de cierre (07/10-25/11/2026, detalle en
 `CHANGELOG.md`): datos de los carteles, hero, i18n fase A, M1, C2 y correcciones. Siguen:
 mezcla de las propuestas A, B y C del rediseño claro (22/12/2026, `DISENO.md`); después, la pista
-(focos en postes y césped azul, con sus renders y la imagen para redes) y 5 textos en español (a revisión del usuario; al aprobarlos, sus EN/NL se rehacen), 6 EN/NL
+(focos en postes y césped azul, con sus renders, 22/12/2026). Siguen: 5 textos en español (a revisión del usuario; al aprobarlos, sus EN/NL se rehacen), 6 EN/NL
 revisados (fase B: web y legal integradas el 25/11/2026), 7 legal (hecha el 25/11/2026 en los tres
 idiomas: falta titular y NIF del club) y 8 QA con otro agente. Al final, con OK explícito: sustituir el historial de Git por un único commit
 documentado en `CHANGELOG.md` (plan aprobado, ver memoria; el repo no tiene forks a

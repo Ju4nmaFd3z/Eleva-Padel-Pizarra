@@ -72,6 +72,13 @@ de `/` llevan dentro un fundido cálido (claro → anillo → tinta → negro) d
 `--fundido` de alto; el texto empieza siempre fuera de él. El recorrido del hero
 sale a la crema con `.recorrido-salida`.
 
+## Pista
+
+La misma escena (`js/movimiento/pista.js`) en el 3D y las imágenes fijas.
+Césped azul oscuro `#15346B` (color del material; en pantalla varía con la luz, de
+`#0C1D38` en los rincones a `#2A4E8B` bajo los focos). La luz sale solo de los focos de
+cuatro postes: sin tiras de luz ni brillo en el cristal. Estructura de acero gris neutro.
+
 ## Movimiento
 
 Tokens `--dur-*`, `--curva-*`, `--retardo-*`, `--dist-*`, `--prof-*` (espejo en
