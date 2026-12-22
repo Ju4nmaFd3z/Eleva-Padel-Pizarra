@@ -245,7 +245,7 @@
       detalle: [
         { es: 'Grupos por edad y nivel.', en: 'Groups organised by age and level.', nl: 'Groepen ingedeeld op leeftijd en niveau.', h: { en: 'f15818b0', nl: 'f15818b0' } },
         { es: 'Monitores cualificados.', en: 'Qualified coaches.', nl: 'Gekwalificeerde trainers.', h: { en: 'acbc197c', nl: 'acbc197c' } },
-        { es: 'Deporte y valores.', en: 'Sport and values.', nl: 'Sport en waarden.', h: { en: 'ad7fcd7f', nl: 'ad7fcd7f' } }
+        { es: 'Deporte y valores.', en: 'Sport and values.', nl: 'Sport en normen en waarden.', h: { en: 'ad7fcd7f', nl: 'ad7fcd7f' } }
       ],
       grupos: {
         titulo: { es: 'Grupos y horarios', en: 'Groups and times', nl: 'Groepen en lestijden', h: { en: '9e3cfd8f', nl: '9e3cfd8f' } },
