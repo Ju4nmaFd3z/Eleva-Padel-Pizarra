@@ -80,6 +80,18 @@ cliente lo apruebe al confirmar).
 
 ## Fotos
 
-Fotos reales en `assets/galeria/` con `<nombre>-480.avif`, `-960.avif`,
-`-1440.avif` y `-960.jpg`, y una entrada en `galeria` del manifest. Sin fotos,
-la sección no se muestra. Anota cada foto en `assets/credits.json`.
+Las fotos reales se procesan con `tools/fotos` (guía: `tools/fotos/README.md`):
+del original, guardado **fuera del repositorio**, salen en `assets/fotos/` los
+AVIF, WebP y JPEG de cada ancho, sin metadatos, y la entrada de
+`assets/credits.json`. No se preparan a mano.
+
+```sh
+cd tools/fotos && npm ci   # una vez
+node procesar.js --hueco galeria --nombre <nombre> --original <ruta> \
+  --autor "…" --fecha AAAA-MM-DD --permiso "…" --personas ninguna --alt "…"
+```
+
+Hay huecos para la galería (`galeria`), el equipo (`equipo`) y la tarjeta del club
+en `/` (`club`); la herramienta imprime lo que hay que pegar en el manifest o en
+`index.html`. Con menores o adultos reconocibles exige `--consentimiento`, y
+`tools/validar.js` falla si falta. Sin fotos, la galería no se muestra.
