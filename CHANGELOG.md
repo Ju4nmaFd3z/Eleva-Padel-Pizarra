@@ -10,7 +10,59 @@ retiraron por no estar confirmados no se repiten aquí.
 
 ---
 
-## Tramo de cierre (del 7 de octubre al 26 de noviembre de 2026, en curso)
+## Rediseño claro y preparación de la entrega (9 al 22 de diciembre de 2026)
+
+El club vio la web y le pareció desnuda. Se prepararon propuestas de rediseño en ramas
+separadas y en `rediseno` quedó una mezcla de las tres (A, B y C), documentada en
+`DISENO.md`.
+
+### Rediseño visual
+
+- **Base clara** (crema y claro alternos), con lo oscuro solo en la cabecera, el hero, Pools y
+  el pie, y fundidos cálidos entre unos y otros. Colores a través de variables semánticas,
+  escala de espacios y un solo tratamiento del rótulo pequeño.
+- **`/pizarra`**: el hero pasa a ser un tramo `sticky`, de unas 2,4 pantallas, en el que la
+  cámara recorre la pista con las frases de instalaciones. Apartados recompuestos (ficha
+  técnica y tabla de tarifas, imagen a lo ancho con columnas de cifra grande, Pools en negro)
+  y «Colaborar» en la cabecera.
+- **`/`**: la pista al atardecer detrás del logo. La 404, `/privacidad` y el plano del
+  contacto (ahora en claro) pasan al mismo sistema.
+- **Pista 3D**: la luz sale solo de focos en postes, sin tiras de luz ni brillo en el cristal,
+  y el césped es azul oscuro. Imágenes fijas e imágenes para redes renovadas desde la misma
+  escena, con el logo oficial.
+- El titular de `/` se ve en la primera pantalla en apaisado y sigue legible cuando el logo
+  pasa por detrás.
+
+### Contenido y entrega
+
+- **Actividades extraescolares** publicadas en Clases, aparte de la escuela infantil, desde el
+  cartel del club (verificado el 18/10/2026). La retirada de la escuela infantil queda
+  preparada en un script, sin aplicar.
+- **Huecos del titular** en el aviso legal y el contacto, en los tres idiomas: se rellenan en
+  un solo objeto del manifest y hoy no se ve nada.
+- **`tools/fotos`**: del original a la web en un paso, sin metadatos, con resolución mínima,
+  punto de interés y autorización obligatoria cuando hay personas reconocibles.
+- Firma del pie: «Desarrollado por Biznaga Consulting» (mantenimiento conserva la anterior).
+
+### Correcciones y herramientas
+
+- El logo de `/` se ve nítido mientras crece con el scroll; módulo `nitidez` en la batería.
+- Cambiar de idioma ya no mueve lo que se está leyendo, tampoco en Contacto.
+- El `pre-commit` comprueba lo preparado y no la copia de trabajo.
+- `validar.js` avisa de la caducidad el mismo día 90 (la batería imprime los avisos), de
+  dominios de la marca que no son el del sitio, y rechaza fotos sin registro o con metadatos
+  (también GPS o XMP en WebP y AVIF) y datos de prueba en lo servido. La batería comprueba
+  además que lo servido apunte solo al dominio del sitio, el recorrido del hero y los huecos
+  del titular.
+- Menú de escritorio con los huecos iguales; en apaisado estrecho (640×400) el titular de
+  `/pizarra` deja de quedar pegado a la cabecera en neerlandés; sin la escuela infantil, las
+  tarjetas de clases reparten todo el ancho.
+- Ajustes de inglés y neerlandés tras una segunda revisión (aviso legal y extraescolares).
+- La pasada del hero con 50 repeticiones se lanza con dos casos a la vez.
+
+---
+
+## Tramo de cierre (del 7 de octubre al 26 de noviembre de 2026)
 
 Empieza el 07/10/2026, con la integración «web viva» aprobada por el propietario.
 
