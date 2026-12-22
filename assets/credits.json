@@ -34,7 +34,7 @@
       "status": "reales"
     },
     {
-      "file": "../maps/pizarra.svg",
+      "file": "../maps/pizarra-claro.svg",
       "description": "Plano de situación del club (contacto de /pizarra), generado con clubs/_plantilla/generar-mapa.js desde las coordenadas confirmadas el 30-09-2026",
       "source": "OpenStreetMap",
       "license": "ODbL (Open Database License)",

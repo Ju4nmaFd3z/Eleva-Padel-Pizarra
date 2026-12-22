@@ -7,7 +7,7 @@
   <meta name="description" content="Aviso legal, política de cancelaciones, privacidad y cookies de Eleva Pádel y de su club Eleva Pádel Pizarra, en Pizarra (Málaga)." data-i18n-attr="content:legal.description">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#000000">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -17,11 +17,13 @@
        misma fuente que /pizarra. Idioma: el guardado o el del navegador
        (js/idioma.js, antes de pintar); sin JS, en español y sin selector.
        La versión que vale legalmente es la española. -->
-  <script src="js/idioma.js?v=20261222d"></script>
+  <script src="js/idioma.js?v=20261222e"></script>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-600-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css?v=20261222d">
+  <link rel="stylesheet" href="css/fonts.css?v=20261222e">
   <style>
     :root {
+      color-scheme: light;
+      --texto: #181411; --rotulo: #605246; --linea-clara: rgba(96, 82, 70, .28); --cristal: rgba(255, 255, 255, .45);
       --negro: #000; --tinta: #181411; --crema: #EDE4DC; --claro: #DBD2CC;
       --beige: #947E6B; --anillo: #A18572; --linea: rgba(161, 133, 114, .35);
       --tam-icono: 1.125em;
@@ -31,23 +33,24 @@
     html { -webkit-text-size-adjust: 100%; }
     @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
     body {
-      margin: 0; background: var(--negro); color: var(--claro);
+      margin: 0; overflow-x: clip; background: var(--crema); color: var(--texto);
       font: 400 1.0625rem/1.65 'Barlow', system-ui, sans-serif;
       overflow-wrap: break-word;
     }
     .i18n-pendiente [data-i18n], .i18n-pendiente [data-i18n-html], .i18n-pendiente [data-gen] { visibility: hidden; }
 
-    a { color: var(--crema); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
-    a:focus-visible, button:focus-visible { outline: 3px solid var(--crema); outline-offset: 3px; }
+    a { color: var(--texto); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+    a:focus-visible, button:focus-visible { outline: 3px solid var(--texto); outline-offset: 3px; }
+    .barra :focus-visible { outline-color: var(--crema); }
     @media (hover: hover) { a:hover { text-decoration-thickness: 2px; } }
-    strong { color: var(--crema); font-weight: 500; }
-    code { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: .9em; color: var(--crema); white-space: nowrap; }
+    strong { color: var(--texto); font-weight: 500; }
+    code { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: .9em; color: var(--texto); white-space: nowrap; }
     .icono { width: var(--tam-icono); height: var(--tam-icono); flex-shrink: 0; stroke: currentColor; }
 
     .saltar {
       position: absolute; left: 1rem; top: -10rem; z-index: 70;
       display: inline-flex; align-items: center; min-height: 44px; padding: .5rem 1rem;
-      background: var(--crema); color: var(--negro); font-weight: 500; text-decoration: none;
+      background: var(--texto); color: var(--crema); font-weight: 500; text-decoration: none;
     }
     .saltar:focus { top: 1rem; }
 
@@ -57,7 +60,8 @@
     }
 
     /* Cabecera: volver a la marca o al club · idioma */
-    .barra { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem 1rem; margin-bottom: 2rem; }
+    /* franja oscura a todo el ancho, como la cabecera del sitio */
+    .barra { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem 1rem; margin: calc(-1 * max(.75rem, env(safe-area-inset-top))) 0 2.5rem; padding: max(.75rem, env(safe-area-inset-top)) 0 .75rem; background: var(--negro); box-shadow: 0 0 0 100vmax var(--negro); clip-path: inset(0 -100vmax); }
     /* En móvil, los dos enlaces siempre en columna: en fila cabían o no según
        hubiera llegado ya Barlow Condensed, y la cabecera cambiaba de alto (CLS). */
     .volver { display: flex; flex-direction: column; align-items: flex-start; gap: 0 1.25rem; }
@@ -69,7 +73,8 @@
     }
     @media (hover: hover) { .volver a:hover { color: #fff; } }
 
-    /* Selector de idioma: el mismo de la web (css/main.css y 404.html) */
+    /* Selector de idioma: el mismo de la web (css/main.css y 404.html),
+       en la franja oscura */
     .idioma-selector { position: relative; flex-shrink: 0; text-align: left; }
     .idioma-boton {
       display: inline-flex; align-items: center; justify-content: center; gap: .125rem;
@@ -96,43 +101,43 @@
     .idioma:focus-visible { outline-offset: -3px; }
 
     /* Documento */
-    h1, h2 { margin: 0; color: var(--crema); font: var(--titulo); text-transform: uppercase; letter-spacing: .01em; }
+    h1, h2 { margin: 0; color: var(--texto); font: var(--titulo); text-transform: uppercase; letter-spacing: .01em; }
     h1 { font-size: clamp(2.25rem, 9vw, 3.5rem); line-height: 1.02; margin-bottom: 1rem; }
     h2 { font-size: clamp(1.75rem, 6.5vw, 2.5rem); margin-bottom: 1.5rem; }
-    h3 { margin: 2.25rem 0 .75rem; color: var(--crema); font-size: 1.25rem; font-weight: 500; line-height: 1.3; }
-    h4 { margin: 1.75rem 0 .5rem; color: var(--crema); font-size: 1.0625rem; font-weight: 500; line-height: 1.35; }
+    h3 { margin: 2.25rem 0 .75rem; color: var(--texto); font-size: 1.25rem; font-weight: 500; line-height: 1.3; }
+    h4 { margin: 1.75rem 0 .5rem; color: var(--texto); font-size: 1.0625rem; font-weight: 500; line-height: 1.35; }
     p { margin: 0 0 1rem; }
     .antetitulo, .etiqueta {
-      margin: 0 0 .5rem; color: var(--anillo);
-      font-size: .875rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
+      margin: 0 0 .5rem; color: var(--rotulo);
+      font-size: .875rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
     }
-    .fecha { color: var(--anillo); font-size: .9375rem; }
+    .fecha { color: var(--rotulo); font-size: .9375rem; }
     .caja, .aviso-traduccion {
       margin: 1.5rem 0; padding: 1rem 1.25rem;
-      background: var(--tinta); border-left: 3px solid var(--beige);
+      background: var(--cristal); border-left: 3px solid var(--beige);
     }
     .caja > :last-child { margin-bottom: 0; }
     /* «Vale el español»: solo en inglés y neerlandés (main.js le quita hidden) */
-    .aviso-traduccion { margin-bottom: 0; color: var(--crema); }
+    .aviso-traduccion { margin-bottom: 0; color: var(--texto); }
     .aviso-traduccion[hidden] { display: none; }
 
-    .indice { margin: 2rem 0 0; padding: .75rem 1.25rem; background: var(--tinta); border: 1px solid var(--linea); }
+    .indice { margin: 2rem 0 0; padding: .75rem 1.25rem; background: var(--cristal); border: 1px solid var(--linea-clara); }
     .indice-titulo { margin: .25rem 0; }
     .indice ol { margin: 0; padding: 0; list-style: none; counter-reset: seccion; }
     .indice li { counter-increment: seccion; }
     .indice a { display: flex; align-items: center; gap: .625rem; min-height: 44px; text-decoration: none; }
-    .indice a::before { content: counter(seccion, upper-roman) "."; min-width: 2.25rem; color: var(--anillo); font-weight: 500; }
+    .indice a::before { content: counter(seccion, upper-roman) "."; min-width: 2.25rem; color: var(--rotulo); font-weight: 500; }
     @media (hover: hover) { .indice a:hover { text-decoration: underline; } }
 
-    section { margin-top: 3.5rem; padding-top: 2.5rem; border-top: 1px solid var(--linea); }
+    section { margin-top: 3.5rem; padding-top: 2.5rem; border-top: 1px solid var(--linea-clara); }
     .puntos { margin: 0 0 1rem; padding-left: 1.25rem; }
     .puntos li { margin-bottom: .5rem; }
-    .puntos li::marker { color: var(--beige); }
+    .puntos li::marker { color: var(--rotulo); }
 
     /* Fichas (dato y valor): en móvil uno debajo del otro, nada se parte */
-    .ficha { margin: 1.25rem 0; border-top: 1px solid var(--linea); }
-    .ficha > div { padding: .75rem 0; border-bottom: 1px solid var(--linea); }
-    .ficha dt { color: var(--crema); font-weight: 500; }
+    .ficha { margin: 1.25rem 0; border-top: 1px solid var(--linea-clara); }
+    .ficha > div { padding: .75rem 0; border-bottom: 1px solid var(--linea-clara); }
+    .ficha dt { color: var(--texto); font-weight: 500; }
     .ficha dd { margin: .25rem 0 0; }
     @media (min-width: 40rem) {
       .ficha > div { display: grid; grid-template-columns: 11.5rem 1fr; gap: 1.25rem; }
@@ -140,14 +145,14 @@
     }
 
     .derechos { margin: 1.25rem 0 2rem; padding: 0; list-style: none; display: grid; gap: .75rem; }
-    .derechos li { display: flex; flex-direction: column; gap: .375rem; padding: 1rem 1.25rem; background: var(--tinta); border: 1px solid var(--linea); }
-    .derecho { color: var(--crema); font-weight: 500; }
+    .derechos li { display: flex; flex-direction: column; gap: .375rem; padding: 1rem 1.25rem; background: var(--cristal); border: 1px solid var(--linea-clara); }
+    .derecho { color: var(--texto); font-weight: 500; }
     @media (min-width: 40rem) {
       .derechos { grid-template-columns: 1fr 1fr; }
       .derechos li:last-child:nth-child(odd) { grid-column: 1 / -1; }
     }
 
-    .guardado { margin: 1.25rem 0; padding: .25rem 1.25rem 0; background: var(--tinta); border: 1px solid var(--linea); }
+    .guardado { margin: 1.25rem 0; padding: .25rem 1.25rem 0; background: var(--cristal); border: 1px solid var(--linea-clara); }
     .guardado h4 { margin: .75rem 0 0; font-size: 1.125rem; }
     .guardado .ficha { margin: .5rem 0 0; }
     .guardado .ficha > div:last-child { border-bottom: 0; }
@@ -156,14 +161,14 @@
     .normas .bloque h3 { margin-top: 1.75rem; }
     .normas .lista { margin: 0 0 1rem; padding-left: 1.25rem; }
     .normas .lista li { margin-bottom: .5rem; }
-    .normas .lista li::marker { color: var(--beige); }
-    .norma-rotulo { color: var(--crema); font-weight: 500; }
+    .normas .lista li::marker { color: var(--rotulo); }
+    .norma-rotulo { color: var(--texto); font-weight: 500; }
     .normas .nota { margin-top: 1.25rem; }
 
     .navegadores { margin: 0 0 1rem; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0 1.75rem; }
     .navegadores a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 
-    .pie { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--linea); color: var(--claro); font-size: .9375rem; text-align: center; }
+    .pie { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--linea-clara); color: var(--texto); font-size: .9375rem; text-align: center; }
     .pie p { margin: 0 0 .5rem; }
   </style>
   <noscript><style>.idioma-selector { display: none; }</style></noscript>
@@ -389,10 +394,10 @@
 
   </div>
 
-  <script src="js/translations.js?v=20261222d" defer></script>
-  <script src="js/legal-textos.js?v=20261222d" defer></script>
-  <script src="pizarra/manifest.js?v=20261222d" defer></script>
-  <script src="js/render.js?v=20261222d" defer></script>
-  <script src="js/main.js?v=20261222d" defer></script>
+  <script src="js/translations.js?v=20261222e" defer></script>
+  <script src="js/legal-textos.js?v=20261222e" defer></script>
+  <script src="pizarra/manifest.js?v=20261222e" defer></script>
+  <script src="js/render.js?v=20261222e" defer></script>
+  <script src="js/main.js?v=20261222e" defer></script>
 </body>
 </html>

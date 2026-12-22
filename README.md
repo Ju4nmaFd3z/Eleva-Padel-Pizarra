@@ -178,7 +178,7 @@ de cada traducción (`{ es, en, nl, h: { en, nl } }`):
 - `assets/img/og-pizarra.jpg`: imagen para redes (1200×630), recortada del hero.
 - `assets/img/team-lorena.jpg`: equipo.
 - `assets/pools/opt/`: insignias de los pools (AVIF 240/480/720 y JPEG 480).
-- `assets/maps/pizarra.svg`: plano del pie (© OpenStreetMap contributors, ODbL).
+- `assets/maps/pizarra-claro.svg`: plano del pie (© OpenStreetMap contributors, ODbL).
 - Galería: vacía hasta que haya fotos reales (ver `clubs/_plantilla/README.md`).
 
 Procedencia y licencias en `assets/credits.json` (interno). Si sustituyes una

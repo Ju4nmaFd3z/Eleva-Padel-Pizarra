@@ -22,7 +22,8 @@ Solo se publica lo que el club ha confirmado. Lo pendiente se queda como
    El JSON-LD, los enlaces de reservas y WhatsApp y todas las secciones los
    escribe el generador: no se tocan a mano.
 4. **Plano del pie**, solo con coordenadas confirmadas:
-   `node clubs/_plantilla/generar-mapa.js <lat> <lng> assets/maps/<slug>.svg`
+   `node clubs/_plantilla/generar-mapa.js <lat> <lng> assets/maps/<slug>.svg` y pásalo a claro con
+   `node clubs/_plantilla/generar-mapa.js --claro assets/maps/<slug>.svg assets/maps/<slug>.svg`
    y `contacto.mapImage: '../assets/maps/<slug>.svg'`. Anota el plano en
    `assets/credits.json` (OpenStreetMap, ODbL).
 5. **Generar y validar**: `node tools/generar.js` y `node tools/validar.js`
