@@ -10,12 +10,12 @@
       "status": "provisional: excepción acordada con el cliente; se usa sin rotular como ilustrativa. Sustituir por foto real cuando llegue (CONFIRMAR.md)."
     },
     {
-      "file": "og-pizarra.jpg",
-      "description": "Recorte 800×420 de hero.jpg reescalado a 1200×630 para redes sociales",
-      "source": "Derivada de hero.jpg",
-      "license": "La de hero.jpg",
-      "credit": "Autor no identificado",
-      "status": "provisional: sigue a hero.jpg"
+      "file": "og-pizarra-pista.jpg, og-marca-pista.jpg",
+      "description": "Imágenes para redes (1200×630) de /pizarra y /: render de la pista 3D con el logo oficial y el nombre",
+      "source": "Render propio de js/movimiento/pista.js (three.js r186, Chromium + Playwright) y sharp",
+      "license": "Propia",
+      "credit": "Biznaga Consulting",
+      "status": "definitivo hasta que haya foto real de las pistas"
     },
     {
       "file": "team-lorena.jpg",

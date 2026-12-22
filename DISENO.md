@@ -74,7 +74,7 @@ sale a la crema con `.recorrido-salida`.
 
 ## Pista
 
-La misma escena (`js/movimiento/pista.js`) en el 3D y las imágenes fijas.
+La misma escena (`js/movimiento/pista.js`) en el 3D, las imágenes fijas y las de redes.
 Césped azul oscuro `#15346B` (color del material; en pantalla varía con la luz, de
 `#0C1D38` en los rincones a `#2A4E8B` bajo los focos). La luz sale solo de los focos de
 cuatro postes: sin tiras de luz ni brillo en el cristal. Estructura de acero gris neutro.

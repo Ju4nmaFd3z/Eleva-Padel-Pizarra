@@ -175,7 +175,8 @@ de cada traducción (`{ es, en, nl, h: { en, nl } }`):
 - `assets/img/hero.jpg`: foto de la tarjeta del club en `/` (ya no está en el hero del club).
 - `assets/img/pista-azul-*`: imágenes fijas de la pista 3D, renderizadas de la misma escena
   (`js/movimiento/pista.js`). Si cambia la escena, se renderizan con nombre nuevo.
-- `assets/img/og-pizarra.jpg`: imagen para redes (1200×630), recortada del hero.
+- `assets/img/og-marca-pista.jpg` y `og-pizarra-pista.jpg`: imágenes para redes (1200×630) de
+  `/` y `/pizarra`: la pista con el logo oficial y el nombre.
 - `assets/img/team-lorena.jpg`: equipo.
 - `assets/pools/opt/`: insignias de los pools (AVIF 240/480/720 y JPEG 480).
 - `assets/maps/pizarra-claro.svg`: plano del pie (© OpenStreetMap contributors, ODbL).

@@ -124,7 +124,7 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
       | aviso legal · inicio | legal notice · home | juridische informatie · startpagina | |
       | tratamiento | you | je/jij; el club, we/ons; al club, jullie | |
       | «SNP», «Series Nacionales de Pádel», «Rocha» | sin traducir | sin traducir | nombres propios; publicados en `pools.nota` (SNP, competición por equipos para jugadores aficionados; Rocha, pool propia del club) |
-12. **Cache-buster** `?v=YYYYMMDD[letra]` (hoy `20261222f`) igual en todos los HTML;
+12. **Cache-buster** `?v=YYYYMMDD[letra]` (hoy `20261222g`) igual en todos los HTML;
     subirlo al cambiar CSS, JS o manifest. Imágenes y fuentes reemplazadas: nombre nuevo.
 13. **Git**: trabajo en ramas; push o merge a `main` solo con OK explícito. Commits según
     `CONTRIBUTING.md`: `tipo(ámbito): resumen` en español, presente, minúscula, ≤72,
@@ -267,7 +267,7 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
   por pasos (cediendo el hilo) tras la carga, con el primer gesto o a los 6 s, solo si el hero
   se ve (no al entrar por un ancla) y en equipos aptos (WebGL2 con GPU, sin Save-Data);
   imagen fija `assets/img/pista-azul-atardecer-*` (y `pista-azul-general-*`, `-jugador-*`,
-  `-fondo-*`) de la misma escena (si cambia la escena: re-render con nombre nuevo).
+  `-fondo-*`; para redes, `og-marca-pista.jpg` y `og-pizarra-pista.jpg`) de la misma escena (si cambia la escena: re-render con nombre nuevo).
 - **Borrador de la marca**: `MARCA-borrador.md` y `marca-borrador.js` (raíz, en
   `.gitignore` y `.vercelignore`). `main.js` carga el `.js` solo en localhost con
   `?borrador`; `tools/servidor-local.js` los sirve igualmente (lista `SOLO_LOCAL`), Vercel
@@ -313,7 +313,7 @@ mobile-first, 4 iconos y la integración «web viva» (mezcla de las propuestas 
 despliegues, en la limpieza final). Tramo de cierre (07/10-25/11/2026, detalle en
 `CHANGELOG.md`): datos de los carteles, hero, i18n fase A, M1, C2 y correcciones. Siguen:
 mezcla de las propuestas A, B y C del rediseño claro (22/12/2026, `DISENO.md`); después, la pista
-(focos en postes y césped azul, con sus renders, 22/12/2026). Siguen: 5 textos en español (a revisión del usuario; al aprobarlos, sus EN/NL se rehacen), 6 EN/NL
+(focos en postes y césped azul, con sus renders y las imágenes para redes, 22/12/2026). Siguen: 5 textos en español (a revisión del usuario; al aprobarlos, sus EN/NL se rehacen), 6 EN/NL
 revisados (fase B: web y legal integradas el 25/11/2026), 7 legal (hecha el 25/11/2026 en los tres
 idiomas: falta titular y NIF del club) y 8 QA con otro agente. Al final, con OK explícito: sustituir el historial de Git por un único commit
 documentado en `CHANGELOG.md` (plan aprobado, ver memoria; el repo no tiene forks a

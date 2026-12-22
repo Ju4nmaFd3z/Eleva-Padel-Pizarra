@@ -30,7 +30,7 @@
     /* Para el JSON-LD (tools/generar.js) */
     seo: {
       descripcion: 'Club de pádel con 4 pistas exteriores de cristal con iluminación LED y zona chill-out en Pizarra, Málaga.',
-      imagen:      'assets/img/og-pizarra.jpg'
+      imagen:      'assets/img/og-pizarra-pista.jpg'
     },
 
     contacto: {

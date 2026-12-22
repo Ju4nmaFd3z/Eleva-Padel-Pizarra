@@ -126,7 +126,8 @@
     'meta.pizarra.title': { es: 'Eleva Pádel Pizarra, club de pádel en Pizarra', en: 'Eleva Pádel Pizarra, padel club in Pizarra', nl: 'Eleva Pádel Pizarra, padelclub in Pizarra', h: { en: 'b6a6dfb6', nl: 'b6a6dfb6' } },
     'meta.pizarra.description': { es: 'Club de pádel en Pizarra, Málaga, con 4 pistas exteriores de cristal, iluminación LED y zona chill-out. Reserva por Vola, por WhatsApp o en recepción.', en: 'Padel club in Pizarra, Málaga, with 4 outdoor glass courts, LED lighting and a chill-out area. Book on Vola, on WhatsApp or at reception.', nl: 'Padelclub in Pizarra, Málaga, met 4 glazen buitenbanen, ledverlichting en een chill-outzone. Reserveer via Vola, via WhatsApp of bij de receptie.', h: { en: 'ecfbfb9a', nl: 'ecfbfb9a' } },
     'meta.pizarra.ogDescription': { es: '4 pistas exteriores de cristal, iluminación LED y zona chill-out en Pizarra, Málaga.', soloEs: true },
-    'meta.pizarra.ogImageAlt': { es: 'Jugador de pádel golpeando la bola', soloEs: true },
+    'meta.marca.ogImageAlt': { es: 'Logotipo de Eleva Pádel sobre una pista de pádel en 3D con césped azul y focos en postes', soloEs: true },
+    'meta.pizarra.ogImageAlt': { es: 'Logotipo de Eleva Pádel y el nombre Eleva Pádel Pizarra junto a una pista de pádel en 3D con césped azul y focos en postes', soloEs: true },
 
     /* Página 404 */
     'e404.title': { es: 'Página no encontrada | Eleva Pádel', en: 'Page not found | Eleva Pádel', nl: 'Pagina niet gevonden | Eleva Pádel', h: { en: '11e99795', nl: '11e99795' } },
