@@ -48,8 +48,8 @@ arriba y abajo de cada apartado. Márgenes laterales `--margen`, columna
   (3rem), radio de 2px; el color sale del contexto.
 - **Hueco de imagen** (`.hueco`): proporción fija y filete inferior. Hoy, render
   de la pista; con foto real del club, la foto.
-- **Filete de luz** (`--led-brillo`): canto superior de tarjetas, paneles de
-  Cancelaciones y tarjeta del club. Es interfaz, no la pista.
+- **Filete de luz** (`--led-brillo`, nunca sobre una imagen de la pista: ahí, filete plano o nada): canto superior de tarjetas y paneles de
+  Cancelaciones. Es interfaz, no la pista.
 - **Panel de cristal claro**: blanco translúcido con borde `--linea`
   (Cancelaciones, formulario, fichas de `/privacidad`).
 

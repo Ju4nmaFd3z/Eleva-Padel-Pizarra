@@ -392,8 +392,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   .hero-titulo { font-size: clamp(2.75rem, min(21vw, 9.5svh), 9rem); }
 }
 
-/* Frases del recorrido: paneles de «cristal de pista» con su canto LED,
-   sobre la escena. Fondo tinta al 86 %: crema sobre él ≥ 11:1 aunque detrás
+/* Frases del recorrido: paneles sobre la escena, sin canto de luz (la pista
+   no lleva tiras LED y un canto iluminado encima lo parecería). Fondo tinta al 86 %: crema sobre él ≥ 11:1 aunque detrás
    esté el resplandor más claro del cielo (#83705F). */
 .recorrido-pasos {
   position: relative; z-index: 1;
@@ -418,12 +418,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   border: 1px solid var(--linea);
   color: var(--crema);
   font: 600 clamp(1.75rem, 7vw, 3rem)/.95 var(--fuente-titulos); text-transform: uppercase;
-}
-.paso-texto::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; pointer-events: none;
-  background: linear-gradient(to right, var(--beige), var(--crema) 50%, var(--beige));
-  box-shadow: 0 0 18px 1px var(--led-brillo);
-  transform-origin: 0 50%;
 }
 /* Salida a la luz: el tramo se cubre de crema de abajo arriba */
 .recorrido-salida {
@@ -471,10 +465,11 @@ main { counter-reset: seccion; }
 .hueco { position: relative; margin: 0; overflow: hidden; background: var(--tinta); }
 .hueco img { width: 100%; height: 100%; object-fit: cover; }
 .hueco-16x10 { aspect-ratio: 16 / 10; }
-/* filete LED en el borde inferior: el mismo canto que las tarjetas */
+/* filete plano de interfaz en el borde inferior: sobre una imagen de la pista
+   no lleva degradado ni brillo (no es una tira de luz) */
 .hueco::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
-  background: linear-gradient(to right, var(--beige), var(--crema) 50%, var(--beige));
+  background: var(--anillo);
 }
 
 /* ── 01 El club: ficha técnica en filas, imagen y tabla de tarifas ──
@@ -809,8 +804,7 @@ main:has(> #contacto:not([data-superficie])) ~ .pie { --entra: var(--crema-calid
 }
 .club::before {
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; z-index: 1;
-  background: linear-gradient(to right, var(--beige), var(--anillo) 50%, var(--beige));
-  box-shadow: 0 0 16px 1px var(--led-brillo);
+  background: var(--anillo);
 }
 .club-foto { position: relative; overflow: hidden; background: var(--tinta); }
 .club-foto img { transition: scale var(--dur-larga) var(--curva-salida); }
