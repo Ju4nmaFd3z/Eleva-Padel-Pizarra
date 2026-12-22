@@ -124,14 +124,14 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
       | aviso legal · inicio | legal notice · home | juridische informatie · startpagina | |
       | tratamiento | you | je/jij; el club, we/ons; al club, jullie | |
       | «SNP», «Series Nacionales de Pádel», «Rocha» | sin traducir | sin traducir | nombres propios; publicados en `pools.nota` (SNP, competición por equipos para jugadores aficionados; Rocha, pool propia del club) |
-12. **Cache-buster** `?v=YYYYMMDD[letra]` (hoy `20261222q`) igual en todos los HTML;
+12. **Cache-buster** `?v=YYYYMMDD[letra]` (hoy `20261222t`) igual en todos los HTML;
     subirlo al cambiar CSS, JS o manifest. Imágenes y fuentes reemplazadas: nombre nuevo.
 13. **Git**: trabajo en ramas; push o merge a `main` solo con OK explícito. Commits según
     `CONTRIBUTING.md`: `tipo(ámbito): resumen` en español, presente, minúscula, ≤72,
     cuerpo con fuente y fecha si toca datos, un cambio lógico por commit, sin emojis y
     **sin firmas ni `Co-Authored-By` de IA**. Hooks: `git config core.hooksPath tools/hooks`.
 14. **Batería de QA COMPLETA antes de cada commit** que toque HTML, CSS, JS, manifest o
-    configuración: `node tools/qa/bateria.js` (unos 190 s; con `QA_HERO_REP=50`, hora y media). `--rapido` solo como ayuda mientras se
+    configuración: `node tools/qa/bateria.js` (unos 250 s; la pasada del hero con `QA_HERO_REP=50`, `--modulo hero --paralelo 2`, más de una hora). `--rapido` solo como ayuda mientras se
     trabaja, nunca para dar un commit por bueno. Ningún commit sube con fallos nuevos. Los fallos
     reales pendientes van en `tools/qa/lib/conocidos.js`, uno a uno con su elemento y su medida
     exactos (visibles en cada ejecución; quien los arregla quita su línea en el mismo commit).
@@ -287,7 +287,7 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
   único `node tools/qa/bateria.js` (arranca su servidor local normal y otro con mantenimiento;
   `--rapido`, `--modulo`, `--pagina`, `--caso`, `--lista`, `--puerto`, `--paralelo`). La CSP
   esperada está fijada en `tools/qa/modulos/servidor.js`: cambiarla obliga a tocarla también ahí. Módulos en
-  `tools/qa/modulos/` (responsive, interaccion, servidor —incluye que lo servido apunte solo a `SITIO`—, accesibilidad, hero, idiomas, nitidez —el logo nítido en movimiento—, recorrido), registrados en la
+  `tools/qa/modulos/` (responsive, interaccion, servidor —incluye que lo servido apunte solo a `SITIO`—, accesibilidad, hero, idiomas, nitidez —el logo nítido en movimiento—, recorrido, titular —huecos del aviso legal: sin datos no se ve nada—), registrados en la
   lista `MODULOS` de `bateria.js`; cómo añadir uno en `tools/qa/README.md`.
 - `tools/fotos/` (propio `package.json`, sharp; no se publica): del original (fuera del repo) a
   `assets/fotos/` en AVIF, WebP y JPEG sin metadatos, con su entrada en `assets/credits.json`;
