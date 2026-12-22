@@ -16,6 +16,7 @@
 const { VISTAS, vista, PAGINAS } = require('../lib/vistas');
 const { abrir, estabilizar, recorrer, problemasDeRegistro, agrupar } = require('../lib/pagina');
 const { revisarVista, revisarCabecera, revisarRetirados } = require('../lib/en-pagina');
+const { leerPng } = require('../lib/png');
 
 /* Objetivos: 44 px en táctil (regla del proyecto); con ratón, 24 px con la
    excepción de espaciado de WCAG 2.5.8 */
@@ -156,6 +157,95 @@ function casoCls(v, pag) {
   };
 }
 
+/* Con el scroll el logo dorado de / crece por detrás del titular: las letras
+   tienen que seguir a 3:1 (texto grande) contra lo que las rodea. Por píxeles:
+   la máscara de las letras sale de una captura con ellas en magenta; en la
+   captura normal se mide el anillo de fondo a 2 px de cada letra. */
+const LOGO_VISTAS = ['320x640', '390x844', '430x932', '768x1024', '844x390-apaisado', '1440x900'];
+const lum = (r, g, b) => {
+  const c = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  return 0.2126 * c(r) + 0.7152 * c(g) + 0.0722 * c(b);
+};
+const contraste = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+
+/* Fracción del anillo que no llega a 3:1 */
+function anilloBajo(normal, marcada, color) {
+  const a = leerPng(normal), m = leerPng(marcada), w = a.ancho, h = a.alto;
+  const letra = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    const j = i * m.canales;
+    if (m.datos[j] > 120 && m.datos[j + 1] < 90 && m.datos[j + 2] > 120) letra[i] = 1;
+  }
+  const cerca = (x, y, d) => {
+    for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) {
+      const X = x + dx, Y = y + dy;
+      if (X >= 0 && Y >= 0 && X < w && Y < h && letra[Y * w + X]) return true;
+    }
+    return false;
+  };
+  const L = lum(...color);
+  let n = 0, bajos = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (cerca(x, y, 1) || !cerca(x, y, 2)) continue;
+    const j = (y * w + x) * a.canales;
+    n++;
+    if (contraste(L, lum(a.datos[j], a.datos[j + 1], a.datos[j + 2])) < 3) bajos++;
+  }
+  return n < 200 ? 0 : bajos / n;
+}
+
+function casoLogoTitular(v) {
+  const id = ['responsive', 'marca', v.nombre, 'es', 'titular legible al bajar'].join(' · ');
+  return {
+    id,
+    pagina: 'marca',
+    rapido: v.nombre === '390x844',
+    async ejecutar(entorno) {
+      const { ctx, p, registro } = await abrir(entorno.navegador, { vista: Object.assign({}, v, { dpr: 1 }), modo: 'normal', base: entorno.base });
+      try {
+        const prob = [];
+        await p.goto(entorno.base + '/', { waitUntil: 'load' });
+        await estabilizar(p);
+        const fotogramas = () => p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+        for (let i = 0; i <= 10 && !prob.length; i++) {
+          await p.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), Math.round(i / 10 * 0.7 * v.alto));
+          await fotogramas();
+          await estabilizar(p);
+          const lineas = await p.evaluate(() => {
+            const cab = document.querySelector('.cabecera').getBoundingClientRect().bottom;
+            return [...document.querySelectorAll('.marca-titulo .hero-linea')].map(l => {
+              const g = document.createRange(); g.selectNodeContents(l);
+              const t = g.getBoundingClientRect();
+              const x = Math.max(0, Math.floor(t.left) - 4), y = Math.max(Math.ceil(cab), Math.floor(t.top));
+              return { color: getComputedStyle(l).color.match(/\d+/g).slice(0, 3).map(Number),
+                clip: { x, y, width: Math.min(innerWidth, Math.ceil(t.right) + 4) - x, height: Math.min(innerHeight, Math.ceil(t.bottom)) - y } };
+            });
+          });
+          const pintar = c => p.evaluate(c => { for (const l of document.querySelectorAll('.marca-titulo .hero-linea')) l.style.color = c; }, c);
+          for (let k = 0; k < lineas.length; k++) {
+            const { clip, color } = lineas[k];
+            if (clip.height < 20 || clip.width < 20) continue;
+            const normal = await p.screenshot({ clip });
+            await pintar('#ff00ff');
+            await fotogramas();
+            const marcada = await p.screenshot({ clip });
+            await pintar('');
+            await fotogramas();
+            const bajo = anilloBajo(normal, marcada, color);
+            if (bajo > 0.02) prob.push({ tipo: 'titular', clave: 'sin contraste al bajar (línea ' + (k + 1) + ')', detalle: 'progreso ' + (i / 10).toFixed(1) + ': ' + Math.round(bajo * 100) + ' % del contorno < 3:1' });
+          }
+        }
+        prob.push(...await problemasDeRegistro(p, registro, { esperado: 200 }));
+        const fallos = agrupar(prob);
+        if (fallos.length) await entorno.capturar(p, id);
+        return fallos;
+      } finally {
+        await ctx.close();
+      }
+    }
+  };
+}
+
 function casos() {
   const lista = [];
   for (const v of VISTAS) for (const pag of PAGINAS) {
@@ -176,6 +266,7 @@ function casos() {
   }
   /* mantenimiento no usa fuentes web (system-ui): no hay nada que retrasar */
   for (const n of CLS_VISTAS) for (const pag of PAGINAS.filter(x => !x.mantenimiento)) lista.push(casoCls(vista(n), pag));
+  for (const n of LOGO_VISTAS) lista.push(casoLogoTitular(vista(n)));
   return lista;
 }
 
