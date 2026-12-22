@@ -106,6 +106,9 @@ html.mov .hero :is(.hero-linea, .hero-lugar, .botones) { will-change: transform;
    y es una capa compuesta menos (memoria de GPU). Prueba: módulo «nitidez»
    de tools/qa. */
 html.mov .marca-logo { opacity: clamp(0, (.92 - var(--p-hero)) / .37, 1); }
+/* La sombra del titular (main.css, vertical) se retira con el logo: cuando este
+   ya es tenue no hace falta y lo taparía */
+html.mov .marca-titulo::before { opacity: clamp(0, (.82 - var(--p-hero)) / .2, 1); }
 
 /* ── Cortes de sección (adaptados al claro, propuesta B) ─────────────
    · Secciones claras (data-superficie="claro"): telón crema y, encima, el

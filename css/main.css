@@ -788,10 +788,18 @@ main:has(> #contacto:not([data-superficie])) ~ .pie { --entra: var(--crema-calid
   width: 100%; max-width: var(--ancho); margin-inline: auto;
 }
 .marca-titulo .hero-linea:last-child { color: var(--anillo); }
-/* En vertical el logo dorado crece por detrás del titular: un contorno negro
-   mantiene el contraste de las letras (en reposo, sobre negro, no se ve) */
+/* En vertical el logo dorado crece por detrás del titular: entre los dos, una
+   sombra a todo lo ancho que se funde hacia arriba y llega hasta el pie del
+   hero, donde enlaza con el fundido de la sección siguiente. Con .76 de negro
+   el dorado queda por debajo de 3:1 frente a las dos líneas (texto grande).
+   El ::before cae en el apilado del hero: encima del logo, debajo del texto. */
 @media (max-aspect-ratio: 1/1) {
-  .marca-titulo { -webkit-text-stroke: .1em var(--negro); paint-order: stroke fill; }
+  .marca-titulo { position: relative; }
+  .marca-titulo::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    inset: -3.5rem -50vw -2.5rem;
+    background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .5) 2rem, rgba(0, 0, 0, .76) 3.5rem);
+  }
 }
 .marca-titulo {
   --cabe: calc(min(100vw - max(var(--margen), env(safe-area-inset-left)) - max(var(--margen), env(safe-area-inset-right)), var(--ancho)) - var(--L) - 2.25rem);
