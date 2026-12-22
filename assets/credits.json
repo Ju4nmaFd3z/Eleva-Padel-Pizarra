@@ -82,12 +82,20 @@
       "status": "definitivo: cabecera, pie, /, 404, mantenimiento y máscaras"
     },
     {
-      "file": "pista-h-{1280,1920}.avif, pista-h-1920.jpg, pista-v-{600,1000}.avif, pista-v-1000.jpg",
-      "description": "Imagen fija de la pista 3D del hero, renderizada de js/movimiento/pista.js (vista alta, LED encendidas)",
+      "file": "pista-atardecer-h-{1280,1920}.avif, pista-atardecer-h-1920.jpg, pista-atardecer-v-{600,1000}.avif, pista-atardecer-v-1000.jpg",
+      "description": "Imagen fija de la pista 3D del hero al atardecer, renderizada de js/movimiento/pista.js (primer fotograma del recorrido)",
       "source": "Render propio con three.js r186 (Chromium + Playwright) y sharp",
       "license": "Propia",
       "credit": "Biznaga Consulting",
-      "status": "definitivo"
+      "status": "definitivo hasta que se rehaga la pista (focos y césped azul)"
+    },
+    {
+      "file": "pista-general-{640,960,1280}.avif, pista-general-960.jpg, pista-jugador-{640,960,1600}.avif, pista-jugador-960.jpg, pista-fondo-h-{1280,1920,2560}.avif, pista-fondo-h-1920.jpg, pista-fondo-v-{600,1000}.avif, pista-fondo-v-1000.jpg",
+      "description": "Vistas de la misma escena 3D (general, a la altura del jugador y fondo del hero de /), renderizadas de js/movimiento/pista.js en puntos del recorrido de cámara",
+      "source": "Render propio con three.js r186 (Chromium + Playwright) y sharp",
+      "license": "Propia",
+      "credit": "Biznaga Consulting",
+      "status": "definitivo hasta que se rehaga la pista (focos y césped azul)"
     }
   ],
   "fonts": [

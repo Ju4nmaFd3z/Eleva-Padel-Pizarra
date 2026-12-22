@@ -129,11 +129,10 @@ que falla.
   por caso; la QA final, 50:
   `QA_HERO_REP=50 node tools/qa/bateria.js --modulo hero` (más de una hora; la batería entera así, unos 5700 s).
 - **nitidez**: el logo nítido mientras crece con el scroll, en el hero de `/`
-  y en el telón del hero de /pizarra, a 1280 con densidad 1 y 2 y a 390 con
-  densidad 3. Una captura normal no sirve: pide un fotograma nuevo y el
+  y en el telón del hero de /pizarra, a 1440x900 y 390x844 con densidad 1, 2 y 3. Una captura normal no sirve: pide un fotograma nuevo y el
   compositor vuelve a rasterizar, así que una capa estirada sale nítida. Graba
   los fotogramas reales del compositor (CDP `Page.startScreencast`) mientras
-  la rueda baja por el hero y, en los progresos 0,1 a 0,5, compara la zona del
+  la rueda baja por el hero y, en los progresos 0,1 a 0,5 (el de /, hasta 0,8, su zoom casi máximo; desde que el vértice sale de la vista, el borde de la pata derecha), compara la zona del
   vértice interior del logo con la misma zona capturada en reposo con el mismo
   scroll (`lib/nitidez.js`): ancho medio de los bordes, fila a fila. Falla por
   encima de 1,35 veces el ancho nítido (umbral medido: el logo pixelado de

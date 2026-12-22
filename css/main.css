@@ -817,6 +817,18 @@ main:has(> #contacto:not([data-superficie])) ~ .pie { --entra: var(--crema-calid
 }
 .club:focus-visible .club-foto img { scale: 1.04; }
 
+/* el hero oscuro no corta en seco con la crema: la primera sección entra
+   con el mismo fundido cálido que Pools y el pie */
+.marca-hero ~ .seccion[aria-labelledby="clubes-titulo"] {
+  --fundido: clamp(4rem, 9vw, 7rem);
+  padding-top: calc(var(--fundido) + var(--esp-5));
+  background: linear-gradient(to bottom,
+    var(--negro) 0, var(--tinta) calc(var(--fundido) * .2),
+    color-mix(in srgb, var(--anillo) 45%, var(--tinta)) calc(var(--fundido) * .45),
+    color-mix(in srgb, var(--crema) 55%, var(--anillo)) calc(var(--fundido) * .75),
+    var(--crema) var(--fundido), var(--crema-calida) 100%);
+}
+
 /* ── 40rem ────────────────────────────────────────────────────── */
 @media (min-width: 40rem) {
   .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }

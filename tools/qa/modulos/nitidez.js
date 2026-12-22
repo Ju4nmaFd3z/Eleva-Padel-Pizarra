@@ -35,13 +35,15 @@ const { opcionesContexto, estabilizar } = require('../lib/pagina');
 const { anchoBorde, grabar, reposar } = require('../lib/nitidez');
 
 const UMBRAL = 1.35;
+/* el logo de / se ve hasta el progreso 0,92 (se funde desde 0,55): se mide
+   hasta 0,8, con escala ×5,8; el de /pizarra, hasta 0,5 (luego, el velo) */
 const CLAVES = [0.1, 0.2, 0.3, 0.4, 0.5];
+const CLAVES_MARCA = CLAVES.concat([0.6, 0.7, 0.8]);
 const RANGO = 0.7;                 /* scroll.js: el hero va de 0 a 70 % de pantalla de scroll */
-const DISPOSITIVOS = {
-  'd1': Object.assign({}, vista('1280x800'), { dpr: 1 }),
-  'd2': Object.assign({}, vista('1280x800'), { dpr: 2 }),
-  'd3': Object.assign({}, vista('390x844'), { dpr: 3 })
-};
+const DISPOSITIVOS = {};
+for (const [sufijo, nombre] of [['esc', '1440x900'], ['movil', '390x844']]) {
+  for (const dpr of [1, 2, 3]) DISPOSITIVOS[sufijo + '-d' + dpr] = Object.assign({}, vista(nombre), { dpr });
+}
 
 /* Zona que se compara, medida en la página (px CSS): 120 px de ancho centrados
    en el logo, desde 40 px sobre su vértice interior (50 % · 27 % del logo: el
@@ -51,17 +53,29 @@ const DISPOSITIVOS = {
 const ANIMACIONES = {
   marca: {
     pagina: 'marca', ruta: '/',
-    css: '',
+    claves: CLAVES_MARCA,
+    /* sin la pista de fondo (sus luces falsean el contraste de la medida); no
+       cambia cómo se pinta el logo, que es lo que se mide */
+    css: '.marca-fondo { visibility: hidden !important; }',
     zona: () => {
       const el = document.querySelector('.marca-logo');
       const r = el.getBoundingClientRect();
-      return { ox: r.x + r.width * 0.5, vy: r.y + r.height * 0.27,
-        techo: document.querySelector('.cabecera').getBoundingClientRect().bottom + 1,
-        suelo: Math.min(innerHeight, document.querySelector('.marca-hero').getBoundingClientRect().bottom) };
+      const techo = document.querySelector('.cabecera').getBoundingClientRect().bottom + 1;
+      const suelo = Math.min(innerHeight, document.querySelector('.marca-hero').getBoundingClientRect().bottom);
+      let ox = r.x + r.width * 0.5, vy = r.y + r.height * 0.27;
+      /* a mucho zoom el vértice ya ha salido por arriba: se mide el borde
+         interior de la pata derecha del logo (de 50,27 a 74,70 en el SVG) */
+      if (vy < techo + 20) {
+        const t = (techo + 60 - r.y) / r.height;
+        ox = Math.min(innerWidth - 60, r.x + r.width * (0.5 + 0.24 * (t - 0.27) / 0.43));
+        vy = techo + 40;
+      }
+      return { ox, vy, techo, suelo };
     }
   },
   pizarra: {
     pagina: 'pizarra', ruta: '/pizarra',
+    claves: CLAVES,
     /* la escena, blanca: el borde del hueco del telón (negro) tiene contraste
        fijo. No cambia el telón, que es lo que se mide. */
     css: '.hero-imagen, .hero-penumbra, .hero-tinte, .hero-lienzo, .hero-foto, .hero-velo { visibility: hidden !important; } .hero-escena { background: #fff !important; }',
@@ -87,7 +101,7 @@ function caso(nombre, disp) {
   const an = ANIMACIONES[nombre], v = DISPOSITIVOS[disp];
   const id = ['nitidez', nombre, v.nombre, 'densidad ' + v.dpr].join(' · ');
   return {
-    id, pagina: an.pagina, rapido: disp === 'd2',
+    id, pagina: an.pagina, rapido: disp === 'esc-d2',
     async ejecutar(entorno) {
       /* navegador propio por densidad: sin --force-device-scale-factor el
          screencast sale en px CSS aunque el contexto emule la densidad */
@@ -101,9 +115,9 @@ function caso(nombre, disp) {
         await estabilizar(p);
         await reposar(p, 0);
         const vh = await p.evaluate(() => innerHeight);
-        const fotos = await grabar(p, Math.ceil((CLAVES[CLAVES.length - 1] + 0.02) * RANGO * vh));
+        const fotos = await grabar(p, Math.ceil((an.claves[an.claves.length - 1] + 0.02) * RANGO * vh));
         const medidos = [];
-        for (const pc of CLAVES) {
+        for (const pc of an.claves) {
           /* el fotograma grabado más cercano al progreso clave */
           const objetivo = pc * RANGO * vh;
           const f = fotos.reduce((m, x) => (!m || Math.abs(x.scrollY - objetivo) < Math.abs(m.scrollY - objetivo) ? x : m), null);
