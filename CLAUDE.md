@@ -49,7 +49,7 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
    textos que caduquen («este verano», «nueva temporada», «recién inaugurado»…).
 4. **El HTML del club se genera**: tras tocar un manifest, `node tools/generar.js`.
    No se editan a mano las zonas `data-gen`, el `hidden` de `data-seccion` ni el
-   `data-superficie` de las secciones y del pie (tinta y negro alternos entre las visibles).
+   `data-superficie` de las secciones y del pie (crema y claro alternos entre las visibles).
 5. **Rutas `../` en la página del club** y el manifest siempre como
    `../<slug>/manifest.js` (Vercel sirve `/pizarra` sin barra final). Excepción:
    `404.html`, con rutas absolutas.
@@ -137,6 +137,9 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
     exactos (visibles en cada ejecución; quien los arregla quita su línea en el mismo commit).
 
 ## Identidad visual
+- **Sistema de diseño: `DISENO.md`** (tokens, tipografía, espaciado, composición por apartado,
+  transiciones y movimiento). Base clara; lo oscuro (cabecera, hero, Pools, pie), puntual.
+  Léelo antes de tocar estilos.
 - **Logo oficial: `assets/img/favicon.svg`**, diseñado por Juanma y aprobado por el club.
   No hay otro vectorial y no tiene que coincidir con el de las insignias: en la web manda
   este. Es el único origen: `favicon.ico` y `apple-touch-icon.png` se renderizan desde él.
@@ -150,8 +153,8 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
   autoalojadas, subconjunto latino, OFL en `assets/fonts/OFL-Barlow.txt`.
 - Colores muestreados de las insignias: negro `#000`, crema `#EDE4DC`, claro `#DBD2CC`,
   beige `#947E6B`, anillo `#A18572`. Crema sobre beige (3,1:1) no se usa.
-- Tinta `#181411`: **derivada, no muestreada** (beige al 16 % sobre negro); solo como
-  superficie alterna de las secciones y del pie. Aprobada por el usuario (07/10/2026).
+- Tinta `#181411`: **derivada, no muestreada** (beige al 16 % sobre negro); texto sobre
+  claro y superficie del pie. Aprobada por el usuario (07/10/2026).
 - **Color por insignia, no por género**: campo `color` de cada insignia en
   `pizarra/manifest.js` (muestreado de la palabra de la categoría de su imagen de 720 px,
   04/10/2026; la mixta añade `colorAro`). `render.js` lo lleva al HTML como `--acento` y
@@ -196,7 +199,7 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
   y la gobierna (movimiento reducido, pestaña oculta, fuera de pantalla, bfcache, resize,
   `eleva:repintado`). Módulos: `scroll.js` (motor JS que mueve el `currentTime` de las
   animaciones `sd-*`: las scroll-driven nativas bajaban a 30 fps en móvil; progreso del
-  hero; luz LED de las tarjetas), `puntero.js` (paralaje, inclinación de insignias, imán,
+  hero; luz de las tarjetas), `puntero.js` (paralaje, inclinación de insignias, imán,
   puntero «punto» sobre el cursor del sistema, que nunca se oculta; solo ratón),
   `tacto.js` (giro de insignias por toque/clic/teclado, pulso del logo), `tres-d.js` +
   `pista.js` (pista 3D). Todo lo animado vive en
@@ -208,15 +211,18 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
   pausa): el compositor la rasteriza a la escala de partida y la estira, pixelada (diciembre de
   2026); sin capa se vuelve a pintar nítido en cada fotograma. Una captura normal no lo ve:
   prueba, módulo `nitidez` de `tools/qa` (fotogramas reales del compositor).
-- **Superficies y cortes** (propuesta M1 «Sin destello», 24/11/2026): `generar.js` alterna
-  tinta y negro entre las secciones visibles (la primera tras el hero, tinta) y el pie sigue
-  la alternancia (tinta si la última sección visible es negra). Solo las secciones de tinta
-  entran por un corte (telón negro y logo en tinta que crece); las negras entran tal cual:
-  nunca un telón de otro color que se vea como destello marrón con el scroll.
-- **Cancelaciones** (propuesta C2 «Cristal de pista», 24/11/2026): cada bloque es un panel
-  con canto LED (rango `precio` de `scroll.js`) y un reflejo que lo cruza (rango `paso`);
-  `render.js` separa el rótulo de cada norma (antes de «: ») en `.norma-rotulo`, sin cambiar
-  el texto. Solo se anima la luz; sin JS y con movimiento reducido, canto encendido.
+- **Superficies y cortes** (mezcla de propuestas, 22/12/2026): `generar.js` alterna crema (sin
+  atributo) y claro (`data-superficie="claro"`) entre las secciones visibles; Pools es oscura por
+  su clase y el pie, tinta. Las secciones claras entran por un corte (telón crema y logo en claro
+  que crece); Pools entra tal cual. Entre claro y oscuro, fundido cálido (DISENO.md).
+- **Cancelaciones**: cada bloque es un panel de cristal claro con canto de luz (rango `precio`
+  de `scroll.js`) y un reflejo que lo cruza (rango `paso`); `render.js` separa el rótulo de cada
+  norma (antes de «: ») en `.norma-rotulo`, sin cambiar el texto. Solo se anima la luz; sin JS y
+  con movimiento reducido, canto encendido.
+- **Recorrido del hero del club** (propuesta B): `.recorrido` contiene el `.hero` pegado bajo la
+  cabecera y las frases de `instalaciones.items` (zona `recorrido` de `render.js`); `scroll.js`
+  emite su progreso y `tres-d.js`/`pista.js` mueven la cámara (`RUTA_HASTA`). Unas 2,4 pantallas;
+  lo vigila el módulo `recorrido`.
 - **Hero del club y memoria de GPU** (fallo del hero «a trozos», octubre de 2026): si las
   capas compuestas no caben en la memoria de GPU, el navegador deja teselas sin pintar
   (bloques negros, pista fuera del logo, texto que falta). Reglas: una sola capa
@@ -255,7 +261,8 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
   centrales malla hasta 3 m; fondos 3 + 1 m. Sin puerta, suelo, focos ni entorno. Se crea
   por pasos (cediendo el hilo) tras la carga, con el primer gesto o a los 6 s, solo si el hero
   se ve (no al entrar por un ancla) y en equipos aptos (WebGL2 con GPU, sin Save-Data);
-  imagen fija `assets/img/pista-*` de la misma escena (si cambia la escena: re-render con nombre nuevo).
+  imagen fija `assets/img/pista-atardecer-*` (y `pista-general-*`, `pista-jugador-*`, `pista-fondo-*`)
+  de la misma escena (si cambia la escena: re-render con nombre nuevo).
 - **Borrador de la marca**: `MARCA-borrador.md` y `marca-borrador.js` (raíz, en
   `.gitignore` y `.vercelignore`). `main.js` carga el `.js` solo en localhost con
   `?borrador`; `tools/servidor-local.js` los sirve igualmente (lista `SOLO_LOCAL`), Vercel
@@ -270,7 +277,7 @@ convención de commits en `CONTRIBUTING.md`; alta de clubes en `clubs/_plantilla
   único `node tools/qa/bateria.js` (arranca su servidor local normal y otro con mantenimiento;
   `--rapido`, `--modulo`, `--pagina`, `--caso`, `--lista`, `--puerto`, `--paralelo`). La CSP
   esperada está fijada en `tools/qa/modulos/servidor.js`: cambiarla obliga a tocarla también ahí. Módulos en
-  `tools/qa/modulos/` (responsive, interaccion, servidor —incluye que lo servido apunte solo a `SITIO`—, accesibilidad, hero, idiomas, nitidez —el logo nítido en movimiento—), registrados en la
+  `tools/qa/modulos/` (responsive, interaccion, servidor —incluye que lo servido apunte solo a `SITIO`—, accesibilidad, hero, idiomas, nitidez —el logo nítido en movimiento—, recorrido), registrados en la
   lista `MODULOS` de `bateria.js`; cómo añadir uno en `tools/qa/README.md`.
 - Hooks (`tools/hooks/`): `pre-commit` y `commit-msg` (convención). El `pre-commit` comprueba
   solo lo preparado (el índice), no la copia de trabajo: lo exporta a un temporal
@@ -300,7 +307,8 @@ mobile-first, 4 iconos y la integración «web viva» (mezcla de las propuestas 
 04-05/10/2026; las ramas `propuesta-a` y `propuesta-c`, borradas el 07/10/2026; sus
 despliegues, en la limpieza final). Tramo de cierre (07/10-25/11/2026, detalle en
 `CHANGELOG.md`): datos de los carteles, hero, i18n fase A, M1, C2 y correcciones. Siguen:
-5 textos en español (a revisión del usuario; al aprobarlos, sus EN/NL se rehacen), 6 EN/NL
+mezcla de las propuestas A, B y C del rediseño claro (22/12/2026, `DISENO.md`); después, la pista
+(focos en postes y césped azul, con sus renders y la imagen para redes) y 5 textos en español (a revisión del usuario; al aprobarlos, sus EN/NL se rehacen), 6 EN/NL
 revisados (fase B: web y legal integradas el 25/11/2026), 7 legal (hecha el 25/11/2026 en los tres
 idiomas: falta titular y NIF del club) y 8 QA con otro agente. Al final, con OK explícito: sustituir el historial de Git por un único commit
 documentado en `CHANGELOG.md` (plan aprobado, ver memoria; el repo no tiene forks a
